@@ -1,0 +1,270 @@
+'use strict';
+/*
+ * WOIL BRIDGE — Webhook & API Receipt Witness
+ * Save this file as server.js in your GitHub repo.
+ *
+ * What it does:
+ * - POST /witness  (x-api-key) -> seals payload hash into a SHA-256 chain,
+ *   returns a JSON receipt. Raw payload is NEVER stored.
+ * - GET  /verify?hash=<proof_hash> -> finds receipt + re-verifies full chain.
+ * - POST /stripe-webhook -> verifies Stripe signature, on
+ *   checkout.session.completed creates ONE wbl_live_ key (idempotent),
+ *   on customer.subscription.deleted revokes keys for that customer.
+ * - POST /admin/keys/create and /admin/keys/revoke (x-admin-secret).
+ * - GET  / and /health -> landing page for Stripe business website + health.
+ *
+ * Required env vars (set in Render / Cloud Run, never in code):
+ *   ADMIN_SECRET         long random secret for admin endpoints
+ *   STRIPE_WEBHOOK_SECRET  whsec_... from the Stripe webhook endpoint
+ * Optional:
+ *   PORT (default 8080), DATA_DIR,
+ *   STRIPE_LINK_STARTER, STRIPE_LINK_PRO (Stripe Payment Links)
+ *   SUPPORT_EMAIL (default woubleuofficial@gmail.com)
+ *
+ * HONEST LIMIT: file storage is only persistent on a disk/volume.
+ * Cloud Run / free Render filesystems are ephemeral — attach a volume
+ * or move KEYS_FILE / LEDGER_FILE / EVENTS_FILE to Firestore/Postgres
+ * before relying on receipts surviving a restart.
+ * No key is issued without a verified Stripe signature.
+ */
+const http = require('http');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+
+const PORT = Number(process.env.PORT || 8080);
+const ADMIN_SECRET = process.env.ADMIN_SECRET || '';
+const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || '';
+const STRIPE_LINK_STARTER = process.env.STRIPE_LINK_STARTER || '';
+const STRIPE_LINK_PRO = process.env.STRIPE_LINK_PRO || '';
+const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || 'woubleuofficial@gmail.com';
+const MAX_BODY = 1024 * 1024; // 1 MB
+
+const DATA_DIR = process.env.DATA_DIR || __dirname;
+const KEYS_FILE = path.join(DATA_DIR, 'wbl_keys.json');
+const LEDGER_FILE = path.join(DATA_DIR, 'wbl_ledger.json');
+const EVENTS_FILE = path.join(DATA_DIR, 'wbl_stripe_events.json');
+const SUBS_FILE = path.join(DATA_DIR, 'wbl_subscriptions.json');
+
+function loadJson(file, fallback) {
+  try {
+    if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (e) { console.error('loadJson', file, e.message); }
+  return fallback;
+}
+function saveJson(file, data) {
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(tmp, file);
+}
+let apiKeys = loadJson(KEYS_FILE, []);
+let ledger = loadJson(LEDGER_FILE, []);
+let stripeEvents = loadJson(EVENTS_FILE, []); // event ids = idempotency keys
+let subscriptions = loadJson(SUBS_FILE, []);
+
+function sha256(input) {
+  return crypto.createHash('sha256').update(input).digest('hex');
+}
+function safeEqual(a, b) {
+  const ba = Buffer.from(String(a || ''));
+  const bb = Buffer.from(String(b || ''));
+  return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
+}
+function createApiKey(owner, plan, customerId) {
+  const plainKey = 'wbl_live_' + crypto.randomBytes(24).toString('hex');
+  const record = {
+    id: crypto.randomUUID(),
+    prefix: plainKey.slice(0, 12),
+    key_hash: sha256(plainKey),
+    owner: owner || 'anonymous',
+    customer_id: customerId || null,
+    plan: plan || 'starter',
+    status: 'ACTIVE',
+    created_at: new Date().toISOString(),
+  };
+  apiKeys.push(record);
+  saveJson(KEYS_FILE, apiKeys);
+  return { plainKey, record }; // plainKey is returned ONLY here, once
+}
+function revokeKeysForCustomer(customerId) {
+  let n = 0;
+  for (const k of apiKeys) {
+    if (customerId && k.customer_id === customerId && k.status === 'ACTIVE') {
+      k.status = 'REVOKED'; n++;
+    }
+  }
+  if (n) saveJson(KEYS_FILE, apiKeys);
+  return n;
+}
+function verifyFullChain() {
+  for (let i = 0; i < ledger.length; i++) {
+    const it = ledger[i];
+    const prev = i === 0 ? 'GENESIS_WBL_0000' : ledger[i - 1].proof_hash;
+    if (it.previous_hash !== prev) return false;
+    const calc = sha256(
+      `${it.previous_hash}|${it.timestamp_utc}|${it.key_prefix}|${it.payload_hash}|${it.payload_bytes}`
+    );
+    if (calc !== it.proof_hash) return false;
+  }
+  return true;
+}
+
+// Stripe signature check (no SDK needed): v1 = HMAC_SHA256(secret, t + '.' + rawBody)
+function verifyStripeSignature(rawBody, header) {
+  if (!STRIPE_WEBHOOK_SECRET || !header) return false;
+  const parts = Object.fromEntries(
+    String(header).split(',').map((p) => {
+      const i = p.indexOf('='); return [p.slice(0, i), p.slice(i + 1)];
+    })
+  );
+  if (!parts.t || !parts.v1) return false;
+  const expected = crypto.createHmac('sha256', STRIPE_WEBHOOK_SECRET)
+    .update(`${parts.t}.${rawBody}`).digest('hex');
+  return safeEqual(expected, parts.v1);
+}
+function readBody(req, cb) {
+  let size = 0; const chunks = [];
+  req.on('data', (c) => {
+    size += c.length;
+    if (size > MAX_BODY) { req.destroy(); }
+    else chunks.push(c);
+  });
+  req.on('end', () => cb(Buffer.concat(chunks).toString('utf8')));
+  req.on('error', () => cb(''));
+}
+function json(res, code, obj) {
+  res.setHeader('Content-Type', 'application/json');
+  res.writeHead(code);
+  res.end(JSON.stringify(obj));
+}
+function landingPage() {
+  const starterBtn = STRIPE_LINK_STARTER
+    ? `<a href="${STRIPE_LINK_STARTER}">Subscribe Starter ($19/mo)</a>`
+    : '<span>Starter link not configured yet</span>';
+  const proBtn = STRIPE_LINK_PRO
+    ? `<a href="${STRIPE_LINK_PRO}">Subscribe Pro ($79/mo)</a>`
+    : '<span>Pro link not configured yet</span>';
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WOIL BRIDGE — Webhook &amp; API Receipt Witness</title></head>
+<body style="font-family:sans-serif;max-width:760px;margin:24px auto;padding:0 16px">
+<h1>WOIL BRIDGE — Webhook &amp; API Receipt Witness</h1>
+<p>B2B SaaS API service providing cryptographic SHA-256 timestamping and
+webhook delivery verification receipts for software developers.
+Raw payloads are never stored — only their SHA-256 hash.</p>
+<h2>Starter — $19 / month</h2><p>Up to 10,000 sealed receipts / month.</p>${starterBtn}
+<h2>Pro — $79 / month</h2><p>Up to 100,000 sealed receipts / month, dispute JSON export.</p>${proBtn}
+<h2>Contact &amp; terms</h2>
+<p>Support: ${SUPPORT_EMAIL}<br>Cancel anytime in Stripe; cancellation
+revokes the API key. Refunds follow the Stripe checkout terms shown at payment.</p>
+</body></html>`;
+}
+
+const server = http.createServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-api-key, x-admin-secret');
+  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const p = url.pathname;
+
+  if (req.method === 'GET' && p === '/') {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.writeHead(200); return res.end(landingPage());
+  }
+  if (req.method === 'GET' && p === '/health') {
+    return json(res, 200, { status: 'ONLINE', ledger_count: ledger.length, chain_valid: verifyFullChain() });
+  }
+  if (req.method === 'GET' && p === '/verify') {
+    const hash = url.searchParams.get('hash');
+    const receipt = ledger.find((r) => r.proof_hash === hash) || null;
+    const chainValid = verifyFullChain();
+    return json(res, receipt ? 200 : 404, {
+      verified: Boolean(receipt) && chainValid,
+      full_chain_integrity: chainValid, receipt,
+    });
+  }
+
+  if (req.method === 'POST' && p === '/witness') {
+    const incoming = req.headers['x-api-key'];
+    if (!incoming) return json(res, 401, { status: 'REJECTED', reason: 'x-api-key missing' });
+    const rec = apiKeys.find((k) => k.key_hash === sha256(incoming) && k.status === 'ACTIVE');
+    if (!rec) return json(res, 401, { status: 'REJECTED', reason: 'Invalid or revoked API key' });
+    return readBody(req, (raw) => {
+      const timestampUtc = new Date().toISOString();
+      const payloadHash = sha256(raw);
+      const payloadBytes = Buffer.byteLength(raw, 'utf8');
+      const previousHash = ledger.length ? ledger[ledger.length - 1].proof_hash : 'GENESIS_WBL_0000';
+      const proofHash = sha256(`${previousHash}|${timestampUtc}|${rec.prefix}|${payloadHash}|${payloadBytes}`);
+      const receipt = { index: ledger.length + 1, timestamp_utc: timestampUtc,
+        key_prefix: rec.prefix, payload_hash: payloadHash, payload_bytes: payloadBytes,
+        previous_hash: previousHash, proof_hash: proofHash };
+      ledger.push(receipt); saveJson(LEDGER_FILE, ledger);
+      return json(res, 200, { witness_status: 'SEALED', receipt });
+    });
+  }
+
+  if (req.method === 'POST' && p === '/stripe-webhook') {
+    if (!STRIPE_WEBHOOK_SECRET) return json(res, 503, { error: 'STRIPE_WEBHOOK_SECRET not configured' });
+    return readBody(req, (raw) => {
+      if (!verifyStripeSignature(raw, req.headers['stripe-signature'])) {
+        return json(res, 400, { error: 'Invalid Stripe signature' });
+      }
+      let event; try { event = JSON.parse(raw); } catch { return json(res, 400, { error: 'Invalid JSON' }); }
+      if (stripeEvents.includes(event.id)) {
+        return json(res, 200, { received: true, status: 'ALREADY_PROCESSED' });
+      }
+      stripeEvents.push(event.id); saveJson(EVENTS_FILE, stripeEvents);
+
+      if (event.type === 'checkout.session.completed') {
+        const s = event.data.object || {};
+        const email = (s.customer_details && s.customer_details.email) || 'stripe_customer';
+        const plan = Number(s.amount_total || 0) >= 7900 ? 'pro' : 'starter';
+        const created = createApiKey(email, plan, s.customer || null);
+        subscriptions.push({ id: s.id, customer_id: s.customer || null, email,
+          plan, status: 'active', key_prefix: created.record.prefix,
+          created_at: new Date().toISOString() });
+        saveJson(SUBS_FILE, subscriptions);
+        // Plain key is logged ONCE for the operator to deliver to the customer.
+        // Deliver it via your own email flow; it is never stored in plain text.
+        console.log(`[STRIPE] new ${plan} key for ${email}: ${created.plainKey}`);
+        return json(res, 200, { received: true, status: 'KEY_ISSUED', issued_prefix: created.record.prefix });
+      }
+      if (event.type === 'customer.subscription.deleted') {
+        const obj = event.data.object || {};
+        const revoked = revokeKeysForCustomer(obj.customer || null);
+        for (const sub of subscriptions) {
+          if (sub.customer_id === obj.customer) sub.status = 'cancelled';
+        }
+        saveJson(SUBS_FILE, subscriptions);
+        return json(res, 200, { received: true, status: 'KEY_REVOKED', revoked });
+      }
+      return json(res, 200, { received: true, status: 'IGNORED' });
+    });
+  }
+
+  if (req.method === 'POST' && (p === '/admin/keys/create' || p === '/admin/keys/revoke')) {
+    if (!ADMIN_SECRET) return json(res, 503, { error: 'ADMIN_SECRET not configured' });
+    if (!safeEqual(req.headers['x-admin-secret'], ADMIN_SECRET)) return json(res, 403, { error: 'Forbidden' });
+    return readBody(req, (raw) => {
+      let data = {}; try { data = raw ? JSON.parse(raw) : {}; } catch { return json(res, 400, { error: 'Invalid JSON' }); }
+      if (p === '/admin/keys/create') {
+        const created = createApiKey(data.owner, data.plan, data.customer_id);
+        return json(res, 201, { warning: 'Shown once only. Save it now.',
+          api_key: created.plainKey, prefix: created.record.prefix, plan: created.record.plan });
+      }
+      const target = apiKeys.find((k) => k.prefix === data.prefix);
+      if (!target) return json(res, 404, { error: 'Key not found' });
+      target.status = 'REVOKED'; saveJson(KEYS_FILE, apiKeys);
+      return json(res, 200, { status: 'REVOKED', prefix: target.prefix });
+    });
+  }
+
+  return json(res, 404, { error: 'Route not found' });
+});
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`WOIL BRIDGE active on port ${PORT}`);
+  if (!ADMIN_SECRET) console.warn('WARN: ADMIN_SECRET not set — admin endpoints disabled');
+  if (!STRIPE_WEBHOOK_SECRET) console.warn('WARN: STRIPE_WEBHOOK_SECRET not set — stripe webhook disabled');
+});
