@@ -64,6 +64,28 @@ let stripeEvents = loadJson(EVENTS_FILE, []); // event ids = idempotency keys
 let subscriptions = loadJson(SUBS_FILE, []);
 let dnaqrs = loadJson(DNAQR_FILE, []); // dynamic DNAQR records
 
+function createDnaqr(id, owner, label, destination) {
+  const createdAt = new Date().toISOString();
+  const rec = {
+    id, owner: owner || 'anonymous', label: label || '',
+    destination, created_at: createdAt, scans: 0,
+    last_scan_at: null, status: 'ACTIVE',
+    provenance_hash: sha256(`${id}|${owner || 'anonymous'}|${createdAt}|${destination}`),
+  };
+  dnaqrs.push(rec); saveJson(DNAQR_FILE, dnaqrs);
+  return rec;
+}
+// Founder seed: survives redeploys even on ephemeral free-tier disk.
+if (!dnaqrs.some((d) => d.id === 'woubleu')) {
+  dnaqrs.push({
+    id: 'woubleu', owner: 'W (woubleu)', label: 'W — Spotify',
+    destination: 'https://open.spotify.com/artist/7ceTEb1K5baL54wqVXkwqr',
+    created_at: '2026-12-11T00:00:00.000Z', scans: 0, last_scan_at: null,
+    status: 'ACTIVE',
+    provenance_hash: sha256('woubleu|W (woubleu)|2026-12-11T00:00:00.000Z|https://open.spotify.com/artist/7ceTEb1K5baL54wqVXkwqr'),
+  });
+}
+
 function sha256(input) {
   return crypto.createHash('sha256').update(input).digest('hex');
 }
@@ -223,6 +245,19 @@ const server = http.createServer((req, res) => {
         // One-time payments (DNAQR pack, production deposit) must NOT issue
         // API keys or subscription records. Only subscription checkouts do.
         if (s.mode !== 'subscription') {
+          // DNAQR pack ($49): auto-create the buyer's dynamic DNAQR record.
+          // Destination starts at the founder page and is set to the buyer's
+          // chosen page via /admin/dnaqr/update after purchase.
+          if (Number(s.amount_total || 0) === 4900) {
+            const buyerEmail = (s.customer_details && s.customer_details.email) || '';
+            const buyerName = (s.customer_details && s.customer_details.name) || 'DNAQR owner';
+            let slug = buyerEmail.split('@')[0].toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+            if (!/^[a-z0-9][a-z0-9-]{1,63}$/.test(slug)) slug = 'dnaqr-' + crypto.randomBytes(4).toString('hex');
+            if (dnaqrs.some((d) => d.id === slug)) slug = slug + '-' + crypto.randomBytes(2).toString('hex');
+            const rec = createDnaqr(slug, buyerName, 'DNAQR', 'https://www.instagram.com/woubleu/');
+            console.log(`[STRIPE] DNAQR created: /dnaqr/${rec.id} for ${buyerEmail}`);
+            return json(res, 200, { received: true, status: 'DNAQR_CREATED', dnaqr_id: rec.id });
+          }
           return json(res, 200, { received: true, status: 'ONE_TIME_PAYMENT_RECORDED' });
         }
         const email = (s.customer_details && s.customer_details.email) || 'stripe_customer';
