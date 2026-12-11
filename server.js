@@ -45,6 +45,7 @@ const KEYS_FILE = path.join(DATA_DIR, 'wbl_keys.json');
 const LEDGER_FILE = path.join(DATA_DIR, 'wbl_ledger.json');
 const EVENTS_FILE = path.join(DATA_DIR, 'wbl_stripe_events.json');
 const SUBS_FILE = path.join(DATA_DIR, 'wbl_subscriptions.json');
+const DNAQR_FILE = path.join(DATA_DIR, 'wbl_dnaqr.json');
 
 function loadJson(file, fallback) {
   try {
@@ -61,6 +62,7 @@ let apiKeys = loadJson(KEYS_FILE, []);
 let ledger = loadJson(LEDGER_FILE, []);
 let stripeEvents = loadJson(EVENTS_FILE, []); // event ids = idempotency keys
 let subscriptions = loadJson(SUBS_FILE, []);
+let dnaqrs = loadJson(DNAQR_FILE, []); // dynamic DNAQR records
 
 function sha256(input) {
   return crypto.createHash('sha256').update(input).digest('hex');
@@ -218,6 +220,11 @@ const server = http.createServer((req, res) => {
 
       if (event.type === 'checkout.session.completed') {
         const s = event.data.object || {};
+        // One-time payments (DNAQR pack, production deposit) must NOT issue
+        // API keys or subscription records. Only subscription checkouts do.
+        if (s.mode !== 'subscription') {
+          return json(res, 200, { received: true, status: 'ONE_TIME_PAYMENT_RECORDED' });
+        }
         const email = (s.customer_details && s.customer_details.email) || 'stripe_customer';
         const plan = Number(s.amount_total || 0) >= 7900 ? 'pro' : 'starter';
         const created = createApiKey(email, plan, s.customer || null);
@@ -257,6 +264,54 @@ const server = http.createServer((req, res) => {
       if (!target) return json(res, 404, { error: 'Key not found' });
       target.status = 'REVOKED'; saveJson(KEYS_FILE, apiKeys);
       return json(res, 200, { status: 'REVOKED', prefix: target.prefix });
+    });
+  }
+
+  // Dynamic DNAQR: the printed QR points here, destination can change
+  // without reprinting. Scans are counted; provenance is hash-sealed.
+  const dnaqrMatch = p.match(/^\/dnaqr\/([a-z0-9][a-z0-9-]{1,63})(\/verify)?$/);
+  if (req.method === 'GET' && dnaqrMatch) {
+    const rec = dnaqrs.find((d) => d.id === dnaqrMatch[1] && d.status === 'ACTIVE');
+    if (!rec) return json(res, 404, { error: 'DNAQR not found' });
+    if (dnaqrMatch[2]) {
+      return json(res, 200, {
+        dnaqr_id: rec.id, owner: rec.owner, label: rec.label,
+        created_at: rec.created_at, scans: rec.scans,
+        destination_host: new URL(rec.destination).host,
+        provenance_hash: rec.provenance_hash, status: rec.status,
+      });
+    }
+    rec.scans += 1; rec.last_scan_at = new Date().toISOString();
+    saveJson(DNAQR_FILE, dnaqrs);
+    res.writeHead(302, { Location: rec.destination });
+    return res.end();
+  }
+  if (req.method === 'POST' && (p === '/admin/dnaqr/create' || p === '/admin/dnaqr/update')) {
+    if (!ADMIN_SECRET) return json(res, 503, { error: 'ADMIN_SECRET not configured' });
+    if (!safeEqual(req.headers['x-admin-secret'], ADMIN_SECRET)) return json(res, 403, { error: 'Forbidden' });
+    return readBody(req, (raw) => {
+      let data = {}; try { data = raw ? JSON.parse(raw) : {}; } catch { return json(res, 400, { error: 'Invalid JSON' }); }
+      const id = String(data.id || '').toLowerCase();
+      if (!/^[a-z0-9][a-z0-9-]{1,63}$/.test(id)) return json(res, 400, { error: 'Invalid id' });
+      let dest; try { dest = new URL(data.destination); } catch { return json(res, 400, { error: 'Invalid destination' }); }
+      if (dest.protocol !== 'https:' && dest.protocol !== 'http:') return json(res, 400, { error: 'Destination must be http(s)' });
+      if (p === '/admin/dnaqr/create') {
+        if (dnaqrs.some((d) => d.id === id)) return json(res, 409, { error: 'DNAQR id already exists' });
+        const createdAt = new Date().toISOString();
+        const rec = {
+          id, owner: data.owner || 'anonymous', label: data.label || '',
+          destination: dest.href, created_at: createdAt, scans: 0,
+          last_scan_at: null, status: 'ACTIVE',
+          provenance_hash: sha256(`${id}|${data.owner || 'anonymous'}|${createdAt}|${dest.href}`),
+        };
+        dnaqrs.push(rec); saveJson(DNAQR_FILE, dnaqrs);
+        return json(res, 201, { dnaqr_id: id, url_path: `/dnaqr/${id}`, provenance_hash: rec.provenance_hash });
+      }
+      const rec = dnaqrs.find((d) => d.id === id);
+      if (!rec) return json(res, 404, { error: 'DNAQR not found' });
+      rec.destination = dest.href; rec.updated_at = new Date().toISOString();
+      saveJson(DNAQR_FILE, dnaqrs);
+      return json(res, 200, { dnaqr_id: id, destination_host: dest.host, scans: rec.scans });
     });
   }
 
