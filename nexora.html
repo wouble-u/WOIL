@@ -28,8 +28,8 @@
       --r-lg:20px; --r-md:15px; --r-sm:11px;
     }
     *{box-sizing:border-box;margin:0;padding:0}
-    html{scroll-behavior:smooth}
-    body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+    html{scroll-behavior:auto;overflow-anchor:none}
+    body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;overflow-anchor:none;-webkit-tap-highlight-color:transparent}
     ::selection{background:rgba(198,161,91,.45)}
 
     /* ---------- ambient background: deep navy, violet glow top-left, teal/mint glow bottom-right ---------- */
@@ -96,20 +96,20 @@
     .mode-btn:disabled{opacity:.45;cursor:not-allowed}
     .mode-btn:not(:disabled):not(.active):hover{border-color:var(--line);color:var(--cyan-soft)}
 
-    .game-top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .game-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;min-height:44px}
     .game-title{font-family:'Marcellus',serif;font-size:1.22rem;font-weight:700;letter-spacing:.05em;display:flex;align-items:center;gap:11px}
     .game-title .icon{width:38px;height:38px;border-radius:11px;background:linear-gradient(150deg,rgba(139,92,246,.18),rgba(139,92,246,.04));border:1px solid var(--line-violet);display:grid;place-items:center;box-shadow:0 0 16px rgba(139,92,246,.2);color:var(--violet-soft)}
     .game-title .icon svg{width:20px;height:20px}
     .game-title small{display:block;font-family:'Manrope',sans-serif;font-size:.79rem;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:2px}
-    .balance-wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-    .balance-pill{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:999px;background:#05070f;border:1px solid var(--line-mint);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 0 20px rgba(52,211,153,.1)}
+    .balance-wrap{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;min-width:0}
+    .balance-pill{display:flex;align-items:center;gap:10px;height:42px;padding:8px 8px 8px 14px;min-width:0;border-radius:999px;background:#05070f;border:1px solid var(--line-mint);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 0 20px rgba(52,211,153,.1)}
     .balance-pill span.lbl{font-family:'JetBrains Mono',monospace;font-size:.64rem;color:var(--muted);font-weight:600;letter-spacing:.18em;text-transform:uppercase}
-    .balance-pill .pts{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.95rem;color:#ecfdf5;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);padding:5px 11px;border-radius:999px}
-    .refill-btn{min-height:40px;padding:9px 15px;border-radius:999px;background:linear-gradient(135deg,var(--gold-soft),var(--gold) 55%,var(--gold-deep));border:none;color:var(--gold-ink);font-weight:800;font-size:.82rem;cursor:pointer;box-shadow:0 8px 22px rgba(198,161,91,.32)}
+    .balance-pill .pts{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ecfdf5;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);padding:5px 11px;border-radius:999px}
+    .refill-btn{height:42px;flex:none;white-space:nowrap;padding:9px 15px;border-radius:999px;background:linear-gradient(135deg,var(--gold-soft),var(--gold) 55%,var(--gold-deep));border:none;color:var(--gold-ink);font-weight:800;font-size:.82rem;cursor:pointer;box-shadow:0 8px 22px rgba(198,161,91,.32)}
 
-    .history-strip{position:relative;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:32px;margin-bottom:12px;padding:7px 10px;border-radius:var(--r-sm);background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
-    .history-label{font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted2);margin-right:3px}
-    .chip{padding:5px 10px;border-radius:999px;font-size:.74rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:#fff;border:1px solid rgba(255,255,255,.16);display:inline-flex;align-items:center;gap:6px}
+    .history-strip{position:relative;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden;height:46px;margin-top:12px;padding:7px 10px;border-radius:var(--r-sm);background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
+    .history-label{flex:none;font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted2);margin-right:3px}
+    .chip{flex:none;padding:5px 10px;border-radius:999px;font-size:.74rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:#fff;border:1px solid rgba(255,255,255,.16);display:inline-flex;align-items:center;gap:6px}
     .chip .mtag{font-size:.56rem;font-weight:700;letter-spacing:.08em;padding:2px 5px;border-radius:5px;background:rgba(0,0,0,.35);color:#e0e7ff}
     .chip.low{background:rgba(37,99,235,.85);border-color:rgba(96,165,250,.5)} .chip.mid{background:rgba(109,40,217,.85);border-color:rgba(167,139,250,.45)} .chip.high{background:linear-gradient(135deg,#0d9488,#16a34a);border-color:rgba(52,211,153,.55)}
     .chip.empty{background:transparent;color:var(--muted);font-family:'Manrope',sans-serif;font-weight:500;border-style:dashed}
@@ -130,13 +130,13 @@
     .stage-mult.mega{color:var(--mint-soft);text-shadow:0 0 38px rgba(52,211,153,.55)}
     .stage-mult.crashed{color:#f87171;text-shadow:0 0 34px rgba(239,68,68,.6)}
     .stage-mult.cashed{color:#4ade80;text-shadow:0 0 34px rgba(34,197,94,.55)}
-    .stage-meta{margin-top:8px;display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:600;letter-spacing:.08em;color:var(--cyan-soft);background:rgba(5,7,15,.62);border:1px solid var(--line-cyan);padding:5px 10px;border-radius:999px}
+    .stage-meta{margin-top:8px;display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top;font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:600;letter-spacing:.08em;color:var(--cyan-soft);background:rgba(5,7,15,.62);border:1px solid var(--line-cyan);padding:5px 10px;border-radius:999px}
     .waitbar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,var(--violet2),var(--cyan),var(--mint));transform-origin:left;transform:scaleX(0);z-index:3;box-shadow:0 0 14px rgba(34,211,238,.7)}
     .stage-corner{position:absolute;bottom:10px;left:12px;z-index:2;font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.14em;color:rgba(152,162,195,.9);background:rgba(5,7,15,.55);padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.08)}
     .stage-corner.r{left:auto;right:12px;color:var(--mint-soft);border-color:var(--line-mint)}
 
     .telemetry{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;position:relative}
-    .tmini{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.08)}
+    .tmini{min-height:64px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.08)}
     .tmini .tl{display:block;font-family:'JetBrains Mono',monospace;font-size:.58rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted2);margin-bottom:4px}
     .tmini .tv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.92rem;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .tmini .tv.v{color:var(--violet-soft)} .tmini .tv.c{color:var(--cyan-soft)} .tmini .tv.m{color:var(--mint-soft)}
@@ -144,7 +144,7 @@
     .ping-note{margin-top:12px;font-size:.8rem;line-height:1.6;color:var(--muted);background:rgba(198,161,91,.05);border:1px solid rgba(198,161,91,.22);border-radius:var(--r-sm);padding:11px 13px;position:relative}
     .ping-note b{color:#e9e4ff}
 
-    .controls{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px;position:relative}
+    .controls{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:12px;position:relative}
     .field label{display:flex;justify-content:space-between;align-items:baseline;font-size:.8rem;font-weight:700;color:#dbe2ee;margin-bottom:8px}
     .field label span{font-family:'JetBrains Mono',monospace;color:var(--muted2);font-weight:600;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase}
     .bet-box{display:flex;flex-wrap:wrap;gap:8px;background:#05070f;border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:6px;transition:.15s}
@@ -163,8 +163,8 @@
     .chip-btn:hover{background:rgba(139,92,246,.13);border-color:rgba(139,92,246,.45);color:var(--violet-soft)} .chip-btn:active{transform:scale(.96)} .chip-btn:disabled{opacity:.4}
     .field-hint{font-size:.78rem;line-height:1.55;color:var(--muted);margin-top:9px}
 
-    .action-wrap{grid-column:1/-1;display:grid;gap:9px}
-    .action-btn{position:relative;overflow:hidden;width:100%;min-height:60px;padding:15px 20px;border:none;border-radius:15px;background:linear-gradient(135deg,var(--gold-soft) 0%,var(--gold) 48%,var(--gold-deep) 100%);color:var(--gold-ink);font-family:'Marcellus',serif;font-size:1.02rem;font-weight:700;letter-spacing:.02em;cursor:pointer;box-shadow:0 16px 36px rgba(212,175,55,.32),inset 0 1px 0 rgba(255,255,255,.55);transition:.15s}
+    .action-wrap{display:grid;gap:8px;margin-top:12px;position:relative}
+    .action-btn{position:relative;overflow:hidden;width:100%;height:60px;padding:0 20px;white-space:nowrap;text-overflow:ellipsis;border:none;border-radius:15px;background:linear-gradient(135deg,var(--gold-soft) 0%,var(--gold) 48%,var(--gold-deep) 100%);color:var(--gold-ink);font-family:'Marcellus',serif;font-size:1.02rem;font-weight:700;letter-spacing:.02em;cursor:pointer;box-shadow:0 16px 36px rgba(212,175,55,.32),inset 0 1px 0 rgba(255,255,255,.55);transition:.15s}
     .action-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-130%)}
     .action-btn:hover:not(:disabled)::after{transform:translateX(130%);transition:transform .7s ease}
     .action-btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
@@ -173,10 +173,10 @@
     @keyframes cashPulse{0%,100%{box-shadow:0 16px 36px rgba(34,197,94,.32)}50%{box-shadow:0 16px 46px rgba(34,197,94,.62)}}
     .action-btn.cancel{background:rgba(239,68,68,.08);color:#fca5a5;border:1px solid rgba(239,68,68,.45);box-shadow:none}
     .action-btn:disabled{opacity:.55;cursor:not-allowed;animation:none}
-    .msg{font-size:.88rem;text-align:center;color:var(--muted);min-height:1.3em;font-weight:600}
+    .msg{font-size:.88rem;line-height:1.35;text-align:center;color:var(--muted);min-height:1.35em;font-weight:600}
     .msg.good{color:#4ade80} .msg.bad{color:#f87171}
 
-    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px;position:relative}
+    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;position:relative}
     .stat-box{padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.08);display:flex;gap:11px;align-items:center}
     .stat-box .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgba(139,92,246,.09);border:1px solid rgba(139,92,246,.3);color:var(--violet-soft)}
     .stat-box .ic svg{width:17px;height:17px}
@@ -195,7 +195,7 @@
     .log-body{padding:12px 14px}
     .log-line{font-size:.84rem;color:#dbe7f5;font-weight:600;margin-bottom:10px}
     .log-line b{color:var(--cyan-soft)}
-    .log-rows{display:grid;gap:4px;font-family:'JetBrains Mono',monospace;font-size:.72rem}
+    .log-rows{display:grid;gap:4px;align-content:start;height:238px;overflow-y:auto;overflow-anchor:none;font-family:'JetBrains Mono',monospace;font-size:.72rem}
     .log-row{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);color:#b8c4e2}
     .log-row .st{color:var(--violet-soft);font-weight:700}
     .log-row .rs{margin-left:auto;font-weight:700;letter-spacing:.08em;color:var(--mint)}
@@ -364,22 +364,45 @@
 
     @media(max-width:900px){.core{grid-template-columns:1fr}.features,.how{grid-template-columns:1fr}.actions .btn{flex:1 1 100%}.channel-link{width:100%;justify-content:center}.telemetry-strip{grid-template-columns:1fr 1fr}.tcell:nth-child(3){border-left:none}.tcell{border-top:1px solid rgba(255,255,255,.07)}.tcell:nth-child(-n+2){border-top:none}}
     @media(max-width:720px){
-      .shell{flex-direction:column}
-      .rail{position:static;flex-direction:row;width:100%;justify-content:space-around;padding:6px 8px;border-radius:14px}
+      .shell{flex-direction:column;gap:8px;margin-top:8px}
+      .rail{position:static;flex-direction:row;width:100%;justify-content:space-around;padding:4px 8px;border-radius:14px}
+      .rail a,.rail button{width:38px;height:38px}
       .rail .sep{width:1px;height:22px;margin:0 2px}
     }
     @media(max-width:640px){
-      .wrap{padding:10px 10px 44px} header{top:6px}
-      .game-inner{padding:13px}.stage canvas{height:310px}.stage-mult{font-size:2.55rem}
-      .controls{grid-template-columns:1fr}.stats-row{grid-template-columns:1fr 1fr 1fr;gap:7px}
-      .stat-box{padding:10px;gap:7px}.stat-box .ic{display:none}.stat-value{font-size:.92rem}
+      /* first screen = mode + balance + flight stage + start/cash-out button, no scrolling needed */
+      .wrap{padding:8px 8px 44px} header{top:6px;padding:6px 8px 6px 10px}
+      .brand{gap:8px;font-size:.92rem}.brand-badge{width:34px;height:34px;border-radius:10px}
+      .pill{padding:6px 10px;font-size:.72rem}
+      .game-inner{padding:10px}
+      .mode-switch{margin-bottom:8px;padding:4px;gap:6px}
+      .mode-btn{min-height:46px;padding:8px 10px;gap:8px}.mode-btn .ms{display:none}.mode-btn .mt{font-size:.84rem}.mode-btn svg{width:19px;height:19px}
+      .game-top{margin-bottom:8px;min-height:0}
+      .game-title{display:none}
+      .balance-wrap{width:100%}
+      .balance-pill{flex:.95 1 0;height:40px;gap:5px;padding:5px 5px 5px 9px}
+      .balance-pill.pending-pill{flex:1.25 1 0}
+      .balance-pill span.lbl{font-size:.54rem;letter-spacing:.08em}
+      .balance-pill .pts{font-size:.72rem;padding:4px 6px}
+      .refill-btn{height:40px;padding:8px 11px;font-size:.78rem}
+      .stage canvas{height:min(292px,38vh);height:min(292px,38svh)}
+      .stage-overlay{top:10px}.stage-mult{font-size:2.35rem;margin-top:6px}
+      .stage-status{font-size:.56rem;letter-spacing:.13em;white-space:nowrap;max-width:100%}
+      .stage-meta{font-size:.62rem;margin-top:6px}
+      .stage-corner{display:none}
+      .action-wrap{margin-top:10px}
+      .action-btn{height:58px;font-size:1rem}
+      .msg{font-size:.84rem;min-height:2.7em;display:flex;align-items:center;justify-content:center}
+      .controls{grid-template-columns:1fr;margin-top:4px}
+      .stats-row{grid-template-columns:1fr 1fr 1fr;gap:7px}
+      .stat-box{padding:10px;gap:7px}.stat-box .ic{display:none}.stat-value{font-size:.92rem;white-space:nowrap}
       .telemetry{grid-template-columns:1fr 1fr}
       .pill.hide-m{display:none}
       .mini-btns{flex:1 1 100%;order:3} .mini-btn{flex:1}
       .bet-box .suffix{margin-left:auto}
       .chips-row{grid-template-columns:repeat(3,1fr)}
       .core-panel{padding:16px}
-      .mode-btn{padding:10px;gap:8px}.mode-btn .ms{display:none}
+      .log-rows{height:252px}
     }
   </style>
 </head>
@@ -437,11 +460,6 @@
           </div>
         </div>
 
-        <div class="history-strip" id="historyStrip">
-          <span class="history-label">Last rounds</span>
-          <span class="chip empty">No rounds yet — results appear here</span>
-        </div>
-
         <div class="stage" id="stageBox">
           <canvas id="gameCanvas"></canvas>
           <span class="stage-tick tl"></span><span class="stage-tick tr"></span><span class="stage-tick bl"></span><span class="stage-tick br"></span>
@@ -455,14 +473,10 @@
           <div class="waitbar" id="waitBar"></div>
         </div>
 
-        <div class="telemetry" id="telemetry">
-          <div class="tmini"><span class="tl" id="telL1">Step count</span><span class="tv v" id="telV1">0</span></div>
-          <div class="tmini"><span class="tl" id="telL2">Last draw</span><span class="tv c" id="telV2">—</span></div>
-          <div class="tmini"><span class="tl" id="telL3">Next-step hazard</span><span class="tv" id="telV3">0.00%</span></div>
-          <div class="tmini"><span class="tl" id="telL4">Ping</span><span class="tv m" id="telV4">—</span></div>
+        <div class="action-wrap">
+          <button type="button" class="action-btn" id="actionBtn">Place Bet</button>
+          <p class="msg" id="msgLine" role="status">Place your bet before launch.</p>
         </div>
-
-        <p class="ping-note"><b>Ping sets the pace, randomness sets the fate:</b> each step takes about 110 ms (80–160 ms, set by your measured ping) and climbs the flight +0.20x. <b>Every flight is guaranteed to reach 2.00x</b> — the hazard stays at zero until the flight has doubled, and only switches on from 2.00x. At <b>every step</b> the engine draws a fresh cryptographically secure random number and checks it against that step's hazard — survive and climb, or the flight ends right there. There is no crash point hiding anywhere: it does not exist until the step that draws it.</p>
 
         <div class="controls">
           <div class="field">
@@ -490,11 +504,19 @@
             <input class="auto-input" id="autoInput" type="number" inputmode="decimal" min="1.01" step="0.10" placeholder="e.g. 2.00 — empty = manual" />
             <p class="field-hint">Set a target and NEXORA cashes out the instant the flight reaches it. Leave empty to fly by hand.</p>
           </div>
-          <div class="action-wrap">
-            <button type="button" class="action-btn" id="actionBtn">Place Bet</button>
-            <p class="msg" id="msgLine" role="status">Place your bet before launch.</p>
-          </div>
         </div>
+
+        <div class="history-strip" id="historyStrip">
+          <span class="history-label">Last rounds</span>
+          <span class="chip empty">No rounds yet — results appear here</span>
+        </div>
+        <div class="telemetry" id="telemetry">
+          <div class="tmini"><span class="tl" id="telL1">Step count</span><span class="tv v" id="telV1">0</span></div>
+          <div class="tmini"><span class="tl" id="telL2">Last draw</span><span class="tv c" id="telV2">—</span></div>
+          <div class="tmini"><span class="tl" id="telL3">Next-step hazard</span><span class="tv" id="telV3">0.00%</span></div>
+          <div class="tmini"><span class="tl" id="telL4">Ping</span><span class="tv m" id="telV4">—</span></div>
+        </div>
+        <p class="ping-note"><b>Ping sets the pace, randomness sets the fate:</b> each step takes about 110 ms (80–160 ms, set by your measured ping) and climbs the flight +0.20x. <b>Every flight is guaranteed to reach 2.00x</b> — the hazard stays at zero until the flight has doubled, and only switches on from 2.00x. At <b>every step</b> the engine draws a fresh cryptographically secure random number and checks it against that step's hazard — survive and climb, or the flight ends right there. There is no crash point hiding anywhere: it does not exist until the step that draws it.</p>
 
         <div class="stats-row">
           <div class="stat-box"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><span class="stat-value" id="statRounds">0</span><span class="stat-label" style="display:block">Rounds played</span></span></div>
@@ -674,7 +696,7 @@
   </div>
 
   <script>
-    (function(){ try{ var tg=window.Telegram&&window.Telegram.WebApp; if(tg){ tg.ready(); tg.expand(); if(tg.setHeaderColor) tg.setHeaderColor('#060607'); if(tg.setBackgroundColor) tg.setBackgroundColor('#060607'); } }catch(e){} })();
+    (function(){ try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){} try{ var tg=window.Telegram&&window.Telegram.WebApp; if(tg){ tg.ready(); tg.expand(); if(tg.setHeaderColor) tg.setHeaderColor('#060607'); if(tg.setBackgroundColor) tg.setBackgroundColor('#060607'); } }catch(e){} })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
   <script>
@@ -867,7 +889,7 @@
       document.getElementById('doubleBtn').addEventListener('click', function(){ var v = readBetAmount(); if (v) betInput.value = Math.min(S.balance, v * 2); updateUI(); });
       document.getElementById('maxBtn').addEventListener('click', function(){ betInput.value = Math.max(MIN_BET, S.balance); updateUI(); });
       var chipBtns = document.querySelectorAll('.chip-btn'); for (var ci = 0; ci < chipBtns.length; ci++){ chipBtns[ci].addEventListener('click', function(){ betInput.value = this.getAttribute('data-amt'); updateUI(); }); }
-      refillBtn.addEventListener('click', function(){ var earn = document.getElementById('earn'); if (earn) earn.scrollIntoView({ behavior:'smooth', block:'start' }); });
+      refillBtn.addEventListener('click', function(){ var earn = document.getElementById('earn'); if (earn) earn.scrollIntoView({ behavior:'auto', block:'start' }); });
 
       /* ---------- earn points: house promo watch (W / woubleu placeholder) ----------
          A full 15s watch credits 100 play points, granted by NEXORA for its own
@@ -1110,7 +1132,7 @@
         var isBtc = currency === 'BTC';
         var isEth = currency === 'ETH';
         if (S.winPts <= 0){ setDnacMsg('Nothing to claim yet — cash out a flight first and your winnings stack up here as pending DNAC, USDC, BTC and ETH.', ''); return; }
-        if (!W.account){ setDnacMsg('Paste your wallet address in the field above first — your pending ' + currency + ' is paid to that exact address. Then tap CLAIM ' + currency + ' again.', 'bad'); walletAddrInput.focus(); return; }
+        if (!W.account){ setDnacMsg('Paste your wallet address in the field above first — your pending ' + currency + ' is paid to that exact address. Then tap CLAIM ' + currency + ' again.', 'bad'); try{ walletAddrInput.focus({ preventScroll:true }); }catch(e){} return; }
         var recipient = W.account;
         var claimPts = S.winPts; /* pending points won — profit only, full amount, no cap */
         var amountDNAC = claimPts * DNAC_PER_PT; /* 1 point = 100,000 DNAC */
