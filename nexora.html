@@ -533,7 +533,7 @@
             <div class="log-rows" id="logRows"><span class="log-empty">Waiting for launch — every step of the flight will be printed here, with the exact random value drawn at that step.</span></div>
           </div>
         </div>
-        <p class="game-note">Your point balance and your pending DNAC/USDC/BTC/ETH are saved on this device and restored when you come back — leaving the page or opening your messages never wipes unclaimed winnings, and pending only clears after a claim is confirmed on-chain. Every point you win — profit above your bet — earns at the rate <b>1 point = 100,000 DNAC = 1 cbBTC</b>. CLAIM BTC pays 1 cbBTC per point won to the wallet address you connect in the rewards panel below. A DNAC claim sends your full pending DNAC amount (no claim limit — the full amount auto-swaps through the pool to cbBTC for your connected wallet). CLAIM USDC and CLAIM ETH stay at 1 point won = 1 USDC = $1 worth of ETH (native ETH on Base).</p>
+        <p class="game-note">Your point balance and your pending DNAC/USDC/BTC/ETH are saved on this device and restored when you come back — leaving the page or opening your messages never wipes unclaimed winnings, and pending only clears after a claim is confirmed on-chain. Every point you win — profit above your bet — earns at the rate <b>1 point = 1,000 DNAC = 1 cbBTC</b>. CLAIM BTC pays 1 cbBTC per point won to the wallet address you connect in the rewards panel below. A DNAC claim sends your full pending DNAC amount (no claim limit — the full amount burns 50% and tranche-swaps the rest to cbBTC under a 5% price-impact guard for your connected wallet). CLAIM USDC and CLAIM ETH stay at 1 point won = 1 USDC = $1 worth of ETH (native ETH on Base).</p>
       </div></div>
 
       <div class="telemetry-strip panel">
@@ -549,7 +549,7 @@
         <span><span class="cap violet">Points to play</span><b>EARN POINTS</b></span>
         <div class="balance-pill"><span class="lbl">Balance</span><span class="pts" id="earnBalanceVal">1,000 PTS</span></div>
       </div>
-      <p class="earn-lead">Playing consumes points — every bet is taken from your balance above. <b>Watch the full promo to receive 100 points</b>, then place your bet and fly. Points you win still earn at <b>1 point = 100,000 DNAC = 1 cbBTC</b>, with no claim limit.</p>
+      <p class="earn-lead">Playing consumes points — every bet is taken from your balance above. <b>Watch the full promo to receive 100 points</b>, then place your bet and fly. Points you win still earn at <b>1 point = 1,000 DNAC = 1 cbBTC</b>, with no claim limit.</p>
       <div class="earn-grid">
         <div class="earn-card">
           <div class="earn-card-top"><span class="cap cyan">Watch &amp; earn</span><span class="earn-reward">+100 PTS</span></div>
@@ -588,10 +588,11 @@
         <span class="live-tag">BASE · 8453</span>
       </div>
       <div class="pending-big"><span class="amt" id="pendingBig">0</span><span class="unit">DNAC PENDING</span><span class="await" id="pendingState">EARN BY WINNING A FLIGHT</span></div>
-      <div class="pending-usdc" id="pendingUsdc">1 point = 100,000 DNAC = 1 cbBTC · Pending: 0 DNAC = 0 cbBTC · Direct option: 0 USDC pending · or $0 worth of ETH (native) on Base</div>
-      <div class="metric"><span class="metric-label">Reward rate</span><span class="metric-value v">1 point = 100,000 DNAC = 1 cbBTC</span></div>
+      <div class="pending-usdc" id="pendingUsdc">1 point = 1,000 DNAC = 1 cbBTC · Pending: 0 DNAC = 0 cbBTC · Direct option: 0 USDC pending · or $0 worth of ETH (native) on Base</div>
+      <div class="metric"><span class="metric-label">Reward rate</span><span class="metric-value v">1 point = 1,000 DNAC = 1 cbBTC</span></div>
       <div class="metric"><span class="metric-label">Claim limit</span><span class="metric-value m">No limit — full pending amount, every claim</span></div>
-      <div class="metric"><span class="metric-label">BTC claim route</span><span class="metric-value">CLAIM BTC pays 1 cbBTC per point won to your connected wallet · CLAIM DNAC sends the full pending DNAC amount (no claim limit — the full amount auto-swaps through the pool to cbBTC for your connected wallet)</span></div>
+      <div class="metric"><span class="metric-label">Claim cycle</span><span class="metric-value">Every DNAC claim: 50% burned · remaining 50% swaps in small tranches to cbBTC, so cbBTC lands in your connected wallet on every claim · 5% price-impact guard sizes each tranche so the swap never crashes DNAC</span></div>
+      <div class="metric"><span class="metric-label">BTC claim route</span><span class="metric-value">CLAIM BTC pays 1 cbBTC per point won to your connected wallet · CLAIM DNAC sends the full pending DNAC amount (no claim limit — the full amount burns 50% and tranche-swaps the rest to cbBTC under a 5% price-impact guard for your connected wallet)</span></div>
       <div class="metric"><span class="metric-label">Direct claim rate</span><span class="metric-value">1 point won = 1 cbBTC · also 1 USDC or $1 worth of ETH</span></div>
       <div class="metric"><span class="metric-label">Tokens</span><span class="metric-value">DNAChain (DNAC) · ERC-20 · BTC paid as cbBTC · ETH paid as native ETH on Base</span></div>
       <div class="metric"><span class="metric-label">Your DNAC balance — live on-chain read</span><span class="metric-value c" id="dnacBalVal">Paste your address to read</span></div>
@@ -611,14 +612,14 @@
         <button type="button" class="claim-btn btc" id="claimBtcBtn"><span class="btc-ic" aria-hidden="true">₿</span><span id="claimBtcLabel">CLAIM BTC</span></button>
         <button type="button" class="claim-btn eth" id="claimEthBtn"><span class="eth-ic" aria-hidden="true">Ξ</span><span id="claimEthLabel">CLAIM ETH</span></button>
       </div>
-      <p class="dnac-msg" id="dnacMsg" role="status">Cash out a flight and your winnings stack up here as pending rewards at the rate 1 point = 100,000 DNAC = 1 cbBTC. Paste the wallet address above to be paid to, then tap CLAIM BTC to receive 1 cbBTC per point won in that connected wallet, or tap CLAIM DNAC to claim your full pending DNAC amount (no claim limit — the full amount auto-swaps through the pool to cbBTC for your connected wallet). Or tap CLAIM USDC or CLAIM ETH at 1 point won = 1 USDC = $1 worth of ETH — ETH paid as native ETH on Base, priced live at the moment you claim. No wallet connection or signing is needed in this browser.</p>
-      <p class="dnac-note"><b>How it works:</b> paste your Base wallet address in the field above — its live DNAC balance is read from Base right here, and everything you earn stacks up as pending for it at the rate <b>1 point = 100,000 DNAC = 1 cbBTC</b> (profit above your bet). To claim, tap <b>CLAIM BTC</b> to receive 1 cbBTC per point won, or tap <b>CLAIM DNAC</b>: the page sends your full pending DNAC amount to the <b>DNERG</b> claim server over a live MQTT relay. There is no claim limit: the full pending amount auto-swaps through the pool to cbBTC for your connected wallet. Or tap <b>CLAIM USDC</b> or <b>CLAIM ETH</b> at 1 point won = 1 USDC = $1 worth of ETH. DNERG returns the Basescan transaction as proof — your pending balance only clears when DNERG confirms the payment with a transaction hash, and if the server refuses, its error is shown here verbatim and your pending balance stays unchanged. BTC claims pay <b>1 cbBTC per point won</b> as cbBTC on Base to the same pasted address, with no price conversion; ETH claims fetch the live ETH/USD price, convert at 1 point = $1 worth, and pay as <b>native ETH on Base</b> from the payout pool (only from the pool above its gas reserve). Claims pay to the wallet address you connect above — any player claims to their own wallet: before sending a claim, the page first requests a signed claim voucher for that address and amount from DNERG, then sends the claim with that voucher. Real-money claims (USDC, BTC and ETH) are pool-funded, and the payout pool may be empty — if so the claim fails with the server's pool-too-low error shown here and your pending balance stays unchanged. Your pending balance and point balance are saved on this device and restored when you return, so leaving the page never loses unclaimed winnings. A seed phrase or private key is never asked for, here or anywhere.</p>
+      <p class="dnac-msg" id="dnacMsg" role="status">Cash out a flight and your winnings stack up here as pending rewards at the rate 1 point = 1,000 DNAC = 1 cbBTC. Paste the wallet address above to be paid to, then tap CLAIM BTC to receive 1 cbBTC per point won in that connected wallet, or tap CLAIM DNAC to claim your full pending DNAC amount (no claim limit — the full amount burns 50% and tranche-swaps the rest to cbBTC under a 5% price-impact guard for your connected wallet). Or tap CLAIM USDC or CLAIM ETH at 1 point won = 1 USDC = $1 worth of ETH — ETH paid as native ETH on Base, priced live at the moment you claim. No wallet connection or signing is needed in this browser.</p>
+      <p class="dnac-note"><b>How it works:</b> paste your Base wallet address in the field above — its live DNAC balance is read from Base right here, and everything you earn stacks up as pending for it at the rate <b>1 point = 1,000 DNAC = 1 cbBTC</b> (profit above your bet). To claim, tap <b>CLAIM BTC</b> to receive 1 cbBTC per point won, or tap <b>CLAIM DNAC</b>: the page sends your full pending DNAC amount to the <b>DNERG</b> claim server over a live MQTT relay. There is no claim limit: the full pending amount burns 50% and tranche-swaps the rest to cbBTC under a 5% price-impact guard for your connected wallet. The burn shrinks DNAC supply on every claim instead of dumping the full amount into the pool, and the tranche swap lands cbBTC in your connected wallet claim after claim. Or tap <b>CLAIM USDC</b> or <b>CLAIM ETH</b> at 1 point won = 1 USDC = $1 worth of ETH. DNERG returns the Basescan transaction as proof — your pending balance only clears when DNERG confirms the payment with a transaction hash, and if the server refuses, its error is shown here verbatim and your pending balance stays unchanged. BTC claims pay <b>1 cbBTC per point won</b> as cbBTC on Base to the same pasted address, with no price conversion; ETH claims fetch the live ETH/USD price, convert at 1 point = $1 worth, and pay as <b>native ETH on Base</b> from the payout pool (only from the pool above its gas reserve). Claims pay to the wallet address you connect above — any player claims to their own wallet: before sending a claim, the page first requests a signed claim voucher for that address and amount from DNERG, then sends the claim with that voucher. Real-money claims (USDC, BTC and ETH) are pool-funded, and the payout pool may be empty — if so the claim fails with the server's pool-too-low error shown here and your pending balance stays unchanged. Your pending balance and point balance are saved on this device and restored when you return, so leaving the page never loses unclaimed winnings. A seed phrase or private key is never asked for, here or anywhere.</p>
     </section>
 
     <section class="intro">
       <span class="eyebrow">A digital experience from the future</span>
       <h1>Fly it live.<span class="vline">Nothing is decided in advance.</span></h1>
-      <p class="lead">NEXORA runs two flights in one window — a vertical <b>Rocket</b> and a globe-circling <b>World Flight</b> — both driven by your real connection. <b>Fresh randomness at every step, ping-driven pace</b> — and every point you win earns at the rate <b>1 point = 100,000 DNAC = 1 cbBTC</b> — CLAIM BTC pays 1 cbBTC per point won to your connected wallet, or claim DNAC, USDC or $1 worth of ETH on Base. No deposits. Just the flight.</p>
+      <p class="lead">NEXORA runs two flights in one window — a vertical <b>Rocket</b> and a globe-circling <b>World Flight</b> — both driven by your real connection. <b>Fresh randomness at every step, ping-driven pace</b> — and every point you win earns at the rate <b>1 point = 1,000 DNAC = 1 cbBTC</b> — CLAIM BTC pays 1 cbBTC per point won to your connected wallet, or claim DNAC, USDC or $1 worth of ETH on Base. No deposits. Just the flight.</p>
       <div class="actions">
         <a class="btn btn-primary" href="#crash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor" stroke="none"/></svg> Play NEXORA</a>
         <a class="btn btn-ghost" href="https://t.me/woubleubot?game=nexora" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7L18.4 7c.4-.3-.1-.5-.6-.2L7.2 13.5 2.6 12c-1-.3-1-1 .2-1.5l18-6.9c.8-.3 1.6.2 1.1.9Z"/></svg> Open in Telegram</a>
@@ -670,7 +671,7 @@
     <section class="how" id="how">
       <div class="step panel violet"><span class="step-num">01</span><h4>Pick a flight, place your bet</h4><p>Switch between Rocket and World Flight at the top of the game card, choose an amount in points and, if you want, an auto-cashout target. Mode switching is open between rounds, never mid-flight.</p></div>
       <div class="step panel cyan c"><span class="step-num">02</span><h4>Watch it climb, step by step</h4><p>Every step moves the flight +0.20x, about 9 steps a second — the multiplier climbs fast and fluid — and every step draws fresh randomness to decide whether the flight survives it. Watch each draw land in the live step log.</p></div>
-      <div class="step panel m"><span class="step-num">03</span><h4>Cash out in time</h4><p>Hit Cash Out — or land at the next city in World Flight — before a step's draw ends the flight. Nobody knows which step that will be. That is the game. Every point you win (profit above your bet) also stacks up as pending rewards at the rate 1 point = 100,000 DNAC = 1 cbBTC — CLAIM BTC pays 1 cbBTC per point won to your connected wallet, or claim DNAC (no claim limit — the full amount auto-swaps to cbBTC), USDC, or $1 worth of ETH (native ETH on Base) from the rewards panel.</p></div>
+      <div class="step panel m"><span class="step-num">03</span><h4>Cash out in time</h4><p>Hit Cash Out — or land at the next city in World Flight — before a step's draw ends the flight. Nobody knows which step that will be. That is the game. Every point you win (profit above your bet) also stacks up as pending rewards at the rate 1 point = 1,000 DNAC = 1 cbBTC — CLAIM BTC pays 1 cbBTC per point won to your connected wallet, or claim DNAC (no claim limit — the full amount burns 50% and tranche-swaps the rest to cbBTC under a 5% price-impact guard), USDC, or $1 worth of ETH (native ETH on Base) from the rewards panel.</p></div>
     </section>
 
     <section id="features" class="features">
@@ -703,7 +704,7 @@
     (function () {
       "use strict";
       var DNERG_BROKER = 'wss://broker.emqx.io:8084/mqtt'; // public MQTT broker over WSS — the NEXORA page reaches the DNERG claim server through this relay. No tunnel URL needed, and no http://127.0.0.1:8787 (not reachable from a browser).
-      var DNERG_TOPIC_PREFIX = 'dnerg-e34ee7858433c513'; // hard-to-guess topic prefix shared with the DNERG server. No secret is in this page. DNAC claims have no limit: the full pending amount is sent and auto-swaps through the pool to cbBTC.
+      var DNERG_TOPIC_PREFIX = 'dnerg-e34ee7858433c513'; // hard-to-guess topic prefix shared with the DNERG server. No secret is in this page. DNAC claims have no limit: the full pending amount is sent and burns 50% and tranche-swaps the rest to cbBTC under a 5% price-impact guard.
       var DNERG_TIMEOUT_MS = 120000; /* the server can take 30-60s on a slow RPC — do not time out early */
       var STEP_CENTS = 20, WAIT_MS = 2800, CRASH_MS = 2600, MAX_MULT = 500, MIN_BET = 10, KM_PER_STEP = 340, DOUBLE_MULT = 2; /* payout factor 200%: hazard is zero until the flight reaches 2.00x, then 0.20/(mult+0.20) — survival to any M >= 2.00x is 2.00/M, so cashing out there returns exactly 200% over time */
       var STEP_MS_BASE = 110, STEP_MS_MIN = 80, STEP_MS_MAX = 160; /* ping may modulate pace only within this band */
@@ -871,7 +872,7 @@
       function readBetAmount(){ return Math.floor(Number(betInput.value)); }
       function placeBet(){ var amt = readBetAmount(); if (!amt || amt < MIN_BET){ setMsg('Minimum bet is ' + MIN_BET + ' points.', 'bad'); return; } if (amt > S.balance){ setMsg('Not enough points — lower the bet, or earn 100 points in the Earn Points section below.', 'bad'); return; } var auto = null, raw = autoInput.value.trim(); if (raw !== ''){ auto = parseFloat(raw); if (!auto || auto < 1.01){ setMsg('Auto cashout must be at least 1.01x.', 'bad'); return; } auto = Math.floor(auto * 100) / 100; } S.balance -= amt; S.bet = { amount: amt, auto: auto, cashed: false, at: 0, payout: 0 }; S.stats.rounds++; buzz('success'); setMsg('Bet locked in: ' + fmt(amt) + ' PTS' + (auto ? ' · auto cashout at ' + fmtX(auto) : '') + '. Good flight.', ''); updateUI(); }
       function cancelBet(){ if (!S.bet || S.phase !== 'waiting') return; S.balance += S.bet.amount; S.stats.rounds--; S.bet = null; setMsg('Bet cancelled — points refunded.', ''); updateUI(); }
-      function cashOut(atMult){ if (!S.bet || S.bet.cashed || S.phase !== 'running') return; var m = atMult || S.mult; if (m > S.mult) m = S.mult; var payout = Math.floor(S.bet.amount * m); S.bet.cashed = true; S.bet.at = m; S.bet.payout = payout; S.balance += payout; S.winPts += Math.max(0, payout - S.bet.amount); /* profit only: 1 PTS won = 100,000 DNAC = 1 cbBTC */ renderDnac(); S.stats.net += payout - S.bet.amount; if (m > S.stats.best) S.stats.best = m; buzz('success'); if (S.mode === 'world'){ var pos = posAt(S.distKm); setMsg('Landed at ' + pos.leg.to.name + ' — cashed out at ' + fmtX(m) + ' · +' + fmt(payout) + ' PTS.', 'good'); } else { setMsg('Cashed out at ' + fmtX(m) + ' — +' + fmt(payout) + ' PTS.', 'good'); } updateUI(); }
+      function cashOut(atMult){ if (!S.bet || S.bet.cashed || S.phase !== 'running') return; var m = atMult || S.mult; if (m > S.mult) m = S.mult; var payout = Math.floor(S.bet.amount * m); S.bet.cashed = true; S.bet.at = m; S.bet.payout = payout; S.balance += payout; S.winPts += Math.max(0, payout - S.bet.amount); /* profit only: 1 PTS won = 1,000 DNAC = 1 cbBTC */ renderDnac(); S.stats.net += payout - S.bet.amount; if (m > S.stats.best) S.stats.best = m; buzz('success'); if (S.mode === 'world'){ var pos = posAt(S.distKm); setMsg('Landed at ' + pos.leg.to.name + ' — cashed out at ' + fmtX(m) + ' · +' + fmt(payout) + ' PTS.', 'good'); } else { setMsg('Cashed out at ' + fmtX(m) + ' — +' + fmt(payout) + ' PTS.', 'good'); } updateUI(); }
       function addHistory(v){ S.history.unshift({ v: v, mode: S.mode }); if (S.history.length > 14) S.history.length = 14; var html = '<span class="history-label">Last rounds</span>'; for (var i = 0; i < S.history.length; i++){ var h = S.history[i]; var cls = h.v < 2 ? 'low' : (h.v < 10 ? 'mid' : 'high'); html += '<span class="chip ' + cls + '"><span class="mtag">' + (h.mode === 'world' ? 'WLD' : 'RKT') + '</span>' + (h.v >= 10 ? Math.floor(h.v) + 'x' : fmtX(h.v)) + '</span>'; } historyStrip.innerHTML = html; }
 
       /* ---------- mode switching (between rounds only) ---------- */
@@ -1060,7 +1061,7 @@
       var DNAC_ADDR = '0x1242f91FAdfDfdEf291351E2d3d0323d490fc7f5';
       var BASE_RPC = 'https://mainnet.base.org';
       var W = { account: null, signing: false };
-      var DNAC_PER_PT = 100000; /* 1 point = 100,000 DNAC = 1 cbBTC. CLAIM BTC pays 1 cbBTC per point won (amountBTC = points won, no price conversion). DNAC claim has no limit: full amount auto-swaps through the pool to cbBTC. CLAIM USDC/ETH stay 1 PTS = 1 USDC = $1 worth of ETH. */
+      var DNAC_PER_PT = 1000; /* 1 point = 1,000 DNAC = 1 cbBTC. CLAIM BTC pays 1 cbBTC per point won (amountBTC = points won, no price conversion). DNAC claim has no limit: full amount burns 50% and tranche-swaps the rest to cbBTC under a 5% price-impact guard. CLAIM USDC/ETH stay 1 PTS = 1 USDC = $1 worth of ETH. */
       function fmtDNAC(pts){ return fmt(pts * DNAC_PER_PT); }
       function fmtUSDC(pts){ return fmt(pts); } /* 1 USDC per point won */
       function fmtBTC(amt){ return Number(amt).toFixed(8); } /* BTC amounts are sent rounded to 8 decimals */
@@ -1070,7 +1071,7 @@
         saveState();
         pendingVal.textContent = fmtDNAC(S.winPts) + ' DNAC · ' + fmt(S.winPts) + ' cbBTC';
         pendingBig.textContent = fmtDNAC(S.winPts);
-        if (pendingUsdc) pendingUsdc.textContent = '1 point = 100,000 DNAC = 1 cbBTC · Pending: ' + fmtDNAC(S.winPts) + ' DNAC = ' + fmt(S.winPts) + ' cbBTC · Direct option: ' + fmtUSDC(S.winPts) + ' USDC pending · or $' + fmtUSDC(S.winPts) + ' worth of ETH (native) on Base';
+        if (pendingUsdc) pendingUsdc.textContent = '1 point = 1,000 DNAC = 1 cbBTC · Pending: ' + fmtDNAC(S.winPts) + ' DNAC = ' + fmt(S.winPts) + ' cbBTC · Direct option: ' + fmtUSDC(S.winPts) + ' USDC pending · or $' + fmtUSDC(S.winPts) + ' worth of ETH (native) on Base';
         pendingState.textContent = S.winPts > 0 ? (W.signing ? 'DNERG IS PAYING YOUR CLAIM…' : 'AWAITING CLAIM') : 'EARN BY WINNING A FLIGHT';
         if (W.account){ walletLabel.textContent = 'Disconnect'; walletBtn.classList.add('connected'); setWalletState('Connected: ' + W.account.slice(0, 6) + '…' + W.account.slice(-4) + ' — DNAC, USDC, BTC & ETH earnings go to this wallet.', 'good'); }
         else { walletLabel.textContent = 'Connect'; walletBtn.classList.remove('connected'); }
@@ -1102,7 +1103,7 @@
       /* ---------- CLAIM via DNERG (MQTT relay): the server pays DNAC, USDC, BTC or ETH, the browser never signs ----------
          DNAC is already on-chain (Base). A server called DNERG pays claims —
          no browser wallet, no eth_sendTransaction, no deploy, no new contract.
-         Rate: 1 point = 100,000 DNAC = 1 cbBTC (profit only). CLAIM BTC pays 1 cbBTC per point won. A DNAC claim has no limit: the full pending amount auto-swaps through the pool to cbBTC. CLAIM USDC/ETH: 1 PTS won = 1 USDC = $1 worth of ETH.
+         Rate: 1 point = 1,000 DNAC = 1 cbBTC (profit only). CLAIM BTC pays 1 cbBTC per point won. A DNAC claim has no limit: the full pending amount burns 50% and tranche-swaps the rest to cbBTC under a 5% price-impact guard. CLAIM USDC/ETH: 1 PTS won = 1 USDC = $1 worth of ETH.
          The page publishes { id, address, amountDNAC } for a DNAC claim, the same
          shape plus { currency:'USDC', amountUSDC } for a USDC claim, or plus
          { currency:'BTC', amountBTC } for a BTC claim (paid as cbBTC on Base;
@@ -1122,7 +1123,7 @@
          is shown, and the pending balance stays unchanged. Real-money (USDC/BTC/ETH)
          claims are pool-funded, and an empty payout pool
          fails the claim — the server error is shown verbatim, pending unchanged.
-         The full pending amount is sent with no claim limit; the whole DNAC amount auto-swaps through the pool to cbBTC.
+         The full pending amount is sent with no claim limit; the whole DNAC amount burns 50% and tranche-swaps the rest to cbBTC under a 5% price-impact guard.
          Never a fake "sent" confirmation: pending only
          clears on a confirmed:true reply with a txHash. No secret is in this page. */
       function errText(e){ return (e && e.message) ? e.message : String(e); }
@@ -1135,7 +1136,7 @@
         if (!W.account){ setDnacMsg('Paste your wallet address in the field above first — your pending ' + currency + ' is paid to that exact address. Then tap CLAIM ' + currency + ' again.', 'bad'); try{ walletAddrInput.focus({ preventScroll:true }); }catch(e){} return; }
         var recipient = W.account;
         var claimPts = S.winPts; /* pending points won — profit only, full amount, no cap */
-        var amountDNAC = claimPts * DNAC_PER_PT; /* 1 point = 100,000 DNAC */
+        var amountDNAC = claimPts * DNAC_PER_PT; /* 1 point = 1,000 DNAC */
         var amountUSDC = claimPts; /* 1 PTS won = 1 USDC */
         var amountBTC = claimPts; /* 1 point won = 1 cbBTC — amountBTC = points won x 1, no price conversion */
         var amountETH = null; /* 1 PTS won = $1 worth of ETH, priced live below */
@@ -1144,7 +1145,7 @@
         W.signing = true; W.claimCurrency = currency; renderDnac();
         function failStart(msg){ W.signing = false; W.claimCurrency = null; renderDnac(); buzz('error'); setDnacMsg(msg, 'bad'); }
         function sendClaim(){
-          var payingMsg = 'DNERG is paying your ' + currency + ' claim' + (currency === 'DNAC' ? ' \u2014 <b>' + fmtDNAC(claimPts) + ' DNAC</b> ' + 'auto-swapping through the pool to cbBTC with no claim limit, sent to your connected wallet' : isBtc ? ' — <b>' + fmtBTC(amountBTC) + ' cbBTC</b> (1 cbBTC per point won) sent to your connected wallet' : isEth ? ' — <b>' + fmtETH(amountETH) + ' ETH</b> as native ETH on Base at $' + fmt(Math.round(ethPrice)) + '/ETH' : '') + ' — waiting for Base…';
+          var payingMsg = 'DNERG is paying your ' + currency + ' claim' + (currency === 'DNAC' ? ' \u2014 <b>' + fmtDNAC(claimPts) + ' DNAC</b> ' + 'burning 50% and tranche-swapping the rest to cbBTC under a 5% price-impact guard, sent to your connected wallet (no claim limit)' : isBtc ? ' — <b>' + fmtBTC(amountBTC) + ' cbBTC</b> (1 cbBTC per point won) sent to your connected wallet' : isEth ? ' — <b>' + fmtETH(amountETH) + ' ETH</b> as native ETH on Base at $' + fmt(Math.round(ethPrice)) + '/ETH' : '') + ' — waiting for Base…';
           setDnacMsg('Requesting a claim voucher for your connected wallet (' + recipient.slice(0, 6) + '…' + recipient.slice(-4) + ') — the claim is sent to your own wallet once DNERG issues the voucher…', '');
           if (typeof window.mqtt === 'undefined'){ failStart('Claim failed — the claim library did not load (check your connection) and your pending balance is unchanged. Tap CLAIM ' + currency + ' again.'); return; }
           var resTopic = DNERG_TOPIC_PREFIX + '/claim/res/' + claimId;
@@ -1170,7 +1171,7 @@
               if (isEth) setDnacMsg('Claim paid by DNERG: <b>' + fmtETH(amountETH) + ' ETH</b> (native ETH on Base) sent to <span class="addr">' + recipient + '</span>. Transaction: <a href="https://basescan.org/tx/' + j.txHash + '" target="_blank" rel="noopener">' + j.txHash + '</a>', 'good');
               else if (isBtc) setDnacMsg('Claim paid by DNERG: <b>' + fmtBTC(amountBTC) + ' cbBTC</b> (cbBTC on Base) sent to <span class="addr">' + recipient + '</span>. Transaction: <a href="https://basescan.org/tx/' + j.txHash + '" target="_blank" rel="noopener">' + j.txHash + '</a>', 'good');
               else if (isUsdc) setDnacMsg('Claim paid by DNERG: <b>' + fmtUSDC(claimPts) + ' USDC</b> sent to <span class="addr">' + recipient + '</span>. Transaction: <a href="https://basescan.org/tx/' + j.txHash + '" target="_blank" rel="noopener">' + j.txHash + '</a>', 'good');
-              else setDnacMsg('Claim paid by DNERG: <b>' + fmtDNAC(claimPts) + ' DNAC</b> ' + 'auto-swapped through the pool to cbBTC with no claim limit and sent to' + ' <span class="addr">' + recipient + '</span>. Transaction: <a href="https://basescan.org/tx/' + j.txHash + '" target="_blank" rel="noopener">' + j.txHash + '</a>', 'good');
+              else setDnacMsg('Claim paid by DNERG: <b>' + fmtDNAC(claimPts) + ' DNAC</b> ' + 'claimed with 50% burned and the rest tranche-swapped to cbBTC under a 5% price-impact guard (no claim limit), sent to' + ' <span class="addr">' + recipient + '</span>. Transaction: <a href="https://basescan.org/tx/' + j.txHash + '" target="_blank" rel="noopener">' + j.txHash + '</a>', 'good');
             } else {
               buzz('error');
               setDnacMsg('Claim failed — your pending balance is unchanged. ' + payload, 'bad');
