@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#060607" />
+  <link rel="icon" href="data:," />
+  <title>NEXORA — Next Generation Experience</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#060607; --bg2:#0c0c0e;
+      --glass:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+      --line:rgba(198,161,91,.22);
+      --line-violet:rgba(198,161,91,.48);
+      --line-cyan:rgba(232,213,163,.38);
+      --line-mint:rgba(52,211,153,.38);
+      --text:#f5f0e6; --muted:#a89f8d; --muted2:#6f6a5e;
+      --violet:#c6a15b; --violet2:#d9b978; --violet-soft:#e8d5a3;
+      --cyan:#d9b978; --cyan-soft:#f0e2b6;
+      --mint:#34d399; --mint-soft:#a7f3d0;
+      --gold:#c6a15b; --gold-soft:#e8d5a3; --gold-deep:#8c6f2f; --gold-ink:#1a1406;
+      --red:#f87171;
+      --r-lg:20px; --r-md:15px; --r-sm:11px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+    ::selection{background:rgba(198,161,91,.45)}
+
+    /* ---------- ambient background: deep navy, violet glow top-left, teal/mint glow bottom-right ---------- */
+    .bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:
+      radial-gradient(760px 480px at 50% -12%,rgba(198,161,91,.14),transparent 62%),
+      radial-gradient(680px 460px at 98% 108%,rgba(198,161,91,.06),transparent 62%),
+      linear-gradient(180deg,#0e0d0b 0%,var(--bg) 38%,#030304 100%)}
+    .bg-fx .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(232,213,163,.10) 1px,transparent 1.4px);background-size:26px 26px;opacity:.5;mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,#000 30%,transparent 78%);-webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,#000 30%,transparent 78%)}
+    .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 18s ease-in-out infinite alternate}
+    .orb.a{width:340px;height:340px;background:rgba(198,161,91,.28);top:-150px;left:-100px}
+    .orb.b{width:340px;height:340px;background:rgba(198,161,91,.16);bottom:-160px;right:-90px;animation-delay:-8s}
+    @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(24px,18px) scale(1.07)}}
+    @media(prefers-reduced-motion:reduce){.orb{animation:none}.dot{animation:none!important}.brand-badge::after{animation:none!important}.action-btn.cashout{animation:none!important}}
+
+    .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:14px 16px 52px}
+
+    /* ---------- top bar ---------- */
+    header{position:sticky;top:10px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px 9px 12px;border-radius:var(--r-md);background:rgba(8,8,9,.88);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 16px 38px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+    .brand{display:flex;align-items:center;gap:11px;font-family:'Marcellus',serif;font-weight:700;letter-spacing:.16em;font-size:1.02rem}
+    .brand-badge{width:40px;height:40px;border-radius:12px;background:linear-gradient(150deg,#1c1810,#060607);border:1px solid rgba(198,161,91,.65);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 0 18px rgba(198,161,91,.30),inset 0 0 12px rgba(198,161,91,.14)}
+    .brand-badge svg{width:24px;height:24px}
+    .brand-badge::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(196,181,253,.4) 50%,transparent 66%);transform:translateX(-130%);animation:shine 4.2s ease infinite}
+    @keyframes shine{0%,55%{transform:translateX(-130%)}88%,100%{transform:translateX(130%)}}
+    .brand small{display:block;font-family:'JetBrains Mono',monospace;letter-spacing:.14em;font-weight:600;font-size:.6rem;color:var(--muted);text-transform:uppercase;margin-top:2px}
+    .brand small b{color:var(--violet-soft);font-weight:600}
+    .head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .pill{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:.76rem;font-weight:700;color:#cbd5e1;white-space:nowrap}
+    .pill.live{border-color:var(--line-mint);background:rgba(52,211,153,.07);color:var(--mint-soft)}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(52,211,153,.15),0 0 10px var(--mint);animation:pulse 1.8s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+    .pill .mono{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--cyan)}
+
+    /* ---------- shell: thin icon rail + main column ---------- */
+    .shell{display:flex;gap:14px;margin-top:14px;align-items:flex-start}
+    .rail{position:sticky;top:86px;flex:none;width:54px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;border-radius:18px;background:var(--glass);border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06)}
+    .rail a,.rail button{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--muted);background:transparent;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:.15s}
+    .rail a:hover,.rail button:hover{color:var(--cyan-soft);border-color:var(--line-cyan);background:rgba(34,211,238,.07)}
+    .rail button.on{color:var(--violet-soft);border-color:var(--line-violet);background:rgba(139,92,246,.13);box-shadow:0 0 14px rgba(139,92,246,.25)}
+    .rail button:disabled{opacity:.35;cursor:not-allowed}
+    .rail svg{width:19px;height:19px}
+    .rail .sep{width:22px;height:1px;background:var(--line);margin:4px 0}
+    .main{flex:1;min-width:0}
+
+    /* ---------- shared panel system ---------- */
+    .panel{background:var(--glass);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 20px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.05)}
+    .panel.violet{border-color:var(--line-violet);box-shadow:0 20px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(196,181,253,.1),0 0 34px rgba(139,92,246,.06)}
+    .panel.cyan{border-color:var(--line-cyan);box-shadow:0 20px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(165,243,252,.1),0 0 34px rgba(34,211,238,.05)}
+    .cap{font-family:'JetBrains Mono',monospace;font-size:.64rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+    .cap.violet{color:var(--violet-soft)} .cap.cyan{color:var(--cyan)} .cap.mint{color:var(--mint)}
+
+    /* ---------- GAME ---------- */
+    .game-card{position:relative;border-radius:24px;padding:1px;background:linear-gradient(155deg,rgba(232,213,163,.85) 0%,rgba(255,255,255,.14) 32%,rgba(140,111,47,.45) 62%,rgba(198,161,91,.75) 100%);box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 54px rgba(198,161,91,.10)}
+    .game-inner{background:linear-gradient(180deg,#111110 0%,#060607 55%,#050505 100%);border-radius:23px;padding:18px;overflow:hidden;position:relative}
+    .game-inner::before{content:"";position:absolute;inset:0;background:radial-gradient(560px 210px at 50% -30px,rgba(198,161,91,.13),transparent 65%);pointer-events:none}
+
+    .mode-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;border-radius:16px;background:rgba(4,6,14,.65);border:1px solid var(--line);margin-bottom:14px}
+    .mode-btn{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;background:transparent;border:1px solid transparent;color:var(--muted);cursor:pointer;text-align:left;font-family:'Marcellus',serif;transition:.18s;min-height:58px}
+    .mode-btn svg{width:22px;height:22px;flex:none}
+    .mode-btn .mt{font-size:.92rem;font-weight:700;letter-spacing:.06em;color:#dbe2f5;display:block}
+    .mode-btn .ms{font-family:'Manrope',sans-serif;font-size:.72rem;font-weight:600;color:var(--muted2);display:block;margin-top:1px;letter-spacing:0}
+    .mode-btn.active{color:var(--violet-soft);background:linear-gradient(150deg,rgba(139,92,246,.2),rgba(34,211,238,.07));border-color:var(--line-violet);box-shadow:0 0 22px rgba(139,92,246,.22),inset 0 1px 0 rgba(255,255,255,.07)}
+    .mode-btn.active .mt{color:#fff}
+    .mode-btn.active .ms{color:var(--muted)}
+    .mode-btn:disabled{opacity:.45;cursor:not-allowed}
+    .mode-btn:not(:disabled):not(.active):hover{border-color:var(--line);color:var(--cyan-soft)}
+
+    .game-top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .game-title{font-family:'Marcellus',serif;font-size:1.22rem;font-weight:700;letter-spacing:.05em;display:flex;align-items:center;gap:11px}
+    .game-title .icon{width:38px;height:38px;border-radius:11px;background:linear-gradient(150deg,rgba(139,92,246,.18),rgba(139,92,246,.04));border:1px solid var(--line-violet);display:grid;place-items:center;box-shadow:0 0 16px rgba(139,92,246,.2);color:var(--violet-soft)}
+    .game-title .icon svg{width:20px;height:20px}
+    .game-title small{display:block;font-family:'Manrope',sans-serif;font-size:.79rem;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:2px}
+    .balance-wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .balance-pill{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:999px;background:#05070f;border:1px solid var(--line-mint);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 0 20px rgba(52,211,153,.1)}
+    .balance-pill span.lbl{font-family:'JetBrains Mono',monospace;font-size:.64rem;color:var(--muted);font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+    .balance-pill .pts{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.95rem;color:#ecfdf5;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);padding:5px 11px;border-radius:999px}
+    .refill-btn{min-height:40px;padding:9px 15px;border-radius:999px;background:linear-gradient(135deg,var(--gold-soft),var(--gold) 55%,var(--gold-deep));border:none;color:var(--gold-ink);font-weight:800;font-size:.82rem;cursor:pointer;box-shadow:0 8px 22px rgba(198,161,91,.32)}
+
+    .history-strip{position:relative;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:32px;margin-bottom:12px;padding:7px 10px;border-radius:var(--r-sm);background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
+    .history-label{font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted2);margin-right:3px}
+    .chip{padding:5px 10px;border-radius:999px;font-size:.74rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:#fff;border:1px solid rgba(255,255,255,.16);display:inline-flex;align-items:center;gap:6px}
+    .chip .mtag{font-size:.56rem;font-weight:700;letter-spacing:.08em;padding:2px 5px;border-radius:5px;background:rgba(0,0,0,.35);color:#e0e7ff}
+    .chip.low{background:rgba(37,99,235,.85);border-color:rgba(96,165,250,.5)} .chip.mid{background:rgba(109,40,217,.85);border-color:rgba(167,139,250,.45)} .chip.high{background:linear-gradient(135deg,#0d9488,#16a34a);border-color:rgba(52,211,153,.55)}
+    .chip.empty{background:transparent;color:var(--muted);font-family:'Manrope',sans-serif;font-weight:500;border-style:dashed}
+
+    .stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(198,161,91,.28);background:#030304;box-shadow:inset 0 0 70px rgba(0,0,0,.7),0 12px 32px rgba(0,0,0,.4)}
+    .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 22%,transparent 76%,rgba(0,0,0,.4))}
+    .stage canvas{display:block;width:100%;height:340px}
+    .stage-tick{position:absolute;width:14px;height:14px;z-index:2;pointer-events:none;opacity:.8}
+    .stage-tick.tl{top:8px;left:8px;border-top:1px solid var(--violet2);border-left:1px solid var(--violet2)}
+    .stage-tick.tr{top:8px;right:8px;border-top:1px solid var(--cyan);border-right:1px solid var(--cyan)}
+    .stage-tick.bl{bottom:8px;left:8px;border-bottom:1px solid var(--cyan);border-left:1px solid var(--cyan)}
+    .stage-tick.br{bottom:8px;right:8px;border-bottom:1px solid var(--mint);border-right:1px solid var(--mint)}
+    .stage-overlay{position:absolute;top:14px;left:0;right:0;text-align:center;pointer-events:none;padding:0 12px;z-index:2}
+    .stage-status{display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:.64rem;font-weight:600;letter-spacing:.22em;color:#dbe7f5;background:rgba(5,7,15,.62);border:1px solid rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+    .stage-status i{width:7px;height:7px;border-radius:50%;background:var(--violet2);display:inline-block;box-shadow:0 0 10px var(--violet2)}
+    .stage-mult{font-family:'Manrope',sans-serif;font-size:3.7rem;font-weight:800;line-height:1.05;color:#fff;text-shadow:0 0 36px rgba(198,161,91,.45),0 4px 18px rgba(0,0,0,.65);margin-top:9px;letter-spacing:-.02em;transition:color .2s;font-variant-numeric:tabular-nums;will-change:transform}
+    .stage-mult.hot{color:var(--gold-soft);text-shadow:0 0 36px rgba(198,161,91,.6)}
+    .stage-mult.mega{color:var(--mint-soft);text-shadow:0 0 38px rgba(52,211,153,.55)}
+    .stage-mult.crashed{color:#f87171;text-shadow:0 0 34px rgba(239,68,68,.6)}
+    .stage-mult.cashed{color:#4ade80;text-shadow:0 0 34px rgba(34,197,94,.55)}
+    .stage-meta{margin-top:8px;display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:600;letter-spacing:.08em;color:var(--cyan-soft);background:rgba(5,7,15,.62);border:1px solid var(--line-cyan);padding:5px 10px;border-radius:999px}
+    .waitbar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,var(--violet2),var(--cyan),var(--mint));transform-origin:left;transform:scaleX(0);z-index:3;box-shadow:0 0 14px rgba(34,211,238,.7)}
+    .stage-corner{position:absolute;bottom:10px;left:12px;z-index:2;font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.14em;color:rgba(152,162,195,.9);background:rgba(5,7,15,.55);padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.08)}
+    .stage-corner.r{left:auto;right:12px;color:var(--mint-soft);border-color:var(--line-mint)}
+
+    .telemetry{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;position:relative}
+    .tmini{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.08)}
+    .tmini .tl{display:block;font-family:'JetBrains Mono',monospace;font-size:.58rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted2);margin-bottom:4px}
+    .tmini .tv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.92rem;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tmini .tv.v{color:var(--violet-soft)} .tmini .tv.c{color:var(--cyan-soft)} .tmini .tv.m{color:var(--mint-soft)}
+
+    .ping-note{margin-top:12px;font-size:.8rem;line-height:1.6;color:var(--muted);background:rgba(198,161,91,.05);border:1px solid rgba(198,161,91,.22);border-radius:var(--r-sm);padding:11px 13px;position:relative}
+    .ping-note b{color:#e9e4ff}
+
+    .controls{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px;position:relative}
+    .field label{display:flex;justify-content:space-between;align-items:baseline;font-size:.8rem;font-weight:700;color:#dbe2ee;margin-bottom:8px}
+    .field label span{font-family:'JetBrains Mono',monospace;color:var(--muted2);font-weight:600;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase}
+    .bet-box{display:flex;flex-wrap:wrap;gap:8px;background:#05070f;border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:6px;transition:.15s}
+    .bet-box:focus-within{border-color:rgba(168,85,247,.6);box-shadow:0 0 0 3px rgba(139,92,246,.15)}
+    .bet-box input{flex:1 1 90px;min-width:0;background:transparent;border:none;outline:none;color:#fff;font-family:'JetBrains Mono',monospace;font-size:1.15rem;font-weight:700;padding:8px 10px}
+    .bet-box .suffix{align-self:center;font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:.1em;color:var(--violet-soft);background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.28);padding:6px 8px;border-radius:8px}
+    .mini-btns{display:flex;gap:5px;flex-wrap:wrap}
+    .mini-btn{min-height:44px;min-width:44px;padding:0 11px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#e2e8f0;font-weight:800;font-size:.82rem;cursor:pointer}
+    .mini-btn:active{transform:scale(.96)} .mini-btn:disabled{opacity:.4}
+    .auto-input{width:100%;min-height:56px;padding:12px 14px;border-radius:14px;background:#05070f;border:1px solid rgba(255,255,255,.13);color:#fff;font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;outline:none;transition:.15s}
+    .auto-input:focus{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+    .auto-input::placeholder{color:#475569;font-family:'Manrope',sans-serif;font-size:.84rem;font-weight:500}
+    .auto-input:disabled,.bet-box input:disabled{opacity:.45}
+    .chips-row{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:9px}
+    .chip-btn{min-width:0;min-height:40px;padding:8px 2px;border-radius:11px;background:rgba(34,211,238,.05);border:1px solid rgba(34,211,238,.22);color:var(--cyan-soft);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.84rem;cursor:pointer;transition:.15s}
+    .chip-btn:hover{background:rgba(139,92,246,.13);border-color:rgba(139,92,246,.45);color:var(--violet-soft)} .chip-btn:active{transform:scale(.96)} .chip-btn:disabled{opacity:.4}
+    .field-hint{font-size:.78rem;line-height:1.55;color:var(--muted);margin-top:9px}
+
+    .action-wrap{grid-column:1/-1;display:grid;gap:9px}
+    .action-btn{position:relative;overflow:hidden;width:100%;min-height:60px;padding:15px 20px;border:none;border-radius:15px;background:linear-gradient(135deg,var(--gold-soft) 0%,var(--gold) 48%,var(--gold-deep) 100%);color:var(--gold-ink);font-family:'Marcellus',serif;font-size:1.02rem;font-weight:700;letter-spacing:.02em;cursor:pointer;box-shadow:0 16px 36px rgba(212,175,55,.32),inset 0 1px 0 rgba(255,255,255,.55);transition:.15s}
+    .action-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-130%)}
+    .action-btn:hover:not(:disabled)::after{transform:translateX(130%);transition:transform .7s ease}
+    .action-btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+    .action-btn:active:not(:disabled){transform:scale(.99)}
+    .action-btn.cashout{background:linear-gradient(135deg,#4ade80,#16a34a 60%,#059669);color:#fff;box-shadow:0 16px 36px rgba(34,197,94,.4),inset 0 1px 0 rgba(255,255,255,.4);animation:cashPulse 1.1s ease-in-out infinite}
+    @keyframes cashPulse{0%,100%{box-shadow:0 16px 36px rgba(34,197,94,.32)}50%{box-shadow:0 16px 46px rgba(34,197,94,.62)}}
+    .action-btn.cancel{background:rgba(239,68,68,.08);color:#fca5a5;border:1px solid rgba(239,68,68,.45);box-shadow:none}
+    .action-btn:disabled{opacity:.55;cursor:not-allowed;animation:none}
+    .msg{font-size:.88rem;text-align:center;color:var(--muted);min-height:1.3em;font-weight:600}
+    .msg.good{color:#4ade80} .msg.bad{color:#f87171}
+
+    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px;position:relative}
+    .stat-box{padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.08);display:flex;gap:11px;align-items:center}
+    .stat-box .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgba(139,92,246,.09);border:1px solid rgba(139,92,246,.3);color:var(--violet-soft)}
+    .stat-box .ic svg{width:17px;height:17px}
+    .stat-box.g .ic{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.3);color:#4ade80}
+    .stat-box.b .ic{background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.3);color:var(--cyan)}
+    .stat-value{font-family:'Manrope',sans-serif;font-size:1.06rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+    .stat-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);font-weight:600;letter-spacing:.16em;text-transform:uppercase;margin-top:3px}
+
+    /* ---------- live step log ---------- */
+    .steplog{margin-top:12px;border-radius:14px;background:#05070f;border:1px solid var(--line-cyan);font-size:.82rem;line-height:1.65;color:var(--muted);overflow:hidden;position:relative}
+    .log-head{display:flex;align-items:center;gap:9px;color:#e2e8f0;font-weight:700;font-size:.8rem;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(34,211,238,.05)}
+    .log-head .tdots{display:inline-flex;gap:5px;margin-right:2px}
+    .log-head .tdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.16)}
+    .log-head .tdots i:first-child{background:rgba(168,85,247,.75)}
+    .log-head .live-dot{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:700;letter-spacing:.14em;color:var(--mint)}
+    .log-body{padding:12px 14px}
+    .log-line{font-size:.84rem;color:#dbe7f5;font-weight:600;margin-bottom:10px}
+    .log-line b{color:var(--cyan-soft)}
+    .log-rows{display:grid;gap:4px;font-family:'JetBrains Mono',monospace;font-size:.72rem}
+    .log-row{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);color:#b8c4e2}
+    .log-row .st{color:var(--violet-soft);font-weight:700}
+    .log-row .rs{margin-left:auto;font-weight:700;letter-spacing:.08em;color:var(--mint)}
+    .log-row.crash{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.35);color:#fecaca}
+    .log-row.crash .rs{color:#f87171}
+    .log-row.cap{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.4);color:#d1fae5}
+    .log-empty{font-family:'Manrope',sans-serif;font-size:.8rem;color:var(--muted2)}
+    .game-note{margin-top:11px;font-size:.78rem;color:var(--muted2);text-align:center;font-weight:600;line-height:1.55;position:relative}
+
+    /* ---------- telemetry strip ---------- */
+    .telemetry-strip{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);border-radius:var(--r-md);overflow:hidden}
+    .tcell{padding:13px 15px;border-left:1px solid rgba(255,255,255,.07)}
+    .tcell:first-child{border-left:none}
+    .tcell .cap{display:block;margin-bottom:5px}
+    .tcell .tv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.98rem;color:#fff}
+    .tcell .tv.v{color:var(--violet-soft)} .tcell .tv.c{color:var(--cyan-soft)} .tcell .tv.m{color:var(--mint-soft)}
+
+    /* ---------- intro ---------- */
+    .intro{padding:38px 4px 6px;max-width:720px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:.64rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--violet-soft);background:rgba(139,92,246,.07);border:1px solid rgba(139,92,246,.32);padding:7px 12px;border-radius:999px;margin-bottom:16px}
+    h1{font-family:'Marcellus',serif;font-size:clamp(1.95rem,5.4vw,3.1rem);line-height:1.04;letter-spacing:-.03em;font-weight:800;margin-bottom:14px}
+    h1 .vline{display:block;color:var(--violet-soft)}
+    .intro p.lead{font-size:1rem;line-height:1.7;color:#a8b3c7;max-width:600px;margin-bottom:20px}
+    .intro p.lead b{color:#fff}
+    .actions{display:flex;flex-wrap:wrap;gap:10px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:13px 19px;border-radius:13px;font-weight:800;font-size:.93rem;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.18s}
+    .btn:active{transform:scale(.98)}
+    .btn-primary{background:linear-gradient(135deg,var(--gold-soft),var(--gold) 55%,var(--gold-deep));color:var(--gold-ink);box-shadow:0 12px 28px rgba(212,175,55,.32),inset 0 1px 0 rgba(255,255,255,.5)}
+    .btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .btn-ghost{background:rgba(255,255,255,.04);border-color:var(--line);color:#e2e8f0}
+    .btn-ghost:hover{border-color:var(--line-violet);background:rgba(139,92,246,.07)}
+    .btn svg{width:18px;height:18px;flex:none}
+    .trust-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}
+    .trust-row span{display:inline-flex;gap:6px;align-items:center;font-size:.8rem;color:var(--muted);font-weight:600}
+    .trust-row svg{width:15px;height:15px;color:var(--mint)}
+
+    /* ---------- core / command deck ---------- */
+    .core{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+    .core-panel{padding:20px;position:relative;overflow:hidden}
+    .core-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+    .core-head b{font-family:'Marcellus',serif;letter-spacing:.1em;font-size:.86rem}
+    .live-tag{font-family:'JetBrains Mono',monospace;font-size:.66rem;font-weight:700;letter-spacing:.12em;color:#052e16;background:linear-gradient(135deg,#4ade80,#22c55e);padding:5px 9px;border-radius:999px}
+    .globe-wrap{display:flex;justify-content:center;padding:4px 0 8px}
+    .globe-wrap canvas{width:min(240px,64vw);height:auto;filter:drop-shadow(0 0 24px rgba(34,211,238,.22))}
+    .metric{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.06);margin-top:8px}
+    .metric-label{font-size:.78rem;color:var(--muted);font-weight:600}
+    .metric-value{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.9rem;text-align:right;color:#fff}
+    .metric-value.v{color:var(--violet-soft)} .metric-value.c{color:var(--cyan-soft)} .metric-value.m{color:#4ade80}
+    .bar-row{margin-top:14px}
+    .bar-row:first-of-type{margin-top:4px}
+    .bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px}
+    .bar-name{font-size:.82rem;font-weight:700;color:#dbe2ee}
+    .bar-val{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:700;color:var(--violet-soft)}
+    .bar-val.c{color:var(--cyan-soft)} .bar-val.m{color:var(--mint-soft)}
+    .bar-track{height:6px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.05);overflow:hidden}
+    .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,var(--violet2));box-shadow:0 0 10px rgba(168,85,247,.5)}
+    .bar-fill.c{background:linear-gradient(90deg,#0284c7,var(--cyan));box-shadow:0 0 10px rgba(34,211,238,.5)}
+    .bar-fill.m{background:linear-gradient(90deg,#059669,var(--mint));box-shadow:0 0 10px rgba(52,211,153,.5)}
+    .bar-note{font-size:.76rem;line-height:1.55;color:var(--muted);margin-top:6px}
+    .core-foot{margin-top:14px;font-size:.76rem;line-height:1.55;color:var(--muted2)}
+
+    /* ---------- steps / features ---------- */
+    .how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+    .step{padding:18px;border-radius:var(--r-md)}
+    .step-num{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;color:var(--violet-soft);background:rgba(139,92,246,.09);border:1px solid rgba(139,92,246,.32);width:29px;height:29px;border-radius:9px;display:grid;place-items:center;margin-bottom:11px}
+    .step.c .step-num{color:var(--cyan);background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.32)}
+    .step.m .step-num{color:var(--mint);background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.32)}
+    .step h4{font-family:'Marcellus',serif;font-size:.94rem;margin-bottom:6px} .step p{font-size:.84rem;line-height:1.6;color:var(--muted)}
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+    .card{padding:19px;border-radius:var(--r-md);transition:.2s}
+    .card:hover{transform:translateY(-3px)}
+    .card .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28);color:var(--cyan);margin-bottom:12px}
+    .card.v .ic{background:rgba(139,92,246,.09);border-color:rgba(139,92,246,.3);color:var(--violet-soft)}
+    .card.m .ic{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.3);color:var(--mint)}
+    .card .ic svg{width:19px;height:19px}
+    .card h3{font-family:'Marcellus',serif;font-size:1rem;margin-bottom:7px}
+    .card p{font-size:.88rem;line-height:1.6;color:var(--muted)}
+
+    .channel{margin-top:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:20px;border-radius:var(--r-lg)}
+    .channel h3{font-family:'Marcellus',serif;font-size:1.04rem;margin-bottom:5px}
+    .channel p{font-size:.9rem;line-height:1.6;color:#b6c2d9;max-width:600px}
+    .channel-link{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 18px;border-radius:12px;background:linear-gradient(135deg,var(--violet2),var(--violet));color:#fff;font-weight:800;text-decoration:none;font-size:.9rem;box-shadow:0 10px 24px rgba(139,92,246,.3)}
+    /* ---------- DNAC rewards ---------- */
+    .dnac{margin-top:14px;padding:20px}
+    .dnac-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+    .dnac-head b{font-family:'Marcellus',serif;letter-spacing:.1em;font-size:.92rem;display:block;margin-top:4px}
+    .pending-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+    .pending-big .amt{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:2rem;color:var(--cyan);line-height:1;font-variant-numeric:tabular-nums}
+    .pending-big .unit{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:.18em;color:var(--muted)}
+    .pending-big .await{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:700;letter-spacing:.14em;color:var(--cyan-soft)}
+    .wallet-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+    .wallet-connect{margin-top:14px}
+    .wallet-label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.8rem;font-weight:700;color:#dbe2ee;margin-bottom:8px}
+    .wallet-label span{font-family:'JetBrains Mono',monospace;color:var(--muted2);font-weight:600;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;text-align:right}
+    .wallet-input-row{display:flex;gap:9px;flex-wrap:wrap}
+    .wallet-input{flex:1 1 250px;min-width:0;min-height:50px;padding:12px 14px;border-radius:13px;background:#05070f;border:1px solid rgba(255,255,255,.13);color:#fff;font-family:'JetBrains Mono',monospace;font-size:.84rem;outline:none;transition:.15s}
+    .wallet-input:focus{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+    .wallet-input::placeholder{color:#475569;font-family:'Manrope',sans-serif;font-size:.86rem}
+    .wallet-input-row .wallet-btn{flex:0 1 168px}
+    .wallet-state{font-size:.8rem;line-height:1.55;color:var(--muted);margin-top:8px;font-weight:600}
+    .wallet-state.good{color:#4ade80}.wallet-state.bad{color:#f87171}
+    .wallet-btn{flex:1 1 200px;min-height:50px;padding:12px 16px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line-cyan);color:var(--cyan-soft);font-weight:800;font-size:.9rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:'Manrope',sans-serif}
+    .wallet-btn svg{width:18px;height:18px;flex:none}
+    .wallet-btn.connected{border-color:var(--line-mint);color:var(--mint-soft);background:rgba(52,211,153,.06);font-family:'JetBrains Mono',monospace;font-size:.82rem}
+    .claim-btn{flex:1 1 200px;min-height:50px;padding:12px 16px;border:none;border-radius:13px;background:linear-gradient(135deg,var(--gold-soft),var(--gold) 55%,var(--gold-deep));color:var(--gold-ink);font-family:'Marcellus',serif;font-weight:700;font-size:.95rem;letter-spacing:.04em;cursor:pointer;box-shadow:0 12px 28px rgba(212,175,55,.3),inset 0 1px 0 rgba(255,255,255,.5);display:inline-flex;align-items:center;justify-content:center;gap:9px}
+    .claim-btn svg{width:18px;height:18px;flex:none}
+    .claim-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+    .claim-btn.usdc{background:linear-gradient(135deg,#4a9be0,#2775ca 55%,#1a5aa8);color:#fff;box-shadow:0 12px 28px rgba(39,117,202,.32),inset 0 1px 0 rgba(255,255,255,.45)}
+    .claim-btn.btc{background:linear-gradient(135deg,#ffb347,#f7931a 55%,#d97a06);color:#2a1503;box-shadow:0 12px 28px rgba(247,147,26,.32),inset 0 1px 0 rgba(255,255,255,.5)}
+    .claim-btn .btc-ic{font-size:1.15rem;line-height:1;font-weight:700}
+    .claim-btn.eth{background:linear-gradient(135deg,#8a9cff,#627eea 55%,#3c4db5);color:#fff;box-shadow:0 12px 28px rgba(98,126,234,.32),inset 0 1px 0 rgba(255,255,255,.45)}
+    .claim-btn .eth-ic{font-size:1.15rem;line-height:1;font-weight:700}
+    .pending-usdc{font-family:'JetBrains Mono',monospace;font-size:.86rem;font-weight:700;color:var(--mint-soft);margin:2px 0 6px;font-variant-numeric:tabular-nums}
+    .dnac-msg{font-size:.84rem;line-height:1.6;color:var(--muted);margin-top:11px;min-height:1.3em;font-weight:600}
+    .dnac-msg.good{color:#4ade80}.dnac-msg.bad{color:#f87171}
+    .dnac-msg a{color:var(--cyan-soft)}
+    .dnac-note{margin-top:10px;font-size:.78rem;line-height:1.6;color:var(--muted2)}
+    .dnac-note b{color:var(--muted)}
+    .addr{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--cyan-soft);word-break:break-all}
+    a.addr{text-decoration:none} a.addr:hover{text-decoration:underline}
+    .pending-pill{border-color:var(--line-violet)}
+    .pending-pill .pts{color:#ede9fe;background:rgba(139,92,246,.13);border-color:rgba(139,92,246,.32)}
+
+    /* ---------- earn points ---------- */
+    .earn{margin-top:14px;padding:20px}
+    .earn-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+    .earn-head b{font-family:'Marcellus',serif;letter-spacing:.1em;font-size:.92rem;display:block;margin-top:4px}
+    .earn-lead{font-size:.88rem;line-height:1.65;color:var(--muted);max-width:640px;margin-bottom:16px}
+    .earn-lead b{color:#fff}
+    .earn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .earn-card{border:1px solid rgba(255,255,255,.09);border-radius:var(--r-md);background:rgba(255,255,255,.025);padding:16px;display:flex;flex-direction:column;gap:12px}
+    .earn-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .earn-reward{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--gold-ink);background:linear-gradient(135deg,var(--gold-soft),var(--gold));padding:6px 10px;border-radius:999px;white-space:nowrap}
+    .earn-reward.soon{color:var(--muted);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+    .earn-card h3{font-family:'Marcellus',serif;font-size:1.02rem;letter-spacing:.03em}
+    .earn-card p{font-size:.85rem;line-height:1.6;color:var(--muted)}
+    .promo-stage{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid rgba(198,161,91,.35);background:radial-gradient(420px 200px at 50% 0%,rgba(198,161,91,.22),transparent 65%),linear-gradient(180deg,#171410,#060607);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px}
+    .promo-tag{position:absolute;top:10px;left:10px;font-family:'JetBrains Mono',monospace;font-size:.58rem;font-weight:700;letter-spacing:.16em;color:var(--gold-soft);background:rgba(5,7,15,.66);border:1px solid rgba(198,161,91,.45);padding:5px 8px;border-radius:999px}
+    .promo-clock{position:absolute;top:10px;right:10px;font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;color:#fff;background:rgba(5,7,15,.66);border:1px solid rgba(255,255,255,.16);padding:5px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+    .promo-w{font-family:'Marcellus',serif;font-size:3.4rem;line-height:1;color:var(--gold-soft);text-shadow:0 0 34px rgba(198,161,91,.45)}
+    .promo-name{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:.34em;color:#fff;text-transform:uppercase}
+    .promo-sub{font-size:.78rem;color:var(--muted);max-width:300px;line-height:1.5}
+    .eq{display:flex;align-items:flex-end;gap:4px;height:26px;margin-top:2px}
+    .eq i{width:5px;border-radius:99px;background:linear-gradient(180deg,var(--gold-soft),var(--gold-deep));height:8px}
+    .promo-stage.playing .eq i{animation:eqBounce .7s ease-in-out infinite alternate}
+    .promo-stage.playing .eq i:nth-child(2){animation-delay:-.2s}.promo-stage.playing .eq i:nth-child(3){animation-delay:-.45s}
+    .promo-stage.playing .eq i:nth-child(4){animation-delay:-.1s}.promo-stage.playing .eq i:nth-child(5){animation-delay:-.55s}
+    .promo-stage.playing .eq i:nth-child(6){animation-delay:-.3s}.promo-stage.playing .eq i:nth-child(7){animation-delay:-.62s}
+    @keyframes eqBounce{from{height:6px}to{height:26px}}
+    @media(prefers-reduced-motion:reduce){.promo-stage.playing .eq i{animation:none;height:16px}}
+    .promo-progress{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+    .promo-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-deep),var(--gold-soft));border-radius:99px;transition:width .12s linear}
+    .earn-btn{width:100%;min-height:52px;padding:13px 18px;border:none;border-radius:13px;background:linear-gradient(135deg,var(--gold-soft),var(--gold) 55%,var(--gold-deep));color:var(--gold-ink);font-family:'Marcellus',serif;font-weight:700;font-size:.95rem;letter-spacing:.03em;cursor:pointer;box-shadow:0 12px 28px rgba(198,161,91,.28),inset 0 1px 0 rgba(255,255,255,.5);margin-top:auto}
+    .earn-btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+    .earn-btn.soon{background:rgba(255,255,255,.05);color:var(--muted);border:1px solid rgba(255,255,255,.14);box-shadow:none}
+    .earn-msg{font-size:.84rem;line-height:1.6;color:var(--muted);font-weight:600;min-height:1.3em}
+    .earn-msg.good{color:#4ade80}
+    .survey-lines{display:grid;gap:8px}
+    .survey-lines span{display:flex;gap:9px;align-items:flex-start;font-size:.85rem;line-height:1.55;color:var(--muted)}
+    .survey-lines svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--gold)}
+    .earn-note{margin-top:14px;font-size:.78rem;line-height:1.65;color:var(--muted2)}
+    .earn-note b{color:var(--muted)}
+    @media(max-width:760px){.earn-grid{grid-template-columns:1fr}.earn{padding:16px}}
+
+    footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:.82rem;color:var(--muted2)}
+
+    @media(max-width:900px){.core{grid-template-columns:1fr}.features,.how{grid-template-columns:1fr}.actions .btn{flex:1 1 100%}.channel-link{width:100%;justify-content:center}.telemetry-strip{grid-template-columns:1fr 1fr}.tcell:nth-child(3){border-left:none}.tcell{border-top:1px solid rgba(255,255,255,.07)}.tcell:nth-child(-n+2){border-top:none}}
+    @media(max-width:720px){
+      .shell{flex-direction:column}
+      .rail{position:static;flex-direction:row;width:100%;justify-content:space-around;padding:6px 8px;border-radius:14px}
+      .rail .sep{width:1px;height:22px;margin:0 2px}
+    }
+    @media(max-width:640px){
+      .wrap{padding:10px 10px 44px} header{top:6px}
+      .game-inner{padding:13px}.stage canvas{height:310px}.stage-mult{font-size:2.55rem}
+      .controls{grid-template-columns:1fr}.stats-row{grid-template-columns:1fr 1fr 1fr;gap:7px}
+      .stat-box{padding:10px;gap:7px}.stat-box .ic{display:none}.stat-value{font-size:.92rem}
+      .telemetry{grid-template-columns:1fr 1fr}
+      .pill.hide-m{display:none}
+      .mini-btns{flex:1 1 100%;order:3} .mini-btn{flex:1}
+      .bet-box .suffix{margin-left:auto}
+      .chips-row{grid-template-columns:repeat(3,1fr)}
+      .core-panel{padding:16px}
+      .mode-btn{padding:10px;gap:8px}.mode-btn .ms{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-fx"><div class="dots"></div><div class="orb a"></div><div class="orb b"></div></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="brand-badge"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#22d3ee" stroke-width="1.1" opacity=".65"/><ellipse cx="12" cy="12" rx="9" ry="3.6" stroke="#22d3ee" stroke-width="1" opacity=".5"/><path d="M8 17V7l8 10V7" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span>NEXORA<small>Crash · <b>Live-Draw Engine</b></small></span>
+      </div>
+      <div class="head-right">
+        <span class="pill live"><span class="dot"></span> System Online</span>
+        <span class="pill hide-m">Engine <span class="mono">v2.0 LIVE</span></span>
+      </div>
+    </header>
+
+    <div class="shell">
+      <nav class="rail" aria-label="Quick navigation">
+        <a href="#crash" title="Game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></a>
+        <button type="button" id="railRocket" class="on" title="Rocket mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.18 2.18 0 0 0-2.9-.1Z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.9 7.5-6 11a22.4 22.4 0 0 1-4 2Z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg></button>
+        <button type="button" id="railWorld" title="World Flight mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z"/></svg></button>
+        <span class="sep"></span>
+        <a href="#log" title="Step log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></a>
+        <a href="#earn" title="Earn points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8.5 15.5 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/></svg></a>
+        <a href="#how" title="How it works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.4 2.5c-.8.3-.9 1-.9 1.7"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg></a>
+        <a href="https://t.me/nexoraorigin" target="_blank" rel="noopener" title="NEXORA channel"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7L18.4 7c.4-.3-.1-.5-.6-.2L7.2 13.5 2.6 12c-1-.3-1-1 .2-1.5l18-6.9c.8-.3 1.6.2 1.1.9Z"/></svg></a>
+      </nav>
+
+      <div class="main">
+    <section class="game" id="crash">
+      <div class="game-card"><div class="game-inner">
+
+        <div class="mode-switch" role="group" aria-label="Game mode">
+          <button type="button" class="mode-btn active" id="modeRocket">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.18 2.18 0 0 0-2.9-.1Z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.9 7.5-6 11a22.4 22.4 0 0 1-4 2Z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>
+            <span><span class="mt">ROCKET</span><span class="ms">Vertical crash flight</span></span>
+          </button>
+          <button type="button" class="mode-btn" id="modeWorld">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>
+            <span><span class="mt">WORLD FLIGHT</span><span class="ms">8 cities · one globe · one storm line</span></span>
+          </button>
+        </div>
+
+        <div class="game-top">
+          <div class="game-title">
+            <span class="icon" id="gameIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.18 2.18 0 0 0-2.9-.1Z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.9 7.5-6 11a22.4 22.4 0 0 1-4 2Z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg></span>
+            <span><span id="gameName">NEXORA ROCKET</span><small id="gameSub">Ride the rocket — cash out before a live draw ends the flight.</small></span>
+          </div>
+          <div class="balance-wrap">
+            <div class="balance-pill"><span class="lbl">Balance</span><span class="pts" id="balanceVal">1,000 PTS</span></div>
+            <div class="balance-pill pending-pill"><span class="lbl">Pending</span><span class="pts" id="pendingVal">0 DNAC · 0 cbBTC</span></div>
+            <button type="button" class="refill-btn" id="refillBtn" hidden>Earn points ↓</button>
+          </div>
+        </div>
+
+        <div class="history-strip" id="historyStrip">
+          <span class="history-label">Last rounds</span>
+          <span class="chip empty">No rounds yet — results appear here</span>
+        </div>
+
+        <div class="stage" id="stageBox">
+          <canvas id="gameCanvas"></canvas>
+          <span class="stage-tick tl"></span><span class="stage-tick tr"></span><span class="stage-tick bl"></span><span class="stage-tick br"></span>
+          <div class="stage-overlay">
+            <div class="stage-status" id="stageStatus"><i></i>STARTING…</div>
+            <div class="stage-mult" id="stageMult">1.00x</div>
+            <div class="stage-meta" id="stageMeta">PING — · STEP 0 · +0.20x / STEP</div>
+          </div>
+          <span class="stage-corner">NX-CORE · LIVE-DRAW ENGINE</span>
+          <span class="stage-corner r">● NO PRESET OUTCOME</span>
+          <div class="waitbar" id="waitBar"></div>
+        </div>
+
+        <div class="telemetry" id="telemetry">
+          <div class="tmini"><span class="tl" id="telL1">Step count</span><span class="tv v" id="telV1">0</span></div>
+          <div class="tmini"><span class="tl" id="telL2">Last draw</span><span class="tv c" id="telV2">—</span></div>
+          <div class="tmini"><span class="tl" id="telL3">Next-step hazard</span><span class="tv" id="telV3">0.00%</span></div>
+          <div class="tmini"><span class="tl" id="telL4">Ping</span><span class="tv m" id="telV4">—</span></div>
+        </div>
+
+        <p class="ping-note"><b>Ping sets the pace, randomness sets the fate:</b> each step takes about 110 ms (80–160 ms, set by your measured ping) and climbs the flight +0.20x. <b>Every flight is guaranteed to reach 2.00x</b> — the hazard stays at zero until the flight has doubled, and only switches on from 2.00x. At <b>every step</b> the engine draws a fresh cryptographically secure random number and checks it against that step's hazard — survive and climb, or the flight ends right there. There is no crash point hiding anywhere: it does not exist until the step that draws it.</p>
+
+        <div class="controls">
+          <div class="field">
+            <label for="betInput">Bet Amount <span>Min 10 PTS</span></label>
+            <div class="bet-box">
+              <input id="betInput" type="number" inputmode="numeric" min="10" step="10" value="100" />
+              <span class="suffix">PTS</span>
+              <div class="mini-btns">
+                <button type="button" class="mini-btn" id="halfBtn">½</button>
+                <button type="button" class="mini-btn" id="doubleBtn">2×</button>
+                <button type="button" class="mini-btn" id="maxBtn">Max</button>
+              </div>
+            </div>
+            <div class="chips-row">
+              <button type="button" class="chip-btn" data-amt="10">10</button>
+              <button type="button" class="chip-btn" data-amt="25">25</button>
+              <button type="button" class="chip-btn" data-amt="50">50</button>
+              <button type="button" class="chip-btn" data-amt="100">100</button>
+              <button type="button" class="chip-btn" data-amt="250">250</button>
+              <button type="button" class="chip-btn" data-amt="500">500</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="autoInput">Auto Cashout <span>Optional</span></label>
+            <input class="auto-input" id="autoInput" type="number" inputmode="decimal" min="1.01" step="0.10" placeholder="e.g. 2.00 — empty = manual" />
+            <p class="field-hint">Set a target and NEXORA cashes out the instant the flight reaches it. Leave empty to fly by hand.</p>
+          </div>
+          <div class="action-wrap">
+            <button type="button" class="action-btn" id="actionBtn">Place Bet</button>
+            <p class="msg" id="msgLine" role="status">Place your bet before launch.</p>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><span class="stat-value" id="statRounds">0</span><span class="stat-label" style="display:block">Rounds played</span></span></div>
+          <div class="stat-box g"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span><span class="stat-value" id="statBest">—</span><span class="stat-label" style="display:block">Best cashout</span></span></div>
+          <div class="stat-box b"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span><span><span class="stat-value" id="statNet">0 PTS</span><span class="stat-label" style="display:block">Session net</span></span></div>
+        </div>
+
+        <div class="steplog" id="log">
+          <div class="log-head"><span class="tdots"><i></i><i></i><i></i></span> Live step log — flight recorder
+            <span class="live-dot">● PER-STEP DRAW</span>
+          </div>
+          <div class="log-body">
+            <p class="log-line"><b>No outcome exists before its step</b> — each step draws fresh randomness.</p>
+            <div class="log-rows" id="logRows"><span class="log-empty">Waiting for launch — every step of the flight will be printed here, with the exact random value drawn at that step.</span></div>
+          </div>
+        </div>
+        <p class="game-note">Your point balance and your pending DNAC/USDC/BTC/ETH are saved on this device and restored when you come back — leaving the page or opening your messages never wipes unclaimed winnings, and pending only clears after a claim is confirmed on-chain. Every point you win — profit above your bet — earns at the rate <b>1 point = 100,000 DNAC = 1 cbBTC</b>. CLAIM BTC pays 1 cbBTC per point won to the wallet address you connect in the rewards panel below. A DNAC claim sends your full pending DNAC amount (no claim limit — the full amount auto-swaps through the pool to cbBTC for your connected wallet). CLAIM USDC and CLAIM ETH stay at 1 point won = 1 USDC = $1 worth of ETH (native ETH on Base).</p>
+      </div></div>
+
+      <div class="telemetry-strip panel">
+        <div class="tcell"><span class="cap violet">Flight step</span><span class="tv v">+0.20x / step</span></div>
+        <div class="tcell"><span class="cap cyan">Betting window</span><span class="tv c">2.8 s</span></div>
+        <div class="tcell"><span class="cap">Max multiplier</span><span class="tv">500.00x</span></div>
+        <div class="tcell"><span class="cap mint">Randomness</span><span class="tv m">Fresh draw / step</span></div>
+      </div>
+    </section>
+
+    <section class="panel earn" id="earn" aria-label="Earn points">
+      <div class="earn-head">
+        <span><span class="cap violet">Points to play</span><b>EARN POINTS</b></span>
+        <div class="balance-pill"><span class="lbl">Balance</span><span class="pts" id="earnBalanceVal">1,000 PTS</span></div>
+      </div>
+      <p class="earn-lead">Playing consumes points — every bet is taken from your balance above. <b>Watch the full promo to receive 100 points</b>, then place your bet and fly. Points you win still earn at <b>1 point = 100,000 DNAC = 1 cbBTC</b>, with no claim limit.</p>
+      <div class="earn-grid">
+        <div class="earn-card">
+          <div class="earn-card-top"><span class="cap cyan">Watch &amp; earn</span><span class="earn-reward">+100 PTS</span></div>
+          <div class="promo-stage" id="promoStage">
+            <span class="promo-tag">HOUSE PROMO · PLACEHOLDER</span>
+            <span class="promo-clock" id="promoClock">0:15</span>
+            <span class="promo-w" aria-hidden="true">W</span>
+            <span class="promo-name">woubleu</span>
+            <span class="promo-sub" id="promoSub">W music promo placeholder — the final promo video drops in here.</span>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="promo-progress" aria-hidden="true"><i id="promoBar"></i></div>
+          <h3>W — woubleu music promo</h3>
+          <p>Watch the full 15 seconds and 100 points land in your balance automatically. This is NEXORA's own house promo for W / woubleu — it is not a paid advertiser placement, and no advertiser is charged for your view.</p>
+          <p class="earn-msg" id="earnMsg" role="status">Ready when you are — 100 points for a full watch.</p>
+          <button type="button" class="earn-btn" id="watchBtn">Watch promo · +100 PTS</button>
+        </div>
+        <div class="earn-card">
+          <div class="earn-card-top"><span class="cap mint">Surveys</span><span class="earn-reward soon">PLANNED +100 PTS</span></div>
+          <h3>Surveys coming soon</h3>
+          <p>Survey rewards run through the CPX Research partner network. That integration is still pending CPX approval, so no surveys are live yet and no survey points can be earned today.</p>
+          <div class="survey-lines">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Once approved, a completed survey verified by CPX will credit 100 points here.</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Partner-funded rewards only start after approval — nothing is promised before then.</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Until surveys open, the W promo on the left is how you earn points to play.</span>
+          </div>
+          <button type="button" class="earn-btn soon" disabled>Surveys coming soon — CPX approval pending</button>
+        </div>
+      </div>
+      <p class="earn-note"><b>How rewards are funded, honestly:</b> the promo points above are granted by NEXORA for watching its own W / woubleu house promo. Advertiser- and survey-funded rewards begin only once a partner network (such as CPX Research) approves NEXORA and verifies a completed view or survey — until then, no advertiser is billed for views on this page and no partner payment is claimed.</p>
+    </section>
+
+    <section class="panel violet dnac" id="dnac">
+      <div class="dnac-head">
+        <span><span class="cap violet">On-chain rewards</span><b>DNAC, USDC, BTC &amp; ETH REWARDS</b></span>
+        <span class="live-tag">BASE · 8453</span>
+      </div>
+      <div class="pending-big"><span class="amt" id="pendingBig">0</span><span class="unit">DNAC PENDING</span><span class="await" id="pendingState">EARN BY WINNING A FLIGHT</span></div>
+      <div class="pending-usdc" id="pendingUsdc">1 point = 100,000 DNAC = 1 cbBTC · Pending: 0 DNAC = 0 cbBTC · Direct option: 0 USDC pending · or $0 worth of ETH (native) on Base</div>
+      <div class="metric"><span class="metric-label">Reward rate</span><span class="metric-value v">1 point = 100,000 DNAC = 1 cbBTC</span></div>
+      <div class="metric"><span class="metric-label">Claim limit</span><span class="metric-value m">No limit — full pending amount, every claim</span></div>
+      <div class="metric"><span class="metric-label">BTC claim route</span><span class="metric-value">CLAIM BTC pays 1 cbBTC per point won to your connected wallet · CLAIM DNAC sends the full pending DNAC amount (no claim limit — the full amount auto-swaps through the pool to cbBTC for your connected wallet)</span></div>
+      <div class="metric"><span class="metric-label">Direct claim rate</span><span class="metric-value">1 point won = 1 cbBTC · also 1 USDC or $1 worth of ETH</span></div>
+      <div class="metric"><span class="metric-label">Tokens</span><span class="metric-value">DNAChain (DNAC) · ERC-20 · BTC paid as cbBTC · ETH paid as native ETH on Base</span></div>
+      <div class="metric"><span class="metric-label">Your DNAC balance — live on-chain read</span><span class="metric-value c" id="dnacBalVal">Paste your address to read</span></div>
+      <div class="metric"><span class="metric-label">Claim service</span><span class="metric-value c" id="dnergState">DNERG — live via MQTT relay</span></div>
+      <div class="metric"><span class="metric-label">Contract</span><a class="addr" href="https://basescan.org/token/0x1242f91FAdfDfdEf291351E2d3d0323d490fc7f5" target="_blank" rel="noopener">0x1242f91FAdfDfdEf291351E2d3d0323d490fc7f5 ↗</a></div>
+      <div class="wallet-connect">
+        <label class="wallet-label" for="walletAddrInput">Your wallet address <span>Base · paste to connect</span></label>
+        <div class="wallet-input-row">
+          <input class="wallet-input" id="walletAddrInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste your wallet address — 0x…" />
+          <button type="button" class="wallet-btn" id="walletBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg><span id="walletLabel">Connect</span></button>
+        </div>
+        <p class="wallet-state" id="walletState">Not connected — copy your wallet address, paste it here, and its live DNAC balance is read from Base on the spot.</p>
+      </div>
+      <div class="wallet-row">
+        <button type="button" class="claim-btn" id="claimBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4.5"/></svg><span id="claimLabel">CLAIM DNAC</span></button>
+        <button type="button" class="claim-btn usdc" id="claimUsdcBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M15.2 8.6c-.7-1-1.9-1.5-3.2-1.5-1.8 0-3.2 1-3.2 2.4 0 3.4 6.6 1.9 6.6 5 0 1.4-1.5 2.4-3.4 2.4-1.4 0-2.7-.6-3.4-1.7"/></svg><span id="claimUsdcLabel">CLAIM USDC</span></button>
+        <button type="button" class="claim-btn btc" id="claimBtcBtn"><span class="btc-ic" aria-hidden="true">₿</span><span id="claimBtcLabel">CLAIM BTC</span></button>
+        <button type="button" class="claim-btn eth" id="claimEthBtn"><span class="eth-ic" aria-hidden="true">Ξ</span><span id="claimEthLabel">CLAIM ETH</span></button>
+      </div>
+      <p class="dnac-msg" id="dnacMsg" role="status">Cash out a flight and your winnings stack up here as pending rewards at the rate 1 point = 100,000 DNAC = 1 cbBTC. Paste the wallet address above to be paid to, then tap CLAIM BTC to receive 1 cbBTC per point won in that connected wallet, or tap CLAIM DNAC to claim your full pending DNAC amount (no claim limit — the full amount auto-swaps through the pool to cbBTC for your connected wallet). Or tap CLAIM USDC or CLAIM ETH at 1 point won = 1 USDC = $1 worth of ETH — ETH paid as native ETH on Base, priced live at the moment you claim. No wallet connection or signing is needed in this browser.</p>
+      <p class="dnac-note"><b>How it works:</b> paste your Base wallet address in the field above — its live DNAC balance is read from Base right here, and everything you earn stacks up as pending for it at the rate <b>1 point = 100,000 DNAC = 1 cbBTC</b> (profit above your bet). To claim, tap <b>CLAIM BTC</b> to receive 1 cbBTC per point won, or tap <b>CLAIM DNAC</b>: the page sends your full pending DNAC amount to the <b>DNERG</b> claim server over a live MQTT relay. There is no claim limit: the full pending amount auto-swaps through the pool to cbBTC for your connected wallet. Or tap <b>CLAIM USDC</b> or <b>CLAIM ETH</b> at 1 point won = 1 USDC = $1 worth of ETH. DNERG returns the Basescan transaction as proof — your pending balance only clears when DNERG confirms the payment with a transaction hash, and if the server refuses, its error is shown here verbatim and your pending balance stays unchanged. BTC claims pay <b>1 cbBTC per point won</b> as cbBTC on Base to the same pasted address, with no price conversion; ETH claims fetch the live ETH/USD price, convert at 1 point = $1 worth, and pay as <b>native ETH on Base</b> from the payout pool (only from the pool above its gas reserve). Claims pay to the wallet address you connect above — any player claims to their own wallet: before sending a claim, the page first requests a signed claim voucher for that address and amount from DNERG, then sends the claim with that voucher. Real-money claims (USDC, BTC and ETH) are pool-funded, and the payout pool may be empty — if so the claim fails with the server's pool-too-low error shown here and your pending balance stays unchanged. Your pending balance and point balance are saved on this device and restored when you return, so leaving the page never loses unclaimed winnings. A seed phrase or private key is never asked for, here or anywhere.</p>
+    </section>
+
+    <section class="intro">
+      <span class="eyebrow">A digital experience from the future</span>
+      <h1>Fly it live.<span class="vline">Nothing is decided in advance.</span></h1>
+      <p class="lead">NEXORA runs two flights in one window — a vertical <b>Rocket</b> and a globe-circling <b>World Flight</b> — both driven by your real connection. <b>Fresh randomness at every step, ping-driven pace</b> — and every point you win earns at the rate <b>1 point = 100,000 DNAC = 1 cbBTC</b> — CLAIM BTC pays 1 cbBTC per point won to your connected wallet, or claim DNAC, USDC or $1 worth of ETH on Base. No deposits. Just the flight.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#crash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor" stroke="none"/></svg> Play NEXORA</a>
+        <a class="btn btn-ghost" href="https://t.me/woubleubot?game=nexora" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7L18.4 7c.4-.3-.1-.5-.6-.2L7.2 13.5 2.6 12c-1-.3-1-1 .2-1.5l18-6.9c.8-.3 1.6.2 1.1.9Z"/></svg> Open in Telegram</a>
+        <a class="btn btn-ghost" href="#how">How it works</a>
+      </div>
+      <div class="trust-row">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg> Fresh randomness every step</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg> Wins earn DNAC, USDC, BTC &amp; ETH on Base</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg> Works in Telegram</span>
+      </div>
+    </section>
+
+    <section class="core">
+      <div class="panel cyan core-panel">
+        <div class="core-head"><span><span class="cap cyan" style="display:block;margin-bottom:4px">Command deck</span><b>NEXORA CORE</b></span><span class="live-tag">● LIVE</span></div>
+        <div class="globe-wrap"><canvas id="deckGlobe" width="480" height="480" aria-hidden="true"></canvas></div>
+        <div class="metric"><span class="metric-label">Flight step</span><span class="metric-value c">+0.20x / step · ~110 ms</span></div>
+        <div class="metric"><span class="metric-label">World route</span><span class="metric-value">SAT → NYC → LHR → DXB → BOM → TYO → GRU → JNB</span></div>
+        <div class="metric"><span class="metric-label">Max multiplier</span><span class="metric-value v">500.00x</span></div>
+        <div class="metric"><span class="metric-label">Outcome timing</span><span class="metric-value m">Decided live, per step</span></div>
+      </div>
+
+      <div class="panel violet core-panel">
+        <div class="core-head"><span><span class="cap violet" style="display:block;margin-bottom:4px">Engine profile</span><b>RANDOMNESS, IN THE OPEN</b></span></div>
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-name">Fresh draw at every step</span><span class="bar-val">CSPRNG · 32-bit</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+          <p class="bar-note">Each step pulls a new value from crypto.getRandomValues. No seed, no pre-computed crash point, no commitment hash — the outcome of a step is created at that step and printed in the live log.</p>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-name">Crash chance before 2.00x</span><span class="bar-val c">0.0%</span></div>
+          <div class="bar-track"><div class="bar-fill c" style="width:0%"></div></div>
+          <p class="bar-note">No flight can end before 2.00x: the first five steps (+0.20x each, 1.00x → 2.00x) carry zero hazard — every draw in that stretch is a guaranteed survive, printed in the open in the live log.</p>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-name">Payout factor</span><span class="bar-val m">200%</span></div>
+          <div class="bar-track"><div class="bar-fill m" style="width:100%"></div></div>
+          <p class="bar-note">The flight cannot crash before 2.00x, and from 2.00x on each step's hazard is 0.20 ÷ (multiplier + 0.20). Survival to any multiplier M at or above 2.00x works out to 2.00 ÷ M — so cashing out there returns 200% of points wagered over time: bet 100 PTS and the flight pays back 200 PTS on average. The double is always there to take; how far past it you ride is the gamble.</p>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-name">Multiplier cap</span><span class="bar-val">500.00x</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+          <p class="bar-note">Survive every draw all the way up and the flight tops out at 500.00x — the one ending that is known in advance.</p>
+        </div>
+        <p class="core-foot">These are the exact rules running in the game code on this page — the same hazard formula the live step log prints against every draw.</p>
+      </div>
+    </section>
+
+    <section class="how" id="how">
+      <div class="step panel violet"><span class="step-num">01</span><h4>Pick a flight, place your bet</h4><p>Switch between Rocket and World Flight at the top of the game card, choose an amount in points and, if you want, an auto-cashout target. Mode switching is open between rounds, never mid-flight.</p></div>
+      <div class="step panel cyan c"><span class="step-num">02</span><h4>Watch it climb, step by step</h4><p>Every step moves the flight +0.20x, about 9 steps a second — the multiplier climbs fast and fluid — and every step draws fresh randomness to decide whether the flight survives it. Watch each draw land in the live step log.</p></div>
+      <div class="step panel m"><span class="step-num">03</span><h4>Cash out in time</h4><p>Hit Cash Out — or land at the next city in World Flight — before a step's draw ends the flight. Nobody knows which step that will be. That is the game. Every point you win (profit above your bet) also stacks up as pending rewards at the rate 1 point = 100,000 DNAC = 1 cbBTC — CLAIM BTC pays 1 cbBTC per point won to your connected wallet, or claim DNAC (no claim limit — the full amount auto-swaps to cbBTC), USDC, or $1 worth of ETH (native ETH on Base) from the rewards panel.</p></div>
+    </section>
+
+    <section id="features" class="features">
+      <div class="card panel cyan"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg></span><h3>Fluid Interface</h3><p>A glass-and-neon visual system — floating panels, a holographic dotted globe, layered glow — built to run with zero stutter inside Telegram and on any screen.</p></div>
+      <div class="card panel v"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7L18.4 7c.4-.3-.1-.5-.6-.2L7.2 13.5 2.6 12c-1-.3-1-1 .2-1.5l18-6.9c.8-.3 1.6.2 1.1.9Z"/></svg></span><h3>Instant Integration</h3><p>One tap from the @woubleubot menu button straight into the game — no install, no sign-up wall.</p></div>
+      <div class="card panel m"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg></span><h3>Truly Random</h3><p>No outcome exists before its step. Survival is drawn live, one cryptographically secure random number at a time — and every draw is printed in the open for you to see.</p></div>
+    </section>
+
+    <section class="channel panel violet">
+      <div>
+        <h3>NEXORA Official — Telegram Channel</h3>
+        <p>Announcements, updates and new modules land on the official channel first. Join to follow the build.</p>
+      </div>
+      <a class="channel-link" href="https://t.me/nexoraorigin" target="_blank" rel="noopener">Join t.me/nexoraorigin →</a>
+    </section>
+
+    <footer>
+      <span>© 2026 NEXORA • All rights reserved.</span>
+      <span>Built for next-gen digital experiences</span>
+    </footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){ try{ var tg=window.Telegram&&window.Telegram.WebApp; if(tg){ tg.ready(); tg.expand(); if(tg.setHeaderColor) tg.setHeaderColor('#060607'); if(tg.setBackgroundColor) tg.setBackgroundColor('#060607'); } }catch(e){} })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var DNERG_BROKER = 'wss://broker.emqx.io:8084/mqtt'; // public MQTT broker over WSS — the NEXORA page reaches the DNERG claim server through this relay. No tunnel URL needed, and no http://127.0.0.1:8787 (not reachable from a browser).
+      var DNERG_TOPIC_PREFIX = 'dnerg-e34ee7858433c513'; // hard-to-guess topic prefix shared with the DNERG server. No secret is in this page. DNAC claims have no limit: the full pending amount is sent and auto-swaps through the pool to cbBTC.
+      var DNERG_TIMEOUT_MS = 120000; /* the server can take 30-60s on a slow RPC — do not time out early */
+      var STEP_CENTS = 20, WAIT_MS = 2800, CRASH_MS = 2600, MAX_MULT = 500, MIN_BET = 10, KM_PER_STEP = 340, DOUBLE_MULT = 2; /* payout factor 200%: hazard is zero until the flight reaches 2.00x, then 0.20/(mult+0.20) — survival to any M >= 2.00x is 2.00/M, so cashing out there returns exactly 200% over time */
+      var STEP_MS_BASE = 110, STEP_MS_MIN = 80, STEP_MS_MAX = 160; /* ping may modulate pace only within this band */
+
+      /* ---------- world route (real city coordinates, haversine legs) ---------- */
+      var CITIES = [
+        { code:'SAT', name:'San Antonio', lat:29.42, lon:-98.49 },
+        { code:'NYC', name:'New York',    lat:40.71, lon:-74.01 },
+        { code:'LHR', name:'London',      lat:51.51, lon:-0.13 },
+        { code:'DXB', name:'Dubai',       lat:25.20, lon:55.27 },
+        { code:'BOM', name:'Mumbai',      lat:19.08, lon:72.88 },
+        { code:'TYO', name:'Tokyo',       lat:35.68, lon:139.69 },
+        { code:'GRU', name:'São Paulo',   lat:-23.55, lon:-46.63 },
+        { code:'JNB', name:'Johannesburg',lat:-26.20, lon:28.05 }
+      ];
+      function havKm(a, b){ var R = 6371, dLa = (b.lat - a.lat) * Math.PI / 180, dLo = (b.lon - a.lon) * Math.PI / 180; var la1 = a.lat * Math.PI / 180, la2 = b.lat * Math.PI / 180; var h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
+      var LEGS = [], TOTAL_KM = 0;
+      for (var li = 0; li < CITIES.length; li++){ var lf = CITIES[li], lt = CITIES[(li + 1) % CITIES.length]; var lk = havKm(lf, lt); LEGS.push({ from: lf, to: lt, km: lk, start: TOTAL_KM }); TOTAL_KM += lk; }
+
+      /* ---------- dotted sphere (fibonacci lattice) ---------- */
+      var SPHERE = [];
+      (function(){ var N = 460, ga = Math.PI * (3 - Math.sqrt(5)); for (var i = 0; i < N; i++){ var y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - y * y)), th = ga * i; SPHERE.push({ x: Math.cos(th) * rad, y: y, z: Math.sin(th) * rad }); } })();
+
+      var canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+      var deck = document.getElementById('deckGlobe'), dctx = deck.getContext('2d');
+      var balanceVal = document.getElementById('balanceVal'), refillBtn = document.getElementById('refillBtn');
+      var earnBalanceVal = document.getElementById('earnBalanceVal'), watchBtn = document.getElementById('watchBtn');
+      var promoStage = document.getElementById('promoStage'), promoClock = document.getElementById('promoClock');
+      var promoBar = document.getElementById('promoBar'), promoSub = document.getElementById('promoSub'), earnMsg = document.getElementById('earnMsg');
+      var historyStrip = document.getElementById('historyStrip'), stageStatus = document.getElementById('stageStatus');
+      var stageMult = document.getElementById('stageMult'), stageMeta = document.getElementById('stageMeta');
+      var waitBar = document.getElementById('waitBar'), betInput = document.getElementById('betInput');
+      var autoInput = document.getElementById('autoInput'), actionBtn = document.getElementById('actionBtn');
+      var msgLine = document.getElementById('msgLine'), statRounds = document.getElementById('statRounds');
+      var statBest = document.getElementById('statBest'), statNet = document.getElementById('statNet');
+      var logRows = document.getElementById('logRows');
+      var pendingVal = document.getElementById('pendingVal'), pendingBig = document.getElementById('pendingBig'), pendingState = document.getElementById('pendingState');
+      var walletBtn = document.getElementById('walletBtn'), walletLabel = document.getElementById('walletLabel');
+      var claimBtn = document.getElementById('claimBtn'), claimLabel = document.getElementById('claimLabel');
+      var claimUsdcBtn = document.getElementById('claimUsdcBtn'), claimUsdcLabel = document.getElementById('claimUsdcLabel');
+      var claimBtcBtn = document.getElementById('claimBtcBtn'), claimBtcLabel = document.getElementById('claimBtcLabel');
+      var claimEthBtn = document.getElementById('claimEthBtn'), claimEthLabel = document.getElementById('claimEthLabel');
+      var pendingUsdc = document.getElementById('pendingUsdc');
+      var dnacMsg = document.getElementById('dnacMsg'), dnacBalVal = document.getElementById('dnacBalVal'), dnergState = document.getElementById('dnergState');
+      var walletAddrInput = document.getElementById('walletAddrInput'), walletState = document.getElementById('walletState');
+      var modeRocketBtn = document.getElementById('modeRocket'), modeWorldBtn = document.getElementById('modeWorld');
+      var railRocket = document.getElementById('railRocket'), railWorld = document.getElementById('railWorld');
+      var gameName = document.getElementById('gameName'), gameSub = document.getElementById('gameSub'), gameIcon = document.getElementById('gameIcon');
+      var telL = [document.getElementById('telL1'), document.getElementById('telL2'), document.getElementById('telL3'), document.getElementById('telL4')];
+      var telV = [document.getElementById('telV1'), document.getElementById('telV2'), document.getElementById('telV3'), document.getElementById('telV4')];
+      var ICON_ROCKET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.18 2.18 0 0 0-2.9-.1Z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.9 7.5-6 11a22.4 22.4 0 0 1-4 2Z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>';
+      var ICON_PLANE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z"/></svg>';
+
+      /* ---------- persistence: point balance + pending winnings survive leaving the page ----------
+         Saved to localStorage on every change and restored on load, so opening messages
+         or closing the page never wipes unclaimed DNAC/USDC. Pending (winPts) is only
+         ever reduced after DNERG confirms a claim with a transaction hash. */
+      var STORAGE_KEY = 'nexora-state-v1';
+      function loadSavedState(){
+        try{
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          var d = JSON.parse(raw);
+          if (!d || typeof d !== 'object') return null;
+          var b = Math.floor(Number(d.balance)), w = Math.floor(Number(d.winPts));
+          return { balance: (isFinite(b) && b >= 0) ? b : 1000, winPts: (isFinite(w) && w >= 0) ? w : 0 };
+        }catch(e){ return null; }
+      }
+      var savedState = loadSavedState();
+      var S = { phase:'boot', mode:'rocket', balance:(savedState ? savedState.balance : 1000), round:0, mult:1, crash:1, endKind:'crash', steps:0, lastPing:null, lastDraw:null, runId:0, startAt:0, phaseAt:0, bet:null, points:[], history:[], stats:{rounds:0,best:0,net:0}, winPts:(savedState ? savedState.winPts : 0), stars:[], nebulae:[], nodes:[], particles:[], rocketXY:null, planeXY:null, planeAng:-0.5, burstXY:null, burstAt:0, shake:0, W:0, H:0, distKm:0, log:[] };
+      function saveState(){
+        try{ window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ balance: S.balance, winPts: S.winPts })); }catch(e){}
+      }
+      window.addEventListener('pagehide', saveState);
+      document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') saveState(); });
+      var dispMult = 1; /* tweened multiplier shown on stage — eases toward S.mult between steps so the climb feels fast, not jumpy */
+
+      function fmt(n){ return n.toLocaleString('en-US'); }
+      function fmtX(m){ return m.toFixed(2) + 'x'; }
+      function buzz(p){ try{ var tg = window.Telegram && window.Telegram.WebApp; if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(p); }catch(e){} if (navigator.vibrate) navigator.vibrate(p === 'success' ? [18] : p === 'error' ? [40, 30, 40] : 12); }
+
+      /* ---------- TRUE RANDOMNESS: a fresh CSPRNG draw decides every step ---------- */
+      function cryptoDraw(){ var a = new Uint32Array(1); window.crypto.getRandomValues(a); return a[0] / 4294967296; }
+      function hazardFor(mult, stepNum){ if (mult < DOUBLE_MULT) return 0; return STEP_CENTS / 100 / (mult + STEP_CENTS / 100); }
+
+      var pingSeq = 0;
+      function measurePing(){ var url = window.location.href.split('#')[0]; url += (url.indexOf('?') >= 0 ? '&' : '?') + 'nxping=' + (++pingSeq) + '-' + Date.now(); var t0 = performance.now(); var req; try{ req = fetch(url, { cache:'no-store' }).then(function(res){ if (res && res.body && res.body.cancel){ try{ res.body.cancel(); }catch(e){} } return performance.now() - t0; }, function(){ return null; }); }catch(e){ return Promise.resolve(null); } var timeout = new Promise(function(res){ setTimeout(function(){ res(null); }, 2500); }); return Promise.race([req, timeout]); }
+
+      /* ---------- world flight position ---------- */
+      function posAt(d){ var dd = ((d % TOTAL_KM) + TOTAL_KM) % TOTAL_KM; for (var i = 0; i < LEGS.length; i++){ var leg = LEGS[i]; if (dd <= leg.start + leg.km || i === LEGS.length - 1){ var p = leg.km > 0 ? Math.min(1, Math.max(0, (dd - leg.start) / leg.km)) : 0; var dLon = ((leg.to.lon - leg.from.lon + 540) % 360) - 180; return { lat: leg.from.lat + (leg.to.lat - leg.from.lat) * p, lon: leg.from.lon + dLon * p, leg: leg, legIdx: i, prog: p }; } } var l0 = LEGS[0]; return { lat: l0.from.lat, lon: l0.from.lon, leg: l0, legIdx: 0, prog: 0 }; }
+      function citiesPassedCount(d){ var dd = ((d % TOTAL_KM) + TOTAL_KM) % TOTAL_KM, c = 0; for (var i = 0; i < LEGS.length; i++){ if (dd >= LEGS[i].start + LEGS[i].km) c++; } return c; }
+      function altitudeFt(pos, now){ var base = 2400 + 32600 * Math.pow(Math.sin(Math.PI * Math.min(1, pos.prog)), 0.75); return Math.round((base + Math.sin(now / 800) * 260) / 10) * 10; }
+
+      function project(lat, lon, cLon, cx, cy, R){ var phi = lat * Math.PI / 180, lam = (lon - cLon) * Math.PI / 180, phi0 = 16 * Math.PI / 180; var cosc = Math.sin(phi0) * Math.sin(phi) + Math.cos(phi0) * Math.cos(phi) * Math.cos(lam); var x = cx + R * Math.cos(phi) * Math.sin(lam); var y = cy - R * (Math.cos(phi0) * Math.sin(phi) - Math.sin(phi0) * Math.cos(phi) * Math.cos(lam)); return { x: x, y: y, vis: cosc > 0.02, cosc: cosc }; }
+
+      /* ---------- UI text ---------- */
+      function renderMeta(){ if (S.mode === 'world'){ var pos = posAt(S.distKm); stageMeta.textContent = 'PING ' + (S.lastPing === null ? '—' : Math.round(S.lastPing) + ' ms') + ' · STEP ' + S.steps + ' · ' + pos.leg.from.code + ' → ' + pos.leg.to.code; } else { stageMeta.textContent = 'PING ' + (S.lastPing === null ? '—' : Math.round(S.lastPing) + ' ms') + ' · STEP ' + S.steps + ' · +0.20x / STEP'; } }
+      function renderTelemetry(){ var ping = S.lastPing === null ? '—' : Math.round(S.lastPing) + ' ms'; if (S.mode === 'world'){ var pos = posAt(S.distKm); telL[0].textContent = 'Cities passed'; telV[0].textContent = citiesPassedCount(S.distKm) + ' / 8'; telV[0].className = 'tv v'; telL[1].textContent = 'Distance flown'; telV[1].textContent = fmt(Math.round(S.distKm)) + ' km'; telV[1].className = 'tv c'; telL[2].textContent = 'Altitude'; telV[2].textContent = fmt(altitudeFt(pos, performance.now())) + ' ft'; telV[2].className = 'tv'; telL[3].textContent = 'Live ping'; telV[3].textContent = ping; telV[3].className = 'tv m'; } else { telL[0].textContent = 'Step count'; telV[0].textContent = S.steps; telV[0].className = 'tv v'; telL[1].textContent = 'Last draw'; telV[1].textContent = S.lastDraw === null ? '—' : S.lastDraw.toFixed(6); telV[1].className = 'tv c'; telL[2].textContent = 'Next-step hazard'; telV[2].textContent = (hazardFor(S.mult, S.steps + 1) * 100).toFixed(2) + '%'; telV[2].className = 'tv'; telL[3].textContent = 'Ping'; telV[3].textContent = ping; telV[3].className = 'tv m'; } }
+      function setStatus(t){ stageStatus.innerHTML = '<i></i>' + t; }
+      function setMsg(t, k){ msgLine.textContent = t; msgLine.className = 'msg' + (k ? ' ' + k : ''); }
+
+      /* ---------- live step log ---------- */
+      function renderLog(){ if (!S.log.length){ logRows.innerHTML = '<span class="log-empty">Waiting for launch — every step of the flight will be printed here, with the exact random value drawn at that step.</span>'; return; } var html = ''; var start = Math.max(0, S.log.length - 9); for (var i = S.log.length - 1; i >= start; i--){ var r = S.log[i]; html += '<div class="log-row' + (r.res === 'CRASH' ? ' crash' : r.res === 'CAP 500x' ? ' cap' : '') + '"><span class="st">#' + r.step + '</span><span>' + fmtX(r.mult) + '</span><span>draw ' + r.draw.toFixed(6) + '</span><span>hazard ' + r.hazard.toFixed(4) + '</span><span class="rs">' + r.res + '</span></div>'; } logRows.innerHTML = html; }
+      function pushLog(step, mult, draw, hazard, res){ S.log.push({ step: step, mult: mult, draw: draw, hazard: hazard, res: res }); if (S.log.length > 400) S.log.splice(0, S.log.length - 400); renderLog(); }
+
+      /* ---------- round flow ---------- */
+      function setupRound(){ S.round++; S.mult = 1; S.crash = 1; S.endKind = 'crash'; S.steps = 0; S.lastDraw = null; S.distKm = 0; S.points = []; S.particles = []; S.burstXY = null; S.phase = 'waiting'; S.phaseAt = performance.now(); dispMult = 1; stageMult.className = 'stage-mult'; renderMeta(); renderTelemetry(); updateUI(); }
+      function launch(){ S.phase = 'running'; S.startAt = performance.now(); S.mult = 1; S.steps = 0; S.distKm = 0; S.lastDraw = null; S.log = []; renderLog(); S.points = [{ t: 0, m: 1 }]; dispMult = 1; renderMeta(); renderTelemetry(); updateUI(); S.runId++; stepLoop(S.runId); }
+      function stepIntervalMs(){ var p = S.lastPing; if (p === null || !isFinite(p)) return STEP_MS_BASE; return Math.min(STEP_MS_MAX, Math.max(STEP_MS_MIN, p)); }
+      function stepLoop(id){ if (S.phase !== 'running' || id !== S.runId) return; measurePing().then(function(ms){ if (ms !== null){ S.lastPing = ms; renderMeta(); renderTelemetry(); } }); setTimeout(function(){ if (S.phase === 'running' && id === S.runId) advanceStep(id); }, stepIntervalMs()); }
+
+      function advanceStep(id){
+        if (S.phase !== 'running' || id !== S.runId) return;
+        var stepNum = S.steps + 1;
+        var multBefore = S.mult;
+        var hazard = hazardFor(multBefore, stepNum);
+        var draw = cryptoDraw();
+        S.lastDraw = draw;
+        S.steps = stepNum;
+        if (draw < hazard){
+          S.crash = multBefore;
+          pushLog(stepNum, multBefore, draw, hazard, 'CRASH');
+          renderMeta(); renderTelemetry();
+          endFlight('crash');
+          return;
+        }
+        S.mult = Math.min(MAX_MULT, (Math.round(S.mult * 100) + STEP_CENTS) / 100);
+        if (S.mode === 'world') S.distKm += KM_PER_STEP;
+        var el = (performance.now() - S.startAt) / 1000;
+        S.points.push({ t: el, m: S.mult });
+        if (S.mult >= MAX_MULT){
+          pushLog(stepNum, S.mult, draw, hazard, 'CAP 500x');
+          if (S.bet && !S.bet.cashed) cashOut(MAX_MULT);
+          renderMeta(); renderTelemetry();
+          endFlight('cap');
+          return;
+        }
+        pushLog(stepNum, S.mult, draw, hazard, 'SURVIVED');
+        renderMeta(); renderTelemetry();
+        if (S.bet && !S.bet.cashed && S.bet.auto && S.mult >= S.bet.auto) cashOut(S.bet.auto);
+        setStatus(S.bet && S.bet.cashed ? 'CASHED OUT — RIDING ALONG' : (S.mode === 'world' ? 'EN ROUTE' : 'FLYING'));
+        stageMult.className = 'stage-mult' + (S.mult >= 10 ? ' mega' : S.mult >= 3 ? ' hot' : '') + (S.bet && S.bet.cashed ? ' cashed' : '');
+        try{ stageMult.animate([{ transform:'scale(1.05)' }, { transform:'scale(1)' }], { duration:170, easing:'ease-out' }); }catch(e){}
+        if (S.bet && !S.bet.cashed) actionBtn.textContent = (S.mode === 'world' ? 'Land — Cash Out — ' : 'Cash Out — ') + fmt(Math.floor(S.bet.amount * S.mult)) + ' PTS';
+        stepLoop(id);
+      }
+
+      function endFlight(kind){
+        S.endKind = kind; S.phase = 'crashed'; S.phaseAt = performance.now();
+        if (kind === 'crash'){ S.mult = S.crash; S.burstXY = S.mode === 'world' ? S.planeXY : S.rocketXY; S.burstAt = S.phaseAt; S.shake = 14; spawnBurst(); buzz('error');
+          if (S.bet && !S.bet.cashed) setMsg((S.mode === 'world' ? 'Storm hit at ' : 'Crashed at ') + fmtX(S.crash) + ' — your ' + fmt(S.bet.amount) + ' PTS bet is lost.', 'bad');
+          else if (S.bet && S.bet.cashed) setMsg((S.mode === 'world' ? 'Storm hit at ' : 'Crashed at ') + fmtX(S.crash) + ' — you were already out at ' + fmtX(S.bet.at) + '.', 'good');
+          addHistory(S.crash);
+        } else {
+          S.mult = MAX_MULT; buzz('success');
+          if (S.bet && S.bet.cashed) setMsg('Full flight — 500.00x cap reached. You were out at ' + fmtX(S.bet.at) + '.', 'good');
+          else setMsg('Full flight — the run survived every draw to the 500.00x cap.', '');
+          addHistory(MAX_MULT);
+        }
+        S.bet = null;
+        updateUI();
+      }
+
+      /* ---------- betting ---------- */
+      function readBetAmount(){ return Math.floor(Number(betInput.value)); }
+      function placeBet(){ var amt = readBetAmount(); if (!amt || amt < MIN_BET){ setMsg('Minimum bet is ' + MIN_BET + ' points.', 'bad'); return; } if (amt > S.balance){ setMsg('Not enough points — lower the bet, or earn 100 points in the Earn Points section below.', 'bad'); return; } var auto = null, raw = autoInput.value.trim(); if (raw !== ''){ auto = parseFloat(raw); if (!auto || auto < 1.01){ setMsg('Auto cashout must be at least 1.01x.', 'bad'); return; } auto = Math.floor(auto * 100) / 100; } S.balance -= amt; S.bet = { amount: amt, auto: auto, cashed: false, at: 0, payout: 0 }; S.stats.rounds++; buzz('success'); setMsg('Bet locked in: ' + fmt(amt) + ' PTS' + (auto ? ' · auto cashout at ' + fmtX(auto) : '') + '. Good flight.', ''); updateUI(); }
+      function cancelBet(){ if (!S.bet || S.phase !== 'waiting') return; S.balance += S.bet.amount; S.stats.rounds--; S.bet = null; setMsg('Bet cancelled — points refunded.', ''); updateUI(); }
+      function cashOut(atMult){ if (!S.bet || S.bet.cashed || S.phase !== 'running') return; var m = atMult || S.mult; if (m > S.mult) m = S.mult; var payout = Math.floor(S.bet.amount * m); S.bet.cashed = true; S.bet.at = m; S.bet.payout = payout; S.balance += payout; S.winPts += Math.max(0, payout - S.bet.amount); /* profit only: 1 PTS won = 100,000 DNAC = 1 cbBTC */ renderDnac(); S.stats.net += payout - S.bet.amount; if (m > S.stats.best) S.stats.best = m; buzz('success'); if (S.mode === 'world'){ var pos = posAt(S.distKm); setMsg('Landed at ' + pos.leg.to.name + ' — cashed out at ' + fmtX(m) + ' · +' + fmt(payout) + ' PTS.', 'good'); } else { setMsg('Cashed out at ' + fmtX(m) + ' — +' + fmt(payout) + ' PTS.', 'good'); } updateUI(); }
+      function addHistory(v){ S.history.unshift({ v: v, mode: S.mode }); if (S.history.length > 14) S.history.length = 14; var html = '<span class="history-label">Last rounds</span>'; for (var i = 0; i < S.history.length; i++){ var h = S.history[i]; var cls = h.v < 2 ? 'low' : (h.v < 10 ? 'mid' : 'high'); html += '<span class="chip ' + cls + '"><span class="mtag">' + (h.mode === 'world' ? 'WLD' : 'RKT') + '</span>' + (h.v >= 10 ? Math.floor(h.v) + 'x' : fmtX(h.v)) + '</span>'; } historyStrip.innerHTML = html; }
+
+      /* ---------- mode switching (between rounds only) ---------- */
+      function setMode(m){ if (S.phase === 'running' || S.phase === 'crashed') return; if (S.bet) return; if (S.mode === m) return; S.mode = m; S.points = []; S.distKm = 0; S.particles = []; modeRocketBtn.classList.toggle('active', m === 'rocket'); modeWorldBtn.classList.toggle('active', m === 'world'); railRocket.classList.toggle('on', m === 'rocket'); railWorld.classList.toggle('on', m === 'world'); if (m === 'world'){ gameName.textContent = 'NEXORA WORLD FLIGHT'; gameSub.textContent = 'San Antonio → the world → back. Land at the next city to cash out — a storm can end it at any step.'; gameIcon.innerHTML = ICON_PLANE; } else { gameName.textContent = 'NEXORA ROCKET'; gameSub.textContent = 'Ride the rocket — cash out before a live draw ends the flight.'; gameIcon.innerHTML = ICON_ROCKET; } renderMeta(); renderTelemetry(); updateUI(); }
+      modeRocketBtn.addEventListener('click', function(){ setMode('rocket'); });
+      modeWorldBtn.addEventListener('click', function(){ setMode('world'); });
+      railRocket.addEventListener('click', function(){ setMode('rocket'); });
+      railWorld.addEventListener('click', function(){ setMode('world'); });
+
+      function updateUI(){ saveState(); balanceVal.textContent = fmt(S.balance) + ' PTS'; if (earnBalanceVal) earnBalanceVal.textContent = fmt(S.balance) + ' PTS'; refillBtn.hidden = !(S.balance < MIN_BET && !S.bet); var locked = !!S.bet || S.phase !== 'waiting'; betInput.disabled = locked; autoInput.disabled = locked; var adj = document.querySelectorAll('.mini-btn, .chip-btn'); for (var i = 0; i < adj.length; i++) adj[i].disabled = locked; var canSwitch = S.phase === 'waiting' && !S.bet; modeRocketBtn.disabled = !canSwitch; modeWorldBtn.disabled = !canSwitch; railRocket.disabled = !canSwitch; railWorld.disabled = !canSwitch; statRounds.textContent = S.stats.rounds; statBest.textContent = S.stats.best > 0 ? fmtX(S.stats.best) : '—'; statNet.textContent = (S.stats.net > 0 ? '+' : '') + fmt(S.stats.net) + ' PTS'; actionBtn.className = 'action-btn'; if (S.phase === 'waiting'){ if (S.bet){ actionBtn.disabled = false; actionBtn.classList.add('cancel'); actionBtn.textContent = 'Cancel Bet — Refund ' + fmt(S.bet.amount) + ' PTS'; } else { actionBtn.disabled = false; var amt = readBetAmount(); actionBtn.textContent = amt >= MIN_BET ? 'Place Bet — ' + fmt(amt) + ' PTS' : 'Place Bet'; } } else if (S.phase === 'running'){ if (S.bet && !S.bet.cashed){ actionBtn.disabled = false; actionBtn.classList.add('cashout'); actionBtn.textContent = (S.mode === 'world' ? 'Land — Cash Out — ' : 'Cash Out — ') + fmt(Math.floor(S.bet.amount * S.mult)) + ' PTS'; } else if (S.bet && S.bet.cashed){ actionBtn.disabled = true; actionBtn.textContent = 'Cashed Out at ' + fmtX(S.bet.at) + ' · +' + fmt(S.bet.payout) + ' PTS'; } else { actionBtn.disabled = true; actionBtn.textContent = 'Round in Progress…'; } } else if (S.phase === 'crashed'){ actionBtn.disabled = true; actionBtn.textContent = S.endKind === 'cap' ? 'Completed at 500.00x' : (S.mode === 'world' ? 'Storm at ' : 'Crashed at ') + fmtX(S.crash); } }
+
+      actionBtn.addEventListener('click', function(){ if (S.phase === 'waiting'){ if (S.bet) cancelBet(); else placeBet(); } else if (S.phase === 'running'){ cashOut(null); } });
+      betInput.addEventListener('input', function(){ if (S.phase === 'waiting' && !S.bet) updateUI(); });
+      document.getElementById('halfBtn').addEventListener('click', function(){ var v = readBetAmount(); if (v) betInput.value = Math.max(MIN_BET, Math.floor(v / 2)); updateUI(); });
+      document.getElementById('doubleBtn').addEventListener('click', function(){ var v = readBetAmount(); if (v) betInput.value = Math.min(S.balance, v * 2); updateUI(); });
+      document.getElementById('maxBtn').addEventListener('click', function(){ betInput.value = Math.max(MIN_BET, S.balance); updateUI(); });
+      var chipBtns = document.querySelectorAll('.chip-btn'); for (var ci = 0; ci < chipBtns.length; ci++){ chipBtns[ci].addEventListener('click', function(){ betInput.value = this.getAttribute('data-amt'); updateUI(); }); }
+      refillBtn.addEventListener('click', function(){ var earn = document.getElementById('earn'); if (earn) earn.scrollIntoView({ behavior:'smooth', block:'start' }); });
+
+      /* ---------- earn points: house promo watch (W / woubleu placeholder) ----------
+         A full 15s watch credits 100 play points, granted by NEXORA for its own
+         house promo. This is not a paid advertiser placement: no advertiser is
+         charged and no partner payment is claimed. Survey points stay disabled
+         until the CPX partner integration is approved.
+         Deadline-based: elapsed real time counts (some in-app webviews report the
+         page hidden while on screen, so pausing on visibility would strand
+         players), and the deadline is kept on-device so closing and reopening
+         mid-promo still credits exactly once. Partner-verified rewards will be
+         checked server-side once a network is approved. */
+      var PROMO_MS = 15000, PROMO_POINTS = 100, PROMO_COOLDOWN_S = 20, PROMO_KEY = 'nexora-promo-deadline';
+      var promo = { watching:false, deadline:0, timer:null, cooldown:0, coolTimer:null };
+      function promoLeft(){ return promo.watching ? Math.max(0, promo.deadline - Date.now()) : PROMO_MS; }
+      function promoClockText(msLeft){ var s = Math.max(0, Math.ceil(msLeft / 1000)); return '0:' + (s < 10 ? '0' : '') + s; }
+      function renderPromo(){
+        var left = promoLeft();
+        promoClock.textContent = promoClockText(left);
+        promoBar.style.width = (promo.watching || promo.cooldown > 0 ? Math.min(100, (PROMO_MS - left) / PROMO_MS * 100) : 0) + '%';
+        promoStage.classList.toggle('playing', promo.watching);
+        if (promo.watching){ watchBtn.disabled = true; watchBtn.textContent = 'Watching\u2026 ' + promoClockText(left) + ' left'; }
+        else if (promo.cooldown > 0){ watchBtn.disabled = true; watchBtn.textContent = 'Next promo in ' + promo.cooldown + 's'; }
+        else { watchBtn.disabled = false; watchBtn.textContent = 'Watch promo \u00b7 +100 PTS'; }
+      }
+      function finishPromo(){
+        if (!promo.watching) return;
+        promo.watching = false;
+        if (promo.timer){ clearInterval(promo.timer); promo.timer = null; }
+        try{ window.localStorage.removeItem(PROMO_KEY); }catch(e){}
+        S.balance += PROMO_POINTS;
+        promoSub.textContent = 'Thanks for watching \u2014 W / woubleu. 100 points added.';
+        earnMsg.textContent = '+100 PTS added. New balance: ' + fmt(S.balance) + ' PTS \u2014 place a bet above to play.';
+        earnMsg.className = 'earn-msg good';
+        buzz('success');
+        promo.cooldown = PROMO_COOLDOWN_S;
+        renderPromo(); updateUI();
+        promo.coolTimer = setInterval(function(){
+          promo.cooldown--;
+          if (promo.cooldown <= 0){ clearInterval(promo.coolTimer); promo.coolTimer = null; promoSub.textContent = 'W music promo placeholder \u2014 the final promo video drops in here.'; }
+          renderPromo();
+        }, 1000);
+      }
+      function checkPromo(){ if (!promo.watching) return; if (Date.now() >= promo.deadline) finishPromo(); else renderPromo(); }
+      function startPromoTimer(){
+        if (promo.timer) clearInterval(promo.timer);
+        promo.timer = setInterval(checkPromo, 150);
+        checkPromo();
+      }
+      function beginPromo(deadline){
+        promo.watching = true; promo.deadline = deadline;
+        promoSub.textContent = 'Now playing: W \u2014 woubleu music promo (placeholder).';
+        earnMsg.textContent = 'Watching\u2026 your 100 points land when the promo finishes.';
+        earnMsg.className = 'earn-msg';
+        renderPromo(); startPromoTimer();
+      }
+      watchBtn.addEventListener('click', function(){
+        if (promo.watching || promo.cooldown > 0) return;
+        var deadline = Date.now() + PROMO_MS;
+        try{ window.localStorage.setItem(PROMO_KEY, String(deadline)); }catch(e){}
+        beginPromo(deadline);
+      });
+      window.addEventListener('focus', checkPromo);
+      window.addEventListener('pageshow', checkPromo);
+      document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') checkPromo(); });
+      (function resumePromo(){
+        var saved = 0;
+        try{ saved = Number(window.localStorage.getItem(PROMO_KEY)) || 0; }catch(e){}
+        if (saved > 0) beginPromo(saved); else renderPromo();
+      })();
+
+      /* ---------- canvas scenery ---------- */
+      function resize(){ var r = canvas.getBoundingClientRect(); var dpr = Math.min(window.devicePixelRatio || 1, 2); canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); S.W = r.width; S.H = r.height; }
+      function makeStars(){ S.stars = []; for (var i = 0; i < 130; i++) S.stars.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.5 + 0.3, a: Math.random() * 0.55 + 0.15, tw: Math.random() * Math.PI * 2, sp: 0.4 + Math.random() * 1.4 }); S.nebulae = [{ x:.14, y:.8, r:.55, c:'139,92,246', a:.1 }, { x:.85, y:.16, r:.55, c:'34,211,238', a:.09 }, { x:.6, y:.55, r:.6, c:'52,211,153', a:.05 }]; S.nodes = []; for (var n = 0; n < 26; n++) S.nodes.push({ x: Math.random(), y: Math.random(), r: 1.1 + Math.random() * 1.6, hot: n % 4 === 0, tw: Math.random() * Math.PI * 2 }); }
+      function spawnExhaust(x, y, angle){ for (var i = 0; i < 3; i++){ var spread = (Math.random() - 0.5) * 0.7; var sp = 1.2 + Math.random() * 2.2; var cols = ['196,181,253', '34,211,238', '52,211,153']; S.particles.push({ x: x - Math.cos(angle) * 14, y: y - Math.sin(angle) * 14, vx: -Math.cos(angle + spread) * sp + (Math.random() - 0.5) * 0.5, vy: -Math.sin(angle + spread) * sp + (Math.random() - 0.5) * 0.5, life: 1, decay: 0.025 + Math.random() * 0.03, r: 1.5 + Math.random() * 2.5, c: cols[Math.floor(Math.random() * 3)], type: 'ex' }); } if (S.particles.length > 260) S.particles.splice(0, S.particles.length - 260); }
+      function spawnBurst(){ if (!S.burstXY) return; var bx = S.burstXY.x, by = S.burstXY.y; for (var i = 0; i < 46; i++){ var a = Math.random() * Math.PI * 2, sp = 0.6 + Math.random() * 3.6; S.particles.push({ x: bx, y: by, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: 0.012 + Math.random() * 0.02, r: 1 + Math.random() * 3, c: Math.random() < 0.4 ? '248,113,113' : Math.random() < 0.5 ? '251,146,60' : '165,243,252', type: 'burst' }); } }
+      function stepParticles(){ for (var i = S.particles.length - 1; i >= 0; i--){ var p = S.particles[i]; p.x += p.vx; p.y += p.vy; if (p.type === 'burst'){ p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.03; } p.life -= p.decay; if (p.life <= 0) S.particles.splice(i, 1); } }
+      function drawParticles(){ for (var i = 0; i < S.particles.length; i++){ var p = S.particles[i]; ctx.globalAlpha = Math.max(0, p.life) * 0.9; ctx.fillStyle = 'rgba(' + p.c + ',1)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.life + 0.4, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
+      function drawBackdrop(now, W, H){ var bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0a0e20'); bg.addColorStop(0.6, '#070a16'); bg.addColorStop(1, '#05070f'); ctx.fillStyle = bg; ctx.fillRect(-20, -20, W + 40, H + 40); for (var n = 0; n < S.nebulae.length; n++){ var nb = S.nebulae[n]; var g = ctx.createRadialGradient(nb.x * W, nb.y * H, 0, nb.x * W, nb.y * H, nb.r * Math.max(W, H)); g.addColorStop(0, 'rgba(' + nb.c + ',' + nb.a + ')'); g.addColorStop(1, 'rgba(' + nb.c + ',0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); } for (var i = 0; i < S.stars.length; i++){ var st = S.stars[i]; var tw = 0.55 + 0.45 * Math.sin(now / 900 * st.sp + st.tw); ctx.globalAlpha = st.a * tw; ctx.fillStyle = '#dbeafe'; ctx.beginPath(); ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
+      function drawNetwork(now, W, H){ ctx.lineWidth = 1; for (var i = 0; i < S.nodes.length; i++){ var a = S.nodes[i]; for (var j = i + 1; j < S.nodes.length; j++){ var b = S.nodes[j]; var dx = (a.x - b.x) * W, dy = (a.y - b.y) * H; var d = Math.sqrt(dx * dx + dy * dy); if (d < 150){ ctx.strokeStyle = 'rgba(150,160,255,' + (0.1 * (1 - d / 150)).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(a.x * W, a.y * H); ctx.lineTo(b.x * W, b.y * H); ctx.stroke(); } } } for (var k = 0; k < S.nodes.length; k++){ var nd = S.nodes[k]; var tw = 0.6 + 0.4 * Math.sin(now / 1100 + nd.tw); if (nd.hot){ ctx.globalAlpha = 0.26 * tw; ctx.fillStyle = '#c4b5fd'; ctx.beginPath(); ctx.arc(nd.x * W, nd.y * H, nd.r + 3.4, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(nd.x * W, nd.y * H, nd.r, 0, Math.PI * 2); ctx.fill(); } else { ctx.globalAlpha = 0.5 * tw; ctx.fillStyle = '#cfe9ff'; ctx.beginPath(); ctx.arc(nd.x * W, nd.y * H, nd.r, 0, Math.PI * 2); ctx.fill(); } } ctx.globalAlpha = 1; }
+
+      function drawRocket(x, y, angle){ ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+        var fl = 13 + Math.random() * 8;
+        var fg = ctx.createLinearGradient(-12, 0, -12 - fl - 8, 0); fg.addColorStop(0, '#ecfeff'); fg.addColorStop(0.35, '#22d3ee'); fg.addColorStop(1, 'rgba(34,211,238,0)');
+        ctx.beginPath(); ctx.moveTo(-11, -4); ctx.lineTo(-12 - fl - 6, 0); ctx.lineTo(-11, 4); ctx.closePath(); ctx.fillStyle = fg; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-11, -2); ctx.lineTo(-11 - fl * 0.55, 0); ctx.lineTo(-11, 2); ctx.closePath(); ctx.fillStyle = '#a7f3d0'; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-7, -4); ctx.lineTo(-15, -12); ctx.lineTo(-3, -12); ctx.closePath(); ctx.moveTo(-7, 4); ctx.lineTo(-15, 12); ctx.lineTo(-3, 12); ctx.closePath();
+        var fin = ctx.createLinearGradient(0, -12, 0, 12); fin.addColorStop(0, '#ddd6fe'); fin.addColorStop(1, '#7c3aed'); ctx.fillStyle = fin; ctx.fill();
+        var body = ctx.createLinearGradient(0, -7, 0, 7); body.addColorStop(0, '#ffffff'); body.addColorStop(0.55, '#e9e7fd'); body.addColorStop(1, '#b7a8f5');
+        ctx.beginPath(); ctx.ellipse(2, 0, 16, 6.6, 0, 0, Math.PI * 2); ctx.fillStyle = body; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(10, -5.4); ctx.quadraticCurveTo(23, 0, 10, 5.4); ctx.closePath(); ctx.fillStyle = '#e0f7ff'; ctx.fill();
+        ctx.beginPath(); ctx.arc(6, 0, 3.1, 0, Math.PI * 2); ctx.fillStyle = '#4c1d95'; ctx.fill();
+        ctx.beginPath(); ctx.arc(5, -1, 1.1, 0, Math.PI * 2); ctx.fillStyle = '#ede9fe'; ctx.fill();
+        ctx.restore(); }
+
+      function drawPlane(x, y, angle){ ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.shadowColor = 'rgba(34,211,238,.85)'; ctx.shadowBlur = 13;
+        var body = ctx.createLinearGradient(0, -6, 0, 6); body.addColorStop(0, '#ffffff'); body.addColorStop(0.6, '#d9f6ff'); body.addColorStop(1, '#8be9fd');
+        ctx.beginPath(); ctx.moveTo(17, 0); ctx.quadraticCurveTo(2, -4.4, -13, -3); ctx.lineTo(-13, 3); ctx.quadraticCurveTo(2, 4.4, 17, 0); ctx.closePath(); ctx.fillStyle = body; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(1, -1); ctx.lineTo(-8, -13); ctx.lineTo(-13, -13); ctx.lineTo(-8, -1); ctx.closePath(); ctx.moveTo(1, 1); ctx.lineTo(-8, 13); ctx.lineTo(-13, 13); ctx.lineTo(-8, 1); ctx.closePath(); ctx.fillStyle = '#a78bfa'; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-12, -2.6); ctx.lineTo(-17, -7.5); ctx.lineTo(-19, -7.5); ctx.lineTo(-16.5, -1.5); ctx.closePath(); ctx.moveTo(-12, 2.6); ctx.lineTo(-17, 7.5); ctx.lineTo(-19, 7.5); ctx.lineTo(-16.5, 1.5); ctx.closePath(); ctx.fillStyle = '#67e8f9'; ctx.fill();
+        ctx.shadowBlur = 0; ctx.beginPath(); ctx.arc(7, 0, 1.8, 0, Math.PI * 2); ctx.fillStyle = '#312e81'; ctx.fill();
+        ctx.restore(); }
+
+      function mapPoint(t, m, tMax, mMax){ var x = 26 + (t / tMax) * (S.W - 52); var y = S.H - 26 - (Math.log(Math.max(1, m)) / Math.log(mMax)) * (S.H - 92); return { x: x, y: y }; }
+
+      function drawRocketScene(now){ var W = S.W, H = S.H; drawBackdrop(now, W, H); drawNetwork(now, W, H);
+        ctx.strokeStyle = 'rgba(148,163,255,0.06)'; ctx.lineWidth = 1; ctx.beginPath(); for (var gx = 0; gx <= W; gx += 44){ ctx.moveTo(gx, 0); ctx.lineTo(gx, H); } for (var gy = 0; gy <= H; gy += 44){ ctx.moveTo(0, gy); ctx.lineTo(W, gy); } ctx.stroke();
+        ctx.strokeStyle = 'rgba(168,85,247,0.2)'; ctx.beginPath(); ctx.moveTo(26, H - 26); ctx.lineTo(W - 14, H - 26); ctx.stroke();
+        if (S.phase === 'waiting'){ drawRocket(48, H - 46, -0.55); S.rocketXY = { x: 48, y: H - 46 }; return; }
+        if (S.points.length > 1){
+          var last = S.points[S.points.length - 1]; var tMax = Math.max(8, last.t * 1.12); var mMax = Math.max(2.2, Math.max(S.mult, S.phase === 'crashed' ? S.crash : 1) * 1.25);
+          var headM = (S.phase === 'running') ? dispMult : last.m; /* rocket + trail ease with the tweened multiplier, not the raw step jump */
+          ctx.beginPath(); var fp = mapPoint(S.points[0].t, S.points[0].m, tMax, mMax); ctx.moveTo(fp.x, H - 26);
+          for (var a = 0; a < S.points.length - 1; a++){ var pp = mapPoint(S.points[a].t, S.points[a].m, tMax, mMax); ctx.lineTo(pp.x, pp.y); }
+          ctx.lineTo(mapPoint(last.t, headM, tMax, mMax).x, mapPoint(last.t, headM, tMax, mMax).y);
+          ctx.lineTo(mapPoint(last.t, headM, tMax, mMax).x, H - 26); ctx.closePath();
+          var ag = ctx.createLinearGradient(0, 0, 0, H); ag.addColorStop(0, S.phase === 'crashed' && S.endKind === 'crash' ? 'rgba(239,68,68,0.2)' : 'rgba(198,161,91,0.20)'); ag.addColorStop(1, 'rgba(139,92,246,0)'); ctx.fillStyle = ag; ctx.fill();
+          var grad = ctx.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#8c6f2f'); grad.addColorStop(0.5, '#e8d5a3'); grad.addColorStop(1, S.phase === 'crashed' && S.endKind === 'crash' ? '#ef4444' : '#34d399');
+          for (var pass = 0; pass < 2; pass++){ ctx.beginPath(); for (var j = 0; j < S.points.length; j++){ var p = mapPoint(S.points[j].t, (j === S.points.length - 1) ? headM : S.points[j].m, tMax, mMax); if (j === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); } ctx.strokeStyle = grad; ctx.lineWidth = pass === 0 ? 9 : 3; ctx.globalAlpha = pass === 0 ? 0.22 : 1; ctx.shadowColor = 'rgba(198,161,91,0.7)'; ctx.shadowBlur = pass === 0 ? 18 : 10; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(); }
+          ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+          var head = mapPoint(last.t, headM, tMax, mMax); var prev = mapPoint(S.points[S.points.length - 2].t, S.points[S.points.length - 2].m, tMax, mMax); var angle = Math.atan2(head.y - prev.y, head.x - prev.x); S.rocketXY = head;
+          ctx.beginPath(); ctx.arc(head.x, head.y, 9, 0, Math.PI * 2); ctx.fillStyle = S.phase === 'crashed' ? 'rgba(239,68,68,0.25)' : 'rgba(34,211,238,0.25)'; ctx.fill();
+          if (S.phase === 'running'){ spawnExhaust(head.x, head.y, angle); drawRocket(head.x, head.y, angle); }
+          else if (S.phase === 'crashed' && S.endKind === 'crash') drawBurstFx();
+        }
+      }
+
+      function drawBurstFx(){ if (!S.burstXY) return; var age = (performance.now() - S.burstAt) / 1000; var bx = S.burstXY.x, by = S.burstXY.y; ctx.save(); for (var k = 0; k < 14; k++){ var aa = (k / 14) * Math.PI * 2; var len = 14 + age * 52; ctx.globalAlpha = Math.max(0, 0.9 - age * 0.8); ctx.strokeStyle = k % 2 ? '#fb923c' : '#f87171'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(bx + Math.cos(aa) * 6, by + Math.sin(aa) * 6); ctx.lineTo(bx + Math.cos(aa) * len, by + Math.sin(aa) * len); ctx.stroke(); } ctx.globalAlpha = Math.max(0, 0.5 - age * 0.45); ctx.beginPath(); ctx.arc(bx, by, 10 + age * 34, 0, Math.PI * 2); ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1; }
+
+      function drawWorldScene(now){ var W = S.W, H = S.H; drawBackdrop(now, W, H);
+        var cx = W / 2, cy = H * 0.53, R = Math.min(W, H) * 0.38;
+        var pos = posAt(S.distKm); var cLon = pos.lon;
+        var halo = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.35); halo.addColorStop(0, 'rgba(34,211,238,0.10)'); halo.addColorStop(0.75, 'rgba(139,92,246,0.05)'); halo.addColorStop(1, 'rgba(139,92,246,0)'); ctx.fillStyle = halo; ctx.fillRect(cx - R * 1.4, cy - R * 1.4, R * 2.8, R * 2.8);
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = 'rgba(10,16,34,0.85)'; ctx.fill();
+        for (var i = 0; i < SPHERE.length; i++){ var sp = SPHERE[i]; var rot = cLon * Math.PI / 180; var xr = sp.x * Math.cos(rot) + sp.z * Math.sin(rot); var zr = -sp.x * Math.sin(rot) + sp.z * Math.cos(rot); if (zr < 0) continue; var px = cx + xr * R, py = cy - sp.y * R; var tw = 0.5 + 0.5 * Math.sin(now / 1300 + i); ctx.globalAlpha = 0.14 + 0.3 * zr * (0.6 + 0.4 * tw); ctx.fillStyle = i % 7 === 0 ? '#a78bfa' : (i % 5 === 0 ? '#6ee7b7' : '#7dd3fc'); ctx.beginPath(); ctx.arc(px, py, i % 11 === 0 ? 1.7 : 1.1, 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(34,211,238,0.55)'; ctx.lineWidth = 1.4; ctx.shadowColor = 'rgba(34,211,238,0.6)'; ctx.shadowBlur = 12; ctx.stroke(); ctx.shadowBlur = 0;
+        ctx.beginPath(); ctx.ellipse(cx, cy, R * 1.14, R * 0.34, -0.32, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(168,85,247,0.35)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx, cy, R * 1.2, R * 0.4, 0.22, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(52,211,153,0.25)'; ctx.stroke();
+        /* full route, faint */
+        ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(148,163,255,0.3)'; ctx.beginPath(); var started = false;
+        for (var s1 = 0; s1 <= 160; s1++){ var rp = posAt(TOTAL_KM * s1 / 160); var pr = project(rp.lat, rp.lon, cLon, cx, cy, R); if (pr.vis){ if (!started){ ctx.moveTo(pr.x, pr.y); started = true; } else ctx.lineTo(pr.x, pr.y); } else started = false; }
+        ctx.stroke();
+        /* flown trail, glowing */
+        if (S.distKm > 1){ var grad = ctx.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#8b5cf6'); grad.addColorStop(0.55, '#22d3ee'); grad.addColorStop(1, '#34d399'); for (var pass2 = 0; pass2 < 2; pass2++){ ctx.beginPath(); var st2 = false; var nSeg = Math.max(8, Math.min(220, Math.floor(S.distKm / 120))); for (var s2 = 0; s2 <= nSeg; s2++){ var tp = posAt(S.distKm * s2 / nSeg); var pt = project(tp.lat, tp.lon, cLon, cx, cy, R); if (pt.vis){ if (!st2){ ctx.moveTo(pt.x, pt.y); st2 = true; } else ctx.lineTo(pt.x, pt.y); } else st2 = false; } ctx.strokeStyle = grad; ctx.lineWidth = pass2 === 0 ? 7 : 2.6; ctx.globalAlpha = pass2 === 0 ? 0.25 : 0.95; ctx.shadowColor = 'rgba(34,211,238,0.75)'; ctx.shadowBlur = pass2 === 0 ? 16 : 9; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(); } ctx.globalAlpha = 1; ctx.shadowBlur = 0; }
+        /* cities */
+        ctx.font = '700 8.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        for (var ci2 = 0; ci2 < CITIES.length; ci2++){ var c = CITIES[ci2]; var pc = project(c.lat, c.lon, cLon, cx, cy, R); if (!pc.vis) continue; var passedC = citiesPassedCount(S.distKm) > ci2 - 1 && S.distKm > LEGS[ci2 === 0 ? CITIES.length - 1 : ci2 - 1].start; ctx.beginPath(); ctx.arc(pc.x, pc.y, 3, 0, Math.PI * 2); ctx.fillStyle = ci2 === 0 ? '#c4b5fd' : '#e0f2fe'; ctx.shadowColor = 'rgba(34,211,238,0.8)'; ctx.shadowBlur = 8; ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 0.85; ctx.fillStyle = '#cbd5e1'; ctx.fillText(c.code, pc.x, pc.y - 7); ctx.globalAlpha = 1; }
+        /* plane */
+        var pp2 = project(pos.lat, pos.lon, cLon, cx, cy, R); var ahead = posAt(S.distKm + 260); var pa = project(ahead.lat, ahead.lon, cLon, cx, cy, R);
+        if (pa.vis && pp2.vis){ var ang = Math.atan2(pa.y - pp2.y, pa.x - pp2.x); if (isFinite(ang)) S.planeAng = ang; }
+        S.planeXY = { x: pp2.x, y: pp2.y };
+        ctx.beginPath(); ctx.arc(pp2.x, pp2.y, 11, 0, Math.PI * 2); ctx.fillStyle = S.phase === 'crashed' && S.endKind === 'crash' ? 'rgba(239,68,68,0.25)' : 'rgba(34,211,238,0.22)'; ctx.fill();
+        if (S.phase !== 'crashed' || S.endKind !== 'crash') drawPlane(pp2.x, pp2.y, S.planeAng);
+        else drawBurstFx();
+        /* next-city label */
+        ctx.font = '600 9px "JetBrains Mono", monospace'; ctx.fillStyle = 'rgba(165,243,252,0.9)';
+        ctx.fillText('NEXT LANDING · ' + pos.leg.to.name.toUpperCase() + ' · ' + fmt(Math.max(0, Math.round(pos.leg.start + pos.leg.km - (S.distKm % TOTAL_KM)))) + ' KM', cx, cy + R + 22);
+      }
+
+      /* ---------- command-deck globe ---------- */
+      function drawDeck(now){ var W = 480, H = 480, cx = 240, cy = 240, R = 178; dctx.clearRect(0, 0, W, H); var rot = now / 26000; dctx.beginPath(); dctx.ellipse(cx, cy, R * 1.16, R * 0.36, -0.3, 0, Math.PI * 2); dctx.strokeStyle = 'rgba(168,85,247,0.4)'; dctx.lineWidth = 1.6; dctx.stroke(); dctx.beginPath(); dctx.ellipse(cx, cy, R * 1.22, R * 0.42, 0.24, 0, Math.PI * 2); dctx.strokeStyle = 'rgba(52,211,153,0.3)'; dctx.stroke(); for (var i = 0; i < SPHERE.length; i += 2){ var sp = SPHERE[i]; var xr = sp.x * Math.cos(rot) + sp.z * Math.sin(rot); var zr = -sp.x * Math.sin(rot) + sp.z * Math.cos(rot); if (zr < 0) continue; dctx.globalAlpha = 0.15 + 0.5 * zr; dctx.fillStyle = i % 14 === 0 ? '#a78bfa' : (i % 10 === 0 ? '#6ee7b7' : '#7dd3fc'); dctx.beginPath(); dctx.arc(cx + xr * R, cy - sp.y * R, i % 22 === 0 ? 2.4 : 1.5, 0, Math.PI * 2); dctx.fill(); } dctx.globalAlpha = 1; dctx.beginPath(); dctx.arc(cx, cy, R, 0, Math.PI * 2); dctx.strokeStyle = 'rgba(34,211,238,0.6)'; dctx.lineWidth = 1.8; dctx.shadowColor = 'rgba(34,211,238,0.65)'; dctx.shadowBlur = 16; dctx.stroke(); dctx.shadowBlur = 0; for (var ci3 = 0; ci3 < CITIES.length; ci3++){ var cc = CITIES[ci3]; var phi = cc.lat * Math.PI / 180, lam = cc.lon * Math.PI / 180; var vx = Math.cos(phi) * Math.sin(lam), vy = Math.sin(phi), vz = Math.cos(phi) * Math.cos(lam); var rx = vx * Math.cos(rot) + vz * Math.sin(rot); var rz = -vx * Math.sin(rot) + vz * Math.cos(rot); if (rz < 0) continue; dctx.beginPath(); dctx.arc(cx + rx * R, cy - vy * R, 3.4, 0, Math.PI * 2); dctx.fillStyle = '#c4b5fd'; dctx.shadowColor = 'rgba(168,85,247,0.9)'; dctx.shadowBlur = 10; dctx.fill(); dctx.shadowBlur = 0; } }
+
+      function draw(now){ var W = S.W, H = S.H; if (!W || !H) return; ctx.save(); if (S.shake > 0.3){ ctx.translate((Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake); S.shake *= 0.88; } if (S.mode === 'world') drawWorldScene(now); else drawRocketScene(now); stepParticles(); drawParticles(); ctx.restore(); drawDeck(now); }
+
+      function tick(now){ now = now || performance.now(); if (S.phase === 'waiting'){ var remain = Math.max(0, WAIT_MS - (now - S.phaseAt)); setStatus((S.bet ? 'BET LOCKED — LAUNCHING IN ' : 'PLACE YOUR BET — LAUNCHING IN ') + (remain / 1000).toFixed(1) + 's'); dispMult = 1; stageMult.textContent = '1.00x'; stageMult.className = 'stage-mult'; waitBar.style.transform = 'scaleX(' + (remain / WAIT_MS) + ')'; if (remain <= 0) launch(); } else if (S.phase === 'running'){ waitBar.style.transform = 'scaleX(0)'; if (dispMult < S.mult){ dispMult += (S.mult - dispMult) * 0.42; if (S.mult - dispMult < 0.005) dispMult = S.mult; stageMult.textContent = fmtX(dispMult); } if (S.mode === 'world') renderTelemetry(); } else if (S.phase === 'crashed'){ setStatus(S.endKind === 'cap' ? 'COMPLETED — 500.00x CAP' : (S.mode === 'world' ? 'STORM HIT' : 'CRASHED')); dispMult = S.endKind === 'cap' ? MAX_MULT : S.crash; stageMult.textContent = fmtX(dispMult); stageMult.className = 'stage-mult ' + (S.endKind === 'cap' ? 'cashed' : 'crashed'); waitBar.style.transform = 'scaleX(0)'; if (now - S.phaseAt > CRASH_MS) setupRound(); } draw(now); window.requestAnimationFrame(tick); }
+
+      /* ---------- DNAC rewards — DNAChain (DNAC) on Base ---------- */
+      var DNAC_ADDR = '0x1242f91FAdfDfdEf291351E2d3d0323d490fc7f5';
+      var BASE_RPC = 'https://mainnet.base.org';
+      var W = { account: null, signing: false };
+      var DNAC_PER_PT = 100000; /* 1 point = 100,000 DNAC = 1 cbBTC. CLAIM BTC pays 1 cbBTC per point won (amountBTC = points won, no price conversion). DNAC claim has no limit: full amount auto-swaps through the pool to cbBTC. CLAIM USDC/ETH stay 1 PTS = 1 USDC = $1 worth of ETH. */
+      function fmtDNAC(pts){ return fmt(pts * DNAC_PER_PT); }
+      function fmtUSDC(pts){ return fmt(pts); } /* 1 USDC per point won */
+      function fmtBTC(amt){ return Number(amt).toFixed(8); } /* BTC amounts are sent rounded to 8 decimals */
+      function fmtETH(amt){ return Number(amt).toFixed(8); } /* ETH amounts are sent rounded to 8 decimals (18 max) */
+      function setDnacMsg(t, k){ dnacMsg.innerHTML = t; dnacMsg.className = 'dnac-msg' + (k ? ' ' + k : ''); }
+      function renderDnac(){
+        saveState();
+        pendingVal.textContent = fmtDNAC(S.winPts) + ' DNAC · ' + fmt(S.winPts) + ' cbBTC';
+        pendingBig.textContent = fmtDNAC(S.winPts);
+        if (pendingUsdc) pendingUsdc.textContent = '1 point = 100,000 DNAC = 1 cbBTC · Pending: ' + fmtDNAC(S.winPts) + ' DNAC = ' + fmt(S.winPts) + ' cbBTC · Direct option: ' + fmtUSDC(S.winPts) + ' USDC pending · or $' + fmtUSDC(S.winPts) + ' worth of ETH (native) on Base';
+        pendingState.textContent = S.winPts > 0 ? (W.signing ? 'DNERG IS PAYING YOUR CLAIM…' : 'AWAITING CLAIM') : 'EARN BY WINNING A FLIGHT';
+        if (W.account){ walletLabel.textContent = 'Disconnect'; walletBtn.classList.add('connected'); setWalletState('Connected: ' + W.account.slice(0, 6) + '…' + W.account.slice(-4) + ' — DNAC, USDC, BTC & ETH earnings go to this wallet.', 'good'); }
+        else { walletLabel.textContent = 'Connect'; walletBtn.classList.remove('connected'); }
+        claimBtn.disabled = S.winPts <= 0 || W.signing || !W.account;
+        claimLabel.textContent = (W.signing && W.claimCurrency === 'DNAC') ? 'CLAIMING…' : 'CLAIM DNAC';
+        if (claimUsdcBtn){ claimUsdcBtn.disabled = S.winPts <= 0 || W.signing || !W.account; claimUsdcLabel.textContent = (W.signing && W.claimCurrency === 'USDC') ? 'CLAIMING…' : 'CLAIM USDC'; }
+        if (claimBtcBtn){ claimBtcBtn.disabled = S.winPts <= 0 || W.signing || !W.account; claimBtcLabel.textContent = (W.signing && W.claimCurrency === 'BTC') ? 'CLAIMING…' : 'CLAIM BTC'; }
+        if (claimEthBtn){ claimEthBtn.disabled = S.winPts <= 0 || W.signing || !W.account; claimEthLabel.textContent = (W.signing && W.claimCurrency === 'ETH') ? 'CLAIMING…' : 'CLAIM ETH'; }
+        if (dnergState) dnergState.textContent = 'DNERG — live via MQTT relay';
+      }
+      function rpc(method, params){ return fetch(BASE_RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params }) }).then(function(r){ return r.json(); }); }
+      function weiToDNAC(hex){ try{ var s = BigInt(hex).toString(); while (s.length < 19) s = '0' + s; return s.slice(0, s.length - 18) + '.' + s.slice(s.length - 18, s.length - 14); }catch(e){ return '—'; } }
+      function refreshDnacBalance(){ if (!W.account) return; var data = '0x70a08231' + W.account.slice(2).toLowerCase().padStart(64, '0'); rpc('eth_call', [{ to: DNAC_ADDR, data: data }, 'latest']).then(function(res){ if (res && res.result) dnacBalVal.textContent = weiToDNAC(res.result) + ' DNAC'; }).catch(function(){ dnacBalVal.textContent = 'Read failed — reconnect to retry'; }); }
+      /* ---------- paste-to-connect: the Drive-app model — no wallet app, no browser extension ---------- */
+      function isAddress(a){ return /^0x[0-9a-fA-F]{40}$/.test(a); }
+      function setWalletState(t, k){ walletState.textContent = t; walletState.className = 'wallet-state' + (k ? ' ' + k : ''); }
+      function connectWallet(addr){
+        var a = (addr != null ? String(addr) : walletAddrInput.value).trim();
+        if (!isAddress(a)){ W.account = null; renderDnac(); setWalletState('That is not a full wallet address — paste the whole address, starting with 0x (42 characters).', 'bad'); setDnacMsg('Wallet not connected — the pasted text is not a valid Base address. Copy your full wallet address and paste it again.', 'bad'); return false; }
+        W.account = a; walletAddrInput.value = a; renderDnac(); refreshDnacBalance();
+        setDnacMsg('Wallet connected: <span class="addr">' + a + '</span><br>Everything you earn is paid to this address, and its live DNAC balance on Base is shown above.', 'good');
+        return true;
+      }
+      function disconnectWallet(){
+        W.account = null; walletAddrInput.value = ''; dnacBalVal.textContent = 'Paste your address to read'; renderDnac();
+        setWalletState('Not connected — copy your wallet address, paste it here, and its live DNAC balance is read from Base on the spot.', '');
+        setDnacMsg('Wallet disconnected. Paste an address above any time to connect again.', '');
+      }
+      /* ---------- CLAIM via DNERG (MQTT relay): the server pays DNAC, USDC, BTC or ETH, the browser never signs ----------
+         DNAC is already on-chain (Base). A server called DNERG pays claims —
+         no browser wallet, no eth_sendTransaction, no deploy, no new contract.
+         Rate: 1 point = 100,000 DNAC = 1 cbBTC (profit only). CLAIM BTC pays 1 cbBTC per point won. A DNAC claim has no limit: the full pending amount auto-swaps through the pool to cbBTC. CLAIM USDC/ETH: 1 PTS won = 1 USDC = $1 worth of ETH.
+         The page publishes { id, address, amountDNAC } for a DNAC claim, the same
+         shape plus { currency:'USDC', amountUSDC } for a USDC claim, or plus
+         { currency:'BTC', amountBTC } for a BTC claim (paid as cbBTC on Base;
+         amountBTC = points won x 1, no price fetch or division), or plus
+         { currency:'ETH', amountETH } for an ETH claim (paid as native ETH on Base;
+         amountETH is priced live at claim time and rounded to 8 decimals), to the
+         DNERG claim-request topic on a public MQTT broker (WSS) and subscribes to
+         the per-claim response topic; the server validates, pays, and publishes
+         { confirmed, txHash } back. Any player wallet works, not only the owner's:
+         before sending the claim, the page first requests a signed claim voucher
+         over the same MQTT connection — it publishes { id, address, amountDNAC
+         (or amountUSDC/amountBTC/amountETH/amountWOIL matching the claim),
+         currency } to the voucher-request topic and subscribes to the per-request
+         voucher response topic; the reply is { voucher:{ nonce, expiry, signature } }
+         or { error }, and that voucher object is included in the claim payload.
+         If the voucher request fails or times out, no claim is sent, a clear error
+         is shown, and the pending balance stays unchanged. Real-money (USDC/BTC/ETH)
+         claims are pool-funded, and an empty payout pool
+         fails the claim — the server error is shown verbatim, pending unchanged.
+         The full pending amount is sent with no claim limit; the whole DNAC amount auto-swaps through the pool to cbBTC.
+         Never a fake "sent" confirmation: pending only
+         clears on a confirmed:true reply with a txHash. No secret is in this page. */
+      function errText(e){ return (e && e.message) ? e.message : String(e); }
+      function claimReward(currency){
+        if (W.signing) return;
+        var isUsdc = currency === 'USDC';
+        var isBtc = currency === 'BTC';
+        var isEth = currency === 'ETH';
+        if (S.winPts <= 0){ setDnacMsg('Nothing to claim yet — cash out a flight first and your winnings stack up here as pending DNAC, USDC, BTC and ETH.', ''); return; }
+        if (!W.account){ setDnacMsg('Paste your wallet address in the field above first — your pending ' + currency + ' is paid to that exact address. Then tap CLAIM ' + currency + ' again.', 'bad'); walletAddrInput.focus(); return; }
+        var recipient = W.account;
+        var claimPts = S.winPts; /* pending points won — profit only, full amount, no cap */
+        var amountDNAC = claimPts * DNAC_PER_PT; /* 1 point = 100,000 DNAC */
+        var amountUSDC = claimPts; /* 1 PTS won = 1 USDC */
+        var amountBTC = claimPts; /* 1 point won = 1 cbBTC — amountBTC = points won x 1, no price conversion */
+        var amountETH = null; /* 1 PTS won = $1 worth of ETH, priced live below */
+        var ethPrice = null;
+        var claimId = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        W.signing = true; W.claimCurrency = currency; renderDnac();
+        function failStart(msg){ W.signing = false; W.claimCurrency = null; renderDnac(); buzz('error'); setDnacMsg(msg, 'bad'); }
+        function sendClaim(){
+          var payingMsg = 'DNERG is paying your ' + currency + ' claim' + (currency === 'DNAC' ? ' \u2014 <b>' + fmtDNAC(claimPts) + ' DNAC</b> ' + 'auto-swapping through the pool to cbBTC with no claim limit, sent to your connected wallet' : isBtc ? ' — <b>' + fmtBTC(amountBTC) + ' cbBTC</b> (1 cbBTC per point won) sent to your connected wallet' : isEth ? ' — <b>' + fmtETH(amountETH) + ' ETH</b> as native ETH on Base at $' + fmt(Math.round(ethPrice)) + '/ETH' : '') + ' — waiting for Base…';
+          setDnacMsg('Requesting a claim voucher for your connected wallet (' + recipient.slice(0, 6) + '…' + recipient.slice(-4) + ') — the claim is sent to your own wallet once DNERG issues the voucher…', '');
+          if (typeof window.mqtt === 'undefined'){ failStart('Claim failed — the claim library did not load (check your connection) and your pending balance is unchanged. Tap CLAIM ' + currency + ' again.'); return; }
+          var resTopic = DNERG_TOPIC_PREFIX + '/claim/res/' + claimId;
+          var voucherId = claimId; /* same id ties the voucher request to this claim */
+          var voucherResTopic = DNERG_TOPIC_PREFIX + '/voucher/res/' + voucherId;
+          var client = null;
+          try { client = mqtt.connect(DNERG_BROKER, { connectTimeout: 15000, reconnectPeriod: 0, clean: true }); }
+          catch (e){ failStart('Claim failed — could not start the claim relay. Your pending balance is unchanged. ' + errText(e)); return; }
+          var done = false;
+          var voucherTimer = null;
+          var voucherSettled = false; /* voucher step finished (received or failed) — the claim is published at most once */
+          var timer = setTimeout(function(){ finish(false, 'The DNERG server took too long to answer (over 120s) — nothing was confirmed and your pending balance is unchanged. Try again.'); }, DNERG_TIMEOUT_MS);
+          function finish(ok, payload){
+            if (done) return; done = true;
+            clearTimeout(timer);
+            clearTimeout(voucherTimer);
+            try { if (client) client.end(true); } catch (e) {}
+            W.signing = false; W.claimCurrency = null; renderDnac();
+            if (ok){
+              var j = payload;
+              S.winPts = Math.max(0, S.winPts - claimPts);
+              renderDnac(); refreshDnacBalance(); buzz('success');
+              if (isEth) setDnacMsg('Claim paid by DNERG: <b>' + fmtETH(amountETH) + ' ETH</b> (native ETH on Base) sent to <span class="addr">' + recipient + '</span>. Transaction: <a href="https://basescan.org/tx/' + j.txHash + '" target="_blank" rel="noopener">' + j.txHash + '</a>', 'good');
+              else if (isBtc) setDnacMsg('Claim paid by DNERG: <b>' + fmtBTC(amountBTC) + ' cbBTC</b> (cbBTC on Base) sent to <span class="addr">' + recipient + '</span>. Transaction: <a href="https://basescan.org/tx/' + j.txHash + '" target="_blank" rel="noopener">' + j.txHash + '</a>', 'good');
+              else if (isUsdc) setDnacMsg('Claim paid by DNERG: <b>' + fmtUSDC(claimPts) + ' USDC</b> sent to <span class="addr">' + recipient + '</span>. Transaction: <a href="https://basescan.org/tx/' + j.txHash + '" target="_blank" rel="noopener">' + j.txHash + '</a>', 'good');
+              else setDnacMsg('Claim paid by DNERG: <b>' + fmtDNAC(claimPts) + ' DNAC</b> ' + 'auto-swapped through the pool to cbBTC with no claim limit and sent to' + ' <span class="addr">' + recipient + '</span>. Transaction: <a href="https://basescan.org/tx/' + j.txHash + '" target="_blank" rel="noopener">' + j.txHash + '</a>', 'good');
+            } else {
+              buzz('error');
+              setDnacMsg('Claim failed — your pending balance is unchanged. ' + payload, 'bad');
+            }
+          }
+          client.on('connect', function(){
+            /* Subscribe to BOTH response topics first, then request the voucher.
+               The claim itself is only published once DNERG returns a voucher,
+               so any player's own connected wallet can claim — no owner wallet. */
+            client.subscribe([voucherResTopic, resTopic], { qos: 1 }, function(err){
+              if (err){ finish(false, 'Could not subscribe for the claim voucher. No claim was sent. ' + errText(err)); return; }
+              if (done) return;
+              var vreq = { id: voucherId, address: recipient, currency: currency };
+              if (isUsdc) vreq.amountUSDC = amountUSDC;
+              else if (isBtc) vreq.amountBTC = amountBTC;
+              else if (isEth) vreq.amountETH = amountETH;
+              else vreq.amountDNAC = amountDNAC;
+              voucherTimer = setTimeout(function(){
+                if (voucherSettled) return; voucherSettled = true;
+                finish(false, 'Claim voucher request timed out — the DNERG server did not issue a voucher for your wallet, so no claim was sent. Tap CLAIM ' + currency + ' again.');
+              }, 30000);
+              client.publish(DNERG_TOPIC_PREFIX + '/voucher/req', JSON.stringify(vreq), { qos: 1 });
+            });
+          });
+          client.on('message', function(topic, payload){
+            if (topic === voucherResTopic){
+              if (voucherSettled || done) return; voucherSettled = true;
+              clearTimeout(voucherTimer);
+              var vj = null;
+              try { vj = JSON.parse(payload.toString()); } catch (e) {}
+              var voucher = vj && vj.voucher;
+              if (!voucher || voucher.nonce == null || voucher.nonce === '' || voucher.expiry == null || voucher.expiry === '' || !voucher.signature){
+                finish(false, 'Claim voucher request failed — ' + ((vj && vj.error) ? vj.error : 'the DNERG server did not return a valid voucher for your wallet.') + ' No claim was sent. Tap CLAIM ' + currency + ' again.');
+                return;
+              }
+              setDnacMsg(payingMsg, '');
+              var req = { id: claimId, address: recipient, amountDNAC: amountDNAC, voucher: voucher };
+              if (isUsdc){ req.currency = 'USDC'; req.amountUSDC = amountUSDC; }
+              if (isBtc){ req.currency = 'BTC'; req.amountBTC = amountBTC; }
+              if (isEth){ req.currency = 'ETH'; req.amountETH = amountETH; }
+              client.publish(DNERG_TOPIC_PREFIX + '/claim/req', JSON.stringify(req), { qos: 1 });
+              return;
+            }
+            if (topic !== resTopic) return;
+            var j = null;
+            try { j = JSON.parse(payload.toString()); } catch (e) {}
+            if (!j || j.id !== claimId) return;
+            if (j && j.service === 'DNERG' && j.confirmed && j.txHash) finish(true, j);
+            else finish(false, (j && j.error) ? j.error : 'The DNERG server did not confirm the claim.');
+          });
+          client.on('error', function(e){ finish(false, 'Could not reach the DNERG claim relay — your pending balance is unchanged. ' + errText(e)); });
+        }
+        /* CLAIM BTC: amountBTC = points won x 1 cbBTC — no price fetch, send straight to DNERG; backend error shown verbatim, pending clears only on confirmed txHash. */
+        if (isEth){
+          setDnacMsg('Fetching the live ETH/USD price to convert your $' + fmtUSDC(claimPts) + ' pending into ETH (native ETH on Base)…', '');
+          fetch('https://api.coinbase.com/v2/prices/ETH-USD/spot').then(function(r){
+            if (!r.ok) throw new Error('ETH price request failed (HTTP ' + r.status + ')');
+            return r.json();
+          }).then(function(j){
+            ethPrice = parseFloat(j && j.data && j.data.amount);
+            if (!isFinite(ethPrice) || ethPrice <= 0) throw new Error('ETH price response was not a valid price');
+            amountETH = Math.round((claimPts / ethPrice) * 1e8) / 1e8;
+            if (!(amountETH > 0)) amountETH = Number((claimPts / ethPrice).toFixed(18)); /* never round a real win to 0 */
+            if (!(amountETH > 0)){ failStart('Claim failed — your pending $' + fmtUSDC(claimPts) + ' rounds to 0 ETH at the live price of $' + fmt(Math.round(ethPrice)) + '/ETH, so nothing was sent and your pending balance is unchanged. Win more points, or claim DNAC/USDC instead.'); return; }
+            sendClaim();
+          }).catch(function(e){
+            failStart('Claim failed — could not fetch the live ETH/USD price, so nothing was sent and your pending balance is unchanged. ' + errText(e) + ' Tap CLAIM ETH again.');
+          });
+          return;
+        }
+        sendClaim();
+      }
+      walletBtn.addEventListener('click', function(){ if (W.account) disconnectWallet(); else connectWallet(); });
+      walletAddrInput.addEventListener('input', function(){
+        var v = walletAddrInput.value.trim();
+        if (isAddress(v)){ if (v !== W.account) connectWallet(v); }
+        else if (W.account){ W.account = null; dnacBalVal.textContent = 'Paste your address to read'; renderDnac(); setWalletState('Address changed — paste a full address and it connects automatically.', ''); }
+      });
+      walletAddrInput.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); connectWallet(); } });
+      claimBtn.addEventListener('click', function(){ claimReward('DNAC'); });
+      if (claimUsdcBtn) claimUsdcBtn.addEventListener('click', function(){ claimReward('USDC'); });
+      if (claimBtcBtn) claimBtcBtn.addEventListener('click', function(){ claimReward('BTC'); });
+      if (claimEthBtn) claimEthBtn.addEventListener('click', function(){ claimReward('ETH'); });
+
+      window.addEventListener('resize', resize); resize(); makeStars(); setupRound(); renderDnac(); window.requestAnimationFrame(tick);
+      setInterval(function(){ if (S.phase === 'running') return; measurePing().then(function(ms){ if (ms !== null){ S.lastPing = ms; renderMeta(); renderTelemetry(); } }); }, 1200);
+    })();
+  </script>
+</body>
+</html>
