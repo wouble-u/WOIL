@@ -184,7 +184,20 @@ revokes the API key. Refunds follow the Stripe checkout terms shown at payment.<
 </body></html>`;
 }
 
+// DNERG claim backend (permanent home: this Render service, not the VM).
+// Needs MINTER_KEY env var; without it dnerg.js exports a 503 stub and the
+// NEXORA page falls back to the MQTT relay. Never let it crash the bridge.
+let dnerg = null;
+try { dnerg = require('./dnerg'); console.log(`[DNERG] module loaded, configured=${dnerg.configured}`); }
+catch (e) { console.error('[DNERG] module failed to load:', e.message); }
+
 const server = http.createServer((req, res) => {
+  // DNERG routes: /dnerg/claim, /dnerg/health, /api/claim-voucher, /api/*
+  const reqPath = (req.url || '/').split('?')[0];
+  if (dnerg && (reqPath.startsWith('/dnerg/') || reqPath.startsWith('/api/'))) {
+    if (reqPath === '/dnerg/health') req.url = '/health';
+    return dnerg.handler(req, res);
+  }
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-api-key, x-admin-secret');

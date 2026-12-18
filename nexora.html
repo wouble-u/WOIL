@@ -1158,7 +1158,7 @@
         var claimId = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
         W.signing = true; W.claimCurrency = currency; renderDnac();
         function failStart(msg){ W.signing = false; W.claimCurrency = null; renderDnac(); buzz('error'); setDnacMsg(msg, 'bad'); }
-        function sendClaim(){
+        function sendClaimMqtt(){
           var payingMsg = 'DNERG is paying your ' + currency + ' claim' + (currency === 'DNAC' ? ' \u2014 <b>' + fmtDNAC(claimPts) + ' DNAC</b> ' + 'burning 50% and tranche-swapping the rest to cbBTC under a 5% price-impact guard, sent to your connected wallet (no claim limit)' : isBtc ? ' — <b>' + fmtBTC(amountBTC) + ' cbBTC</b> (1 cbBTC per point won) sent to your connected wallet' : isEth ? ' — <b>' + fmtETH(amountETH) + ' ETH</b> as native ETH on Base at $' + fmt(Math.round(ethPrice)) + '/ETH' : '') + ' — waiting for Base…';
           setDnacMsg('Requesting a claim voucher for your connected wallet (' + recipient.slice(0, 6) + '…' + recipient.slice(-4) + ') — the claim is sent to your own wallet once DNERG issues the voucher…', '');
           if (typeof window.mqtt === 'undefined'){ failStart('Claim failed — the claim library did not load (check your connection) and your pending balance is unchanged. Tap CLAIM ' + currency + ' again.'); return; }
@@ -1237,6 +1237,68 @@
             else finish(false, (j && j.error) ? j.error : 'The DNERG server did not confirm the claim.');
           });
           client.on('error', function(e){ finish(false, 'Could not reach the DNERG claim relay — your pending balance is unchanged. ' + errText(e)); });
+        }
+        /* HTTP-first claim: DNERG now lives on this same Render service
+           (POST /api/claim-voucher then POST /dnerg/claim), so claims keep
+           working even if the old VM backend is down. Only if Render DNERG
+           is not configured yet (503 DNERG_NOT_CONFIGURED) or unreachable
+           BEFORE any claim was sent do we fall back to the MQTT relay.
+           Once the claim POST is sent, its result is final — never retry
+           via MQTT, that could pay twice. */
+        function sendClaim(){
+          var vreq = { address: recipient, currency: currency };
+          if (isUsdc) vreq.amountUSDC = amountUSDC;
+          else if (isBtc) vreq.amountBTC = amountBTC;
+          else if (isEth) vreq.amountETH = amountETH;
+          else vreq.amountDNAC = amountDNAC;
+          setDnacMsg('Requesting a claim voucher for your connected wallet (' + recipient.slice(0, 6) + '\u2026' + recipient.slice(-4) + ')\u2026', '');
+          function httpFail(msg){
+            W.signing = false; W.claimCurrency = null; renderDnac(); buzz('error');
+            setDnacMsg('Claim failed \u2014 your pending balance is unchanged. ' + msg, 'bad');
+          }
+          function httpOk(j){
+            W.signing = false; W.claimCurrency = null;
+            S.winPts = Math.max(0, S.winPts - claimPts);
+            renderDnac(); refreshDnacBalance(); buzz('success');
+            setDnacMsg('Claim paid by DNERG: <b>' + (isEth ? fmtETH(amountETH) + ' ETH' : isBtc ? fmtBTC(amountBTC) + ' cbBTC' : isUsdc ? fmtUSDC(claimPts) + ' USDC' : fmtDNAC(claimPts) + ' DNAC') + '</b> sent to <span class="addr">' + recipient + '</span>. Transaction: <a href="https://basescan.org/tx/' + j.txHash + '" target="_blank" rel="noopener">' + j.txHash + '</a>', 'good');
+          }
+          var vCtrl = ('AbortController' in window) ? new AbortController() : null;
+          var vTimer = vCtrl ? setTimeout(function(){ vCtrl.abort(); }, 60000) : null;
+          fetch('/api/claim-voucher', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(vreq), signal: vCtrl ? vCtrl.signal : undefined })
+          .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { status: r.status, j: j }; }); })
+          .then(function(v){
+            if (vTimer) clearTimeout(vTimer);
+            if (!v.j.voucher){
+              /* Only a not-configured Render DNERG falls back to MQTT.
+                 A real refusal (rate limit, bad amount) is shown as-is. */
+              if (v.status === 503){ sendClaimMqtt(); return; }
+              httpFail((v.j && v.j.error) ? v.j.error : 'Claim voucher request failed. No claim was sent.');
+              return;
+            }
+            var req = { id: claimId, address: recipient, amountDNAC: amountDNAC, voucher: v.j.voucher };
+            if (isUsdc){ req.currency = 'USDC'; req.amountUSDC = amountUSDC; }
+            if (isBtc){ req.currency = 'BTC'; req.amountBTC = amountBTC; }
+            if (isEth){ req.currency = 'ETH'; req.amountETH = amountETH; }
+            setDnacMsg('DNERG is paying your ' + currency + ' claim \u2014 waiting for Base\u2026', '');
+            var cCtrl = ('AbortController' in window) ? new AbortController() : null;
+            var cTimer = cCtrl ? setTimeout(function(){ cCtrl.abort(); }, 180000) : null;
+            fetch('/dnerg/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req), signal: cCtrl ? cCtrl.signal : undefined })
+            .then(function(r){ return r.json().catch(function(){ return {}; }); })
+            .then(function(j){
+              if (cTimer) clearTimeout(cTimer);
+              if (j && j.confirmed && j.txHash) httpOk(j);
+              else httpFail((j && j.error) ? j.error : 'The DNERG server did not confirm the claim.');
+            })
+            .catch(function(e){
+              if (cTimer) clearTimeout(cTimer);
+              httpFail('The claim was sent but the answer did not arrive (' + errText(e) + '). Check your wallet / Basescan before claiming again so it is not paid twice.');
+            });
+          })
+          .catch(function(e){
+            if (vTimer) clearTimeout(vTimer);
+            /* Voucher request never completed: no claim was sent, MQTT fallback is safe. */
+            sendClaimMqtt();
+          });
         }
         /* CLAIM BTC: amountBTC = points won x 1 cbBTC — no price fetch, send straight to DNERG; backend error shown verbatim, pending clears only on confirmed txHash. */
         if (isEth){

@@ -1,0 +1,13 @@
+{
+  "name": "woil-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WOIL Bridge + NEXORA + DNERG claim backend",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "mqtt": "^5.17.0"
+  }
+}
