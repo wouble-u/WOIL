@@ -584,6 +584,20 @@
       <p class="earn-note"><b>How rewards are funded, honestly:</b> rewarded-ad views on this page are served and verified by Monetag, and advertiser payments for completed views are the external revenue that funds NEXORA. Survey rewards begin only once CPX Research approves NEXORA and verifies a completed survey. On-chain claims pay only when the payout pool or swap liquidity actually covers them, as stated in the rewards panel below.</p>
     </section>
 
+    <section class="panel" id="wmusic" aria-label="W Music">
+      <div class="earn-head">
+        <span><span class="cap cyan">Listen while you play</span><b>W MUSIC</b></span>
+        <span class="live-tag">WOUBLEU</span>
+      </div>
+      <p class="earn-lead">The sound behind NEXORA is <b>W</b>. Tap play, fly the rocket, watch ads and earn points with the music on. Love a track? Open it on Spotify — full streams there support W directly.</p>
+      <iframe id="wSpotifyEmbed" title="W on Spotify" src="https://open.spotify.com/embed/artist/7ceTEb1K5baL54wqVXkwqr?utm_source=generator&theme=0" width="100%" height="352" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" style="border:0;border-radius:14px;background:rgba(255,255,255,.03)"></iframe>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+        <span class="live-tag">Nebula</span><span class="live-tag">Crystallize</span><span class="live-tag">Lost In You</span><span class="live-tag">Number One</span><span class="live-tag">High School</span><span class="live-tag">Biggie Biggie</span><span class="live-tag">O Rh Positive</span><span class="live-tag">Ewciyelo</span><span class="live-tag">Digiactive</span>
+      </div>
+      <a href="https://open.spotify.com/artist/7ceTEb1K5baL54wqVXkwqr" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:14px;padding:14px 18px;border-radius:13px;background:#1db954;color:#04120a;font-weight:700;text-decoration:none">Open W on Spotify ↗</a>
+      <p class="earn-note">Music plays in the Spotify player above and pauses automatically when you start a rewarded ad, so the ad flow is never interrupted.</p>
+    </section>
+
     <section class="panel violet dnac" id="dnac">
       <div class="dnac-head">
         <span><span class="cap violet">On-chain rewards</span><b>DNAC, USDC, BTC &amp; ETH REWARDS</b></span>
@@ -961,6 +975,8 @@
       }
       watchBtn.addEventListener('click', function(){
         if (promo.watching || promo.cooldown > 0) return;
+        var wEmb = document.getElementById('wSpotifyEmbed');
+        if (wEmb){ var wSrc = wEmb.src; wEmb.src = 'about:blank'; setTimeout(function(){ wEmb.src = wSrc; }, 50); }
         watchBtn.disabled = true;
         watchBtn.textContent = 'Loading ad\u2026';
         if (window.Adsgram && typeof window.Adsgram.init === 'function'){
