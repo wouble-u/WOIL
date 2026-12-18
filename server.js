@@ -228,6 +228,13 @@ const server = http.createServer((req, res) => {
       res.writeHead(200); return res.end(html);
     } catch (e) { res.writeHead(500); return res.end('nexora unavailable'); }
   }
+  if (req.method === 'GET' && (p === '/music' || p === '/music/')) {
+    try {
+      const html = require('fs').readFileSync(require('path').join(__dirname, 'music.html'), 'utf8');
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.writeHead(200); return res.end(html);
+    } catch (e) { res.writeHead(500); return res.end('music unavailable'); }
+  }
   if (req.method === 'GET' && p === '/health') {
     return json(res, 200, { status: 'ONLINE', ledger_count: ledger.length, chain_valid: verifyFullChain() });
   }
