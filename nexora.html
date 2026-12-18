@@ -9,6 +9,7 @@
   <title>NEXORA — Next Generation Experience</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src='//libtl.com/sdk.js' data-zone='12516575' data-sdk='show_12516575'></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -947,24 +948,28 @@
         earnMsg.className = 'earn-msg';
         renderPromo(); startPromoTimer();
       }
+      function adDone(){ promo.watching = true; finishPromo(); }
+      function adFail(){
+        watchBtn.disabled = false;
+        renderPromo();
+        earnMsg.textContent = 'Ad not completed \u2014 no points added. Try again.';
+        earnMsg.className = 'earn-msg bad';
+      }
+      function showMonetag(){
+        if (typeof window.show_12516575 !== 'function'){ adFail(); return; }
+        window.show_12516575().then(adDone).catch(adFail);
+      }
       watchBtn.addEventListener('click', function(){
         if (promo.watching || promo.cooldown > 0) return;
-        if (typeof window.show_12516575 !== 'function'){
-          earnMsg.textContent = 'Ad is loading \u2014 try again in a few seconds.';
-          earnMsg.className = 'earn-msg bad';
-          return;
-        }
         watchBtn.disabled = true;
         watchBtn.textContent = 'Loading ad\u2026';
-        window.show_12516575().then(function(){
-          promo.watching = true;
-          finishPromo();
-        }).catch(function(){
-          watchBtn.disabled = false;
-          renderPromo();
-          earnMsg.textContent = 'Ad not completed \u2014 no points added. Try again.';
-          earnMsg.className = 'earn-msg bad';
-        });
+        if (window.Adsgram && typeof window.Adsgram.init === 'function'){
+          try{
+            window.Adsgram.init({ blockId: '66356' }).show().then(adDone).catch(showMonetag);
+            return;
+          }catch(e){}
+        }
+        showMonetag();
       });
       window.addEventListener('focus', checkPromo);
       window.addEventListener('pageshow', checkPromo);
