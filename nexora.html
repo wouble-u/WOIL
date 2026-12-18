@@ -8,6 +8,7 @@
   <link rel="icon" href="data:," />
   <title>NEXORA — Next Generation Experience</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src='//libtl.com/sdk.js' data-zone='12516575' data-sdk='show_12516575'></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -558,14 +559,14 @@
             <span class="promo-clock" id="promoClock">0:15</span>
             <span class="promo-w" aria-hidden="true">W</span>
             <span class="promo-name">woubleu</span>
-            <span class="promo-sub" id="promoSub">W music promo placeholder — the final promo video drops in here.</span>
+            <span class="promo-sub" id="promoSub">Watch a short ad to earn 100 points.</span>
             <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
           </div>
           <div class="promo-progress" aria-hidden="true"><i id="promoBar"></i></div>
           <h3>W — woubleu music promo</h3>
           <p>Watch the full 15 seconds and 100 points land in your balance automatically. This is NEXORA's own house promo for W / woubleu — it is not a paid advertiser placement, and no advertiser is charged for your view.</p>
           <p class="earn-msg" id="earnMsg" role="status">Ready when you are — 100 points for a full watch.</p>
-          <button type="button" class="earn-btn" id="watchBtn">Watch promo · +100 PTS</button>
+          <button type="button" class="earn-btn" id="watchBtn">Watch ad · +100 PTS</button>
         </div>
         <div class="earn-card">
           <div class="earn-card-top"><span class="cap mint">Surveys</span><span class="earn-reward soon">PLANNED +100 PTS</span></div>
@@ -913,7 +914,7 @@
         promoStage.classList.toggle('playing', promo.watching);
         if (promo.watching){ watchBtn.disabled = true; watchBtn.textContent = 'Watching\u2026 ' + promoClockText(left) + ' left'; }
         else if (promo.cooldown > 0){ watchBtn.disabled = true; watchBtn.textContent = 'Next promo in ' + promo.cooldown + 's'; }
-        else { watchBtn.disabled = false; watchBtn.textContent = 'Watch promo \u00b7 +100 PTS'; }
+        else { watchBtn.disabled = false; watchBtn.textContent = 'Watch ad \u00b7 +100 PTS'; }
       }
       function finishPromo(){
         if (!promo.watching) return;
@@ -929,7 +930,7 @@
         renderPromo(); updateUI();
         promo.coolTimer = setInterval(function(){
           promo.cooldown--;
-          if (promo.cooldown <= 0){ clearInterval(promo.coolTimer); promo.coolTimer = null; promoSub.textContent = 'W music promo placeholder \u2014 the final promo video drops in here.'; }
+          if (promo.cooldown <= 0){ clearInterval(promo.coolTimer); promo.coolTimer = null; promoSub.textContent = 'Watch a short ad to earn 100 points.'; }
           renderPromo();
         }, 1000);
       }
@@ -948,9 +949,22 @@
       }
       watchBtn.addEventListener('click', function(){
         if (promo.watching || promo.cooldown > 0) return;
-        var deadline = Date.now() + PROMO_MS;
-        try{ window.localStorage.setItem(PROMO_KEY, String(deadline)); }catch(e){}
-        beginPromo(deadline);
+        if (typeof window.show_12516575 !== 'function'){
+          earnMsg.textContent = 'Ad is loading \u2014 try again in a few seconds.';
+          earnMsg.className = 'earn-msg bad';
+          return;
+        }
+        watchBtn.disabled = true;
+        watchBtn.textContent = 'Loading ad\u2026';
+        window.show_12516575().then(function(){
+          promo.watching = true;
+          finishPromo();
+        }).catch(function(){
+          watchBtn.disabled = false;
+          renderPromo();
+          earnMsg.textContent = 'Ad not completed \u2014 no points added. Try again.';
+          earnMsg.className = 'earn-msg bad';
+        });
       });
       window.addEventListener('focus', checkPromo);
       window.addEventListener('pageshow', checkPromo);
