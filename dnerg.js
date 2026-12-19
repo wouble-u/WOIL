@@ -389,100 +389,31 @@ async function processClaim(body) {
       return { status: 503, error: `DNERG minter ${minterAddress} is not a DNAC minter yet. The contract owner must call addMinter(${minterAddress}) on ${DNAC_ADDR} once, then claims will pay. Nothing was minted.` };
     }
     const amountWei = ethers.parseUnits(amount.toFixed(6), 18);
-    // On-demand DNAC -> cbBTC swap (no reserve): claimed DNAC is swapped
-    // through the DNACToCbBTCSwapper contract (Aerodrome + Uniswap) and the
-    // cbBTC goes to the player's wallet. No cbBTC is held in advance.
+    // DNAC-only claim (approved 2026-12-18): no pool sale, no cbBTC swap.
+    // 50% of the claimed amount is burned, the remaining 50% is minted
+    // directly to the player's wallet as DNAC. Nothing is sold into any
+    // liquidity pool, so a claim cannot drain the pool or crash the price,
+    // and the founder never has to refill it. Real-money revenue comes
+    // from advertisers (AdsGram/Monetag), not from the pool.
+    const burnWei = amountWei / 2n;
+    const playerWei = amountWei - burnWei;
+    let burnTx;
     try {
-      const SWAPPER = '0x3c8dF5Af259829b3f88dC840d784f2D9e23376Bb';
-      const CBBTC = '0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf';
-      const swapper = new ethers.Contract(SWAPPER, [
-        'function quote(uint256) view returns (uint256)',
-        'function claimAsCbBTC(uint256,uint256)',
-      ], wallet);
-      const cbbtc = new ethers.Contract(CBBTC, [
-        'function balanceOf(address) view returns (uint256)',
-        'function transfer(address,uint256) returns (bool)',
-      ], wallet);
-      const usdcQuote = await swapper.quote(ethers.parseUnits('1000', 18));
-      if (usdcQuote > 0n) {
-        // Cycle: 50% of claimed DNAC is burned (supply down, price support),
-        // 45% is swapped in small tranches (max 10,000 DNAC each) so one
-        // claim cannot drain the pool or crash the price, 5% is kept as
-        // WOIL-cycle fee in the distribution wallet.
-        const burnWei = amountWei / 2n;
-        const feeWei = amountWei / 20n;
-        const swapWei = amountWei - burnWei - feeWei;
-        const mintTx = await dnac.mint(minterAddress, amountWei);
-        await mintTx.wait(1);
-        const dnacWallet = new ethers.Contract(DNAC_ADDR, [
-          'function approve(address,uint256) returns (bool)',
-          'function transfer(address,uint256) returns (bool)',
-        ], wallet);
-        await (await dnacWallet.transfer('0x000000000000000000000000000000000000dEaD', burnWei)).wait(1);
-        const before = await cbbtc.balanceOf(minterAddress);
-        // Swap at most 200,000 DNAC per claim in 10,000 DNAC tranches:
-        // larger tranches revert on slippage in the tiny pool. Any swap
-        // portion above the cap is minted to the player as DNAC instead,
-        // so every claim still pays cbBTC for the swapped part.
-        const TRANCHE = ethers.parseUnits('1000', 18);
-        const SWAP_CAP = ethers.parseUnits('20000', 18);
-        let remaining = swapWei > SWAP_CAP ? SWAP_CAP : swapWei;
-        const excessWei = swapWei - remaining;
-        // Price-impact guard: compare tranche quote to the 1,000 DNAC spot
-        // quote; stop swapping when impact exceeds 5% so a claim cannot
-        // crash the DNAC price. Unswapped part goes to player as DNAC.
-        const spotQ = await swapper.quote(ethers.parseUnits('1000', 18));
-        while (remaining > 0n) {
-          const part = remaining > TRANCHE ? TRANCHE : remaining;
-          const q = await swapper.quote(part);
-          if (q === 0n) break;
-          if (spotQ > 0n) {
-            const expected = (spotQ * part) / ethers.parseUnits('1000', 18);
-            if (expected > 0n && q * 100n < expected * 95n) {
-              log('price-impact guard stopped tranches');
-              break;
-            }
-          }
-          await (await dnacWallet.approve(SWAPPER, part)).wait(1);
-          try {
-            await (await swapper.claimAsCbBTC(part, 1)).wait(1);
-          } catch (e) {
-            log('tranche swap failed, stopping tranches:', e.message.slice(0, 120));
-            break;
-          }
-          remaining -= part;
-        }
-        const leftoverWei = excessWei + remaining;
-        if (leftoverWei > 0n) {
-          await (await dnacWallet.transfer(address, leftoverWei)).wait(1);
-        }
-        const after = await cbbtc.balanceOf(minterAddress);
-        const sats = after - before;
-        if (sats <= 0n) throw new Error('swap gave no cbBTC');
-        const payTx = await cbbtc.transfer(address, sats);
-        await payTx.wait(1);
-        const key2 = address.toLowerCase();
-        const today2 = utcDate();
-        const rec2 = state[key2];
-        if (!rec2 || rec2.date !== today2) state[key2] = { date: today2, total: amount };
-        else state[key2].total = Math.round((rec2.total + amount) * 1e6) / 1e6;
-        saveState();
-        appendClaimLog(`${new Date().toISOString()} ${address} ${amount} DNAC SWAPPED -> ${sats} sats cbBTC tx=${payTx.hash} CONFIRMED`);
-        log(`on-demand swap claim: ${amount} DNAC -> ${sats} sats cbBTC -> ${address} tx=${payTx.hash}`);
-        return { status: 200, confirmed: true, txHash: payTx.hash, address, amountDNAC: amount, amountBTC: Number(sats) / 1e8 };
-      }
-      log(`on-demand swap quote zero for ${amount} DNAC; minting DNAC directly`);
+      burnTx = await dnac.mint('0x000000000000000000000000000000000000dEaD', burnWei);
+      await burnTx.wait(1);
     } catch (e) {
-      log('on-demand swap path failed, falling back to DNAC mint:', e.message);
+      log('burn mint failed:', e.message);
+      return { status: 502, error: 'The burn transaction could not be sent: ' + (e.reason || e.message || 'unknown error') + '. Nothing was minted to your wallet.' };
     }
+    log(`burn confirmed: ${ethers.formatUnits(burnWei, 18)} DNAC burned tx=${burnTx.hash}`);
     let tx;
     try {
-      tx = await dnac.mint(address, amountWei);
+      tx = await dnac.mint(address, playerWei);
     } catch (e) {
       log('mint send failed:', e.message);
       return { status: 502, error: 'The mint transaction could not be sent: ' + (e.reason || e.message || 'unknown error') + '. Nothing was minted.' };
     }
-    log(`mint sent: ${amount} DNAC -> ${address} tx=${tx.hash}`);
+    log(`mint sent: ${ethers.formatUnits(playerWei, 18)} DNAC (50% of ${amount}, rest burned) -> ${address} tx=${tx.hash}`);
     let receipt;
     try {
       receipt = await tx.wait(1);
@@ -503,8 +434,8 @@ async function processClaim(body) {
     if (!rec || rec.date !== today) state[key] = { date: today, total: amount };
     else state[key].total = Math.round((rec.total + amount) * 1e6) / 1e6;
     saveState();
-    appendClaimLog(`${new Date().toISOString()} ${address} ${amount} DNAC tx=${tx.hash} CONFIRMED`);
-    log(`mint confirmed: ${amount} DNAC -> ${address} tx=${tx.hash}`);
+    appendClaimLog(`${new Date().toISOString()} ${address} ${amount} DNAC claim: 50% burned tx=${burnTx.hash}, ${ethers.formatUnits(playerWei, 18)} DNAC to player tx=${tx.hash} CONFIRMED`);
+    log(`mint confirmed: ${ethers.formatUnits(playerWei, 18)} DNAC -> ${address} tx=${tx.hash}`);
     return { status: 200, confirmed: true, txHash: tx.hash, address, amountDNAC: amount };
   });
 }
