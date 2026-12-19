@@ -456,7 +456,7 @@
             <span><span id="gameName">NEXORA ROCKET</span><small id="gameSub">Ride the rocket — cash out before a live draw ends the flight.</small></span>
           </div>
           <div class="balance-wrap">
-            <div class="balance-pill"><span class="lbl">Balance</span><span class="pts" id="balanceVal">1,000 PTS</span></div>
+            <div class="balance-pill"><span class="lbl">Balance</span><span class="pts" id="balanceVal">0 PTS</span></div>
             <div class="balance-pill pending-pill"><span class="lbl">Pending</span><span class="pts" id="pendingVal">0 DNAC · 0 cbBTC</span></div>
             <button type="button" class="refill-btn" id="refillBtn" hidden>Earn points ↓</button>
           </div>
@@ -549,7 +549,7 @@
     <section class="panel earn" id="earn" aria-label="Earn points">
       <div class="earn-head">
         <span><span class="cap violet">Points to play</span><b>EARN POINTS</b></span>
-        <div class="balance-pill"><span class="lbl">Balance</span><span class="pts" id="earnBalanceVal">1,000 PTS</span></div>
+        <div class="balance-pill"><span class="lbl">Balance</span><span class="pts" id="earnBalanceVal">0 PTS</span></div>
       </div>
       <p class="earn-lead">Playing consumes points — every bet is taken from your balance above. <b>Watch the full ad to receive 100 points</b>, then place your bet and fly. Points you win still earn at <b>1 point = 1,000 DNAC = 1 cbBTC</b>, with no claim limit.</p>
       <div class="earn-grid">
@@ -807,11 +807,11 @@
           var d = JSON.parse(raw);
           if (!d || typeof d !== 'object') return null;
           var b = Math.floor(Number(d.balance)), w = Math.floor(Number(d.winPts));
-          return { balance: (isFinite(b) && b >= 0) ? b : 1000, winPts: (isFinite(w) && w >= 0) ? w : 0 };
+          return { balance: (isFinite(b) && b >= 0) ? b : 0, winPts: (isFinite(w) && w >= 0) ? w : 0 };
         }catch(e){ return null; }
       }
       var savedState = loadSavedState();
-      var S = { phase:'boot', mode:'rocket', balance:(savedState ? savedState.balance : 1000), round:0, mult:1, crash:1, endKind:'crash', steps:0, lastPing:null, lastDraw:null, runId:0, startAt:0, phaseAt:0, bet:null, points:[], history:[], stats:{rounds:0,best:0,net:0}, winPts:(savedState ? savedState.winPts : 0), stars:[], nebulae:[], nodes:[], particles:[], rocketXY:null, planeXY:null, planeAng:-0.5, burstXY:null, burstAt:0, shake:0, W:0, H:0, distKm:0, log:[] };
+      var S = { phase:'boot', mode:'rocket', balance:(savedState ? savedState.balance : 0), round:0, mult:1, crash:1, endKind:'crash', steps:0, lastPing:null, lastDraw:null, runId:0, startAt:0, phaseAt:0, bet:null, points:[], history:[], stats:{rounds:0,best:0,net:0}, winPts:(savedState ? savedState.winPts : 0), stars:[], nebulae:[], nodes:[], particles:[], rocketXY:null, planeXY:null, planeAng:-0.5, burstXY:null, burstAt:0, shake:0, W:0, H:0, distKm:0, log:[] };
       function saveState(){
         try{ window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ balance: S.balance, winPts: S.winPts })); }catch(e){}
       }
