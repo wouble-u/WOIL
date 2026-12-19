@@ -584,6 +584,27 @@
       <p class="earn-note"><b>How rewards are funded, honestly:</b> rewarded-ad views on this page are served and verified by Monetag, and advertiser payments for completed views are the external revenue that funds NEXORA. Survey rewards begin only once CPX Research approves NEXORA and verifies a completed survey. On-chain claims pay only when the payout pool or swap liquidity actually covers them, as stated in the rewards panel below.</p>
     </section>
 
+    <section class="panel earn" id="invite" aria-label="Invite friends">
+      <div class="earn-head">
+        <span><span class="cap cyan">Grow together</span><b>INVITE FRIENDS</b></span>
+        <span class="earn-reward">+25 PTS / FRIEND AD</span>
+      </div>
+      <p class="earn-lead">Share your personal invite link. A friend who joins through it starts with <b>+200 PTS welcome bonus</b> — and every time that friend completes a rewarded ad, <b>+25 PTS</b> lands in your pending invite points, collected into your balance here. No deposits, real ads fund it.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="refLinkInput" type="text" readonly value="Loading your invite link…" aria-label="Your personal invite link" style="flex:1 1 220px;min-height:52px;padding:12px 14px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#fff;font-family:'JetBrains Mono',monospace;font-size:.78rem">
+        <button type="button" class="earn-btn" id="refCopyBtn" style="flex:0 1 150px;width:auto;margin-top:0">Copy link</button>
+        <button type="button" class="earn-btn" id="refShareBtn" style="flex:0 1 170px;width:auto;margin-top:0">Share invite</button>
+      </div>
+      <p class="earn-msg" id="refMsg" role="status" style="margin-top:12px">Your invite link is being prepared…</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <div class="balance-pill"><span class="lbl">Friends</span><span class="pts" id="refFriendsVal">0</span></div>
+        <div class="balance-pill"><span class="lbl">Invite pending</span><span class="pts" id="refPendingVal">0 PTS</span></div>
+        <div class="balance-pill"><span class="lbl">Invite earned</span><span class="pts" id="refEarnedVal">0 PTS</span></div>
+        <button type="button" class="earn-btn" id="refCollectBtn" style="flex:0 1 190px;width:auto;min-height:42px;margin-top:0" hidden>Collect points</button>
+      </div>
+      <p class="earn-note"><b>How it works:</b> your link carries your player id. The welcome bonus is granted once per new player. Invite points are play points credited by the NEXORA server when your invited friend finishes a rewarded ad — the same real advertiser views that fund the game.</p>
+    </section>
+
     <section class="panel" id="wmusic" aria-label="W Music">
       <div class="earn-head">
         <span><span class="cap cyan">Listen while you play</span><b>W MUSIC</b></span>
@@ -908,6 +929,110 @@
       var chipBtns = document.querySelectorAll('.chip-btn'); for (var ci = 0; ci < chipBtns.length; ci++){ chipBtns[ci].addEventListener('click', function(){ betInput.value = this.getAttribute('data-amt'); updateUI(); }); }
       refillBtn.addEventListener('click', function(){ var earn = document.getElementById('earn'); if (earn) earn.scrollIntoView({ behavior:'auto', block:'start' }); });
 
+      /* ---------- referrals: personal invite link, +200 PTS welcome, +25 PTS per friend ad ----------
+         Own id = Telegram user id inside Telegram, otherwise a generated id kept
+         on-device. Incoming ref comes from Telegram start_param (startapp=ref_<id>)
+         or the page URL. The server records who invited whom, grants the welcome
+         bonus once, and credits the inviter when an invited friend completes a
+         rewarded ad (see finishPromo -> notifyReferralAd). Invite points are
+         collected into the play balance here; a local flag stops the welcome
+         bonus being re-granted on this device if server storage ever resets. */
+      var REF_ID_KEY = 'nexora-ref-id', REF_WELCOME_KEY = 'nexora-ref-welcome-claimed';
+      var refLinkInput = document.getElementById('refLinkInput'), refMsg = document.getElementById('refMsg');
+      var refFriendsVal = document.getElementById('refFriendsVal'), refPendingVal = document.getElementById('refPendingVal');
+      var refEarnedVal = document.getElementById('refEarnedVal'), refCollectBtn = document.getElementById('refCollectBtn');
+      function tgWebApp(){ try{ return window.Telegram && window.Telegram.WebApp; }catch(e){ return null; } }
+      function ownRefId(){
+        var tg = tgWebApp();
+        try{ var u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; if (u && u.id) return String(u.id); }catch(e){}
+        try{
+          var saved = window.localStorage.getItem(REF_ID_KEY);
+          if (saved && /^[A-Za-z0-9_-]{3,32}$/.test(saved)) return saved;
+          var gen = 'p' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+          window.localStorage.setItem(REF_ID_KEY, gen);
+          return gen;
+        }catch(e){ return 'guest' + Math.floor(Math.random() * 1000000000); }
+      }
+      var REF = { id: ownRefId(), link: '', friends: 0, pending: 0, earned: 0 };
+      REF.link = 'https://t.me/woubleubot/nexora?startapp=ref_' + REF.id;
+      function incomingRef(){
+        var tg = tgWebApp(), raw = '';
+        try{ raw = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || ''; }catch(e){}
+        if (!raw){ try{ var q = new URLSearchParams(window.location.search); raw = q.get('startapp') || q.get('tgWebAppStartParam') || q.get('ref') || ''; }catch(e){} }
+        raw = String(raw || '').replace(/^ref_/, '');
+        return (/^[A-Za-z0-9_-]{3,32}$/.test(raw) && raw !== REF.id) ? raw : '';
+      }
+      function refApi(path, body){
+        return fetch(path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+          .then(function(r){ return r.json(); });
+      }
+      function renderRef(msg, good){
+        if (refLinkInput) refLinkInput.value = REF.link;
+        if (refFriendsVal) refFriendsVal.textContent = fmt(REF.friends);
+        if (refPendingVal) refPendingVal.textContent = fmt(REF.pending) + ' PTS';
+        if (refEarnedVal) refEarnedVal.textContent = fmt(REF.earned) + ' PTS';
+        if (refCollectBtn) refCollectBtn.hidden = !(REF.pending > 0);
+        if (refMsg && msg){ refMsg.textContent = msg; refMsg.className = 'earn-msg' + (good ? ' good' : ''); }
+      }
+      function collectRef(){
+        if (!(REF.pending > 0)) return;
+        refApi('/referral/collect', { id: REF.id }).then(function(j){
+          if (j && j.ok && j.collected > 0){
+            S.balance += j.collected;
+            REF.pending = j.ref_pending || 0;
+            REF.earned = (typeof j.ref_earned_total === 'number') ? j.ref_earned_total : REF.earned;
+            REF.friends = (typeof j.friends_count === 'number') ? j.friends_count : REF.friends;
+            updateUI(); buzz('success');
+            renderRef('+' + fmt(j.collected) + ' PTS invite points collected. New balance: ' + fmt(S.balance) + ' PTS.', true);
+          }
+        }).catch(function(){});
+      }
+      function notifyReferralAd(){
+        try{ refApi('/referral/ad', { id: REF.id }).catch(function(){}); }catch(e){}
+      }
+      renderRef('Share your link — friends start with +200 PTS, you earn +25 PTS per friend ad.', false);
+      refApi('/referral/register', { id: REF.id, ref: incomingRef() }).then(function(j){
+        if (!j || !j.ok) return;
+        REF.friends = j.friends_count || 0;
+        REF.pending = j.ref_pending || 0;
+        REF.earned = j.ref_earned_total || 0;
+        var welcomed = false;
+        try{ welcomed = window.localStorage.getItem(REF_WELCOME_KEY) === '1'; }catch(e){}
+        if (j.welcome_granted > 0 && !welcomed){
+          S.balance += j.welcome_granted;
+          try{ window.localStorage.setItem(REF_WELCOME_KEY, '1'); }catch(e){}
+          updateUI(); buzz('success');
+          renderRef('Welcome bonus: +' + fmt(j.welcome_granted) + ' PTS added. New balance: ' + fmt(S.balance) + ' PTS — place a bet above to play.', true);
+        } else {
+          renderRef(REF.pending > 0
+            ? 'You have ' + fmt(REF.pending) + ' PTS invite points waiting — collecting…'
+            : 'Share your link — friends start with +200 PTS, you earn +25 PTS per friend ad.', REF.pending > 0);
+        }
+        if (REF.pending > 0) collectRef();
+      }).catch(function(){
+        renderRef('Invite link ready. Server unreachable right now — stats will load on your next visit.', false);
+      });
+      var refCopyBtn = document.getElementById('refCopyBtn'), refShareBtn = document.getElementById('refShareBtn');
+      function copyRefLink(){
+        function done(){ renderRef('Invite link copied — send it to your friends.', true); buzz('success'); }
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(REF.link).then(done).catch(function(){ if (refLinkInput){ refLinkInput.select(); } });
+        } else if (refLinkInput){
+          refLinkInput.select();
+          try{ document.execCommand('copy'); done(); }catch(e){}
+        }
+      }
+      if (refCopyBtn) refCopyBtn.addEventListener('click', copyRefLink);
+      if (refShareBtn) refShareBtn.addEventListener('click', function(){
+        var text = 'NEXORA is live on Telegram: watch ads, earn points, fly the rocket, claim DNAC. Join with my link and start with +200 PTS bonus.';
+        var tg = tgWebApp();
+        var shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(REF.link) + '&text=' + encodeURIComponent(text);
+        if (tg && tg.openTelegramLink){ tg.openTelegramLink(shareUrl); return; }
+        if (navigator.share){ navigator.share({ title: 'NEXORA', text: text, url: REF.link }).catch(function(){}); return; }
+        window.open(shareUrl, '_blank', 'noopener');
+      });
+      if (refCollectBtn) refCollectBtn.addEventListener('click', collectRef);
+
       /* ---------- earn points: house promo watch (W / woubleu placeholder) ----------
          A full 15s watch credits 100 play points, granted by NEXORA for its own
          house promo. This is not a paid advertiser placement: no advertiser is
@@ -937,6 +1062,7 @@
         if (promo.timer){ clearInterval(promo.timer); promo.timer = null; }
         try{ window.localStorage.removeItem(PROMO_KEY); }catch(e){}
         S.balance += PROMO_POINTS;
+        notifyReferralAd(); /* if this player was invited, their inviter earns +25 PTS pending */
         promoSub.textContent = 'Thanks for watching \u2014 W / woubleu. 100 points added.';
         earnMsg.textContent = '+100 PTS added. New balance: ' + fmt(S.balance) + ' PTS \u2014 place a bet above to play.';
         earnMsg.className = 'earn-msg good';

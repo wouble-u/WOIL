@@ -46,6 +46,7 @@ const LEDGER_FILE = path.join(DATA_DIR, 'wbl_ledger.json');
 const EVENTS_FILE = path.join(DATA_DIR, 'wbl_stripe_events.json');
 const SUBS_FILE = path.join(DATA_DIR, 'wbl_subscriptions.json');
 const DNAQR_FILE = path.join(DATA_DIR, 'wbl_dnaqr.json');
+const REFERRALS_FILE = path.join(DATA_DIR, 'wbl_referrals.json');
 
 function loadJson(file, fallback) {
   try {
@@ -63,6 +64,49 @@ let ledger = loadJson(LEDGER_FILE, []);
 let stripeEvents = loadJson(EVENTS_FILE, []); // event ids = idempotency keys
 let subscriptions = loadJson(SUBS_FILE, []);
 let dnaqrs = loadJson(DNAQR_FILE, []); // dynamic DNAQR records
+
+/* ---------- NEXORA referrals (invite system) ----------
+ * Simple server-side record: who invited whom, welcome bonus claimed once,
+ * and pending points a referrer earns when an invited friend completes a
+ * rewarded ad. Points are play points only; nothing here moves money.
+ * HONEST LIMIT: same ephemeral-disk caveat as the rest of this service —
+ * on free Render the file can reset on restart/redeploy. The client also
+ * keeps a local welcome-claimed flag so a reset cannot re-grant the bonus
+ * on the same device. Move REFERRALS_FILE to a real DB before scale. */
+const REF_WELCOME_POINTS = 200;      // invited player, once
+const REF_AD_POINTS = 25;            // referrer, per invited friend's ad watch
+const REF_AD_MIN_INTERVAL_MS = 15000; // per-player floor between ad credits
+let referrals = loadJson(REFERRALS_FILE, { players: {} });
+if (!referrals || typeof referrals !== 'object' || !referrals.players) referrals = { players: {} };
+function saveReferrals() {
+  try { saveJson(REFERRALS_FILE, referrals); }
+  catch (e) { console.error('saveReferrals', e.message); }
+}
+function validRefId(id) {
+  return typeof id === 'string' && /^[A-Za-z0-9_-]{3,32}$/.test(id);
+}
+function refPlayer(id) {
+  let pl = referrals.players[id];
+  if (!pl) {
+    pl = referrals.players[id] = {
+      id, created_at: new Date().toISOString(), referred_by: null,
+      welcome_claimed: false, ads_watched: 0, last_ad_at: 0,
+      ref_pending: 0, ref_earned_total: 0, friends: [],
+    };
+  }
+  return pl;
+}
+function refStatus(pl) {
+  return {
+    id: pl.id, referred_by: pl.referred_by,
+    friends_count: pl.friends.length,
+    ads_watched: pl.ads_watched,
+    ref_pending: pl.ref_pending,
+    ref_earned_total: pl.ref_earned_total,
+    welcome_points: REF_WELCOME_POINTS,
+    ad_points: REF_AD_POINTS,
+  };
+}
 
 function createDnaqr(id, owner, label, destination) {
   const createdAt = new Date().toISOString();
@@ -386,6 +430,73 @@ const server = http.createServer((req, res) => {
       rec.destination = dest.href; rec.updated_at = new Date().toISOString();
       saveJson(DNAQR_FILE, dnaqrs);
       return json(res, 200, { dnaqr_id: id, destination_host: dest.host, scans: rec.scans });
+    });
+  }
+
+  /* ---------- NEXORA referral endpoints ----------
+   * POST /referral/register {id, ref}  -> create/find player; a valid ref
+   *   (not self, first time only) links the inviter and grants the one-time
+   *   +200 PTS welcome bonus in the response for the client to credit.
+   * POST /referral/ad {id}             -> friend completed a rewarded ad;
+   *   credits the inviter +25 PTS pending (rate-limited per player).
+   * POST /referral/collect {id}        -> returns and zeroes pending points.
+   * GET  /referral/status?id=          -> friends / pending / earned.
+   * Note: /api/* is routed to DNERG above, so these live under /referral/. */
+  if (req.method === 'GET' && p === '/referral/status') {
+    const id = url.searchParams.get('id') || '';
+    if (!validRefId(id)) return json(res, 400, { error: 'Invalid id' });
+    const pl = referrals.players[id];
+    if (!pl) return json(res, 200, { ok: true, registered: false, id, friends_count: 0, ref_pending: 0, ref_earned_total: 0, ads_watched: 0, welcome_points: REF_WELCOME_POINTS, ad_points: REF_AD_POINTS });
+    return json(res, 200, Object.assign({ ok: true, registered: true }, refStatus(pl)));
+  }
+  if (req.method === 'POST' && (p === '/referral/register' || p === '/referral/ad' || p === '/referral/collect')) {
+    return readBody(req, (raw) => {
+      let data = {}; try { data = raw ? JSON.parse(raw) : {}; } catch { return json(res, 400, { error: 'Invalid JSON' }); }
+      const id = String(data.id || '');
+      if (!validRefId(id)) return json(res, 400, { error: 'Invalid id' });
+
+      if (p === '/referral/register') {
+        const isNew = !referrals.players[id];
+        const pl = refPlayer(id);
+        let welcome = 0;
+        const ref = String(data.ref || '').replace(/^ref_/, '');
+        if (validRefId(ref) && ref !== id && !pl.referred_by && !pl.welcome_claimed) {
+          const inviter = refPlayer(ref);
+          pl.referred_by = ref;
+          pl.welcome_claimed = true;
+          welcome = REF_WELCOME_POINTS;
+          if (!inviter.friends.includes(id)) inviter.friends.push(id);
+          console.log(`[REFERRAL] ${id} joined via ${ref} (+${welcome} welcome)`);
+        }
+        saveReferrals();
+        return json(res, 200, Object.assign({ ok: true, is_new: isNew, welcome_granted: welcome }, refStatus(pl)));
+      }
+
+      if (p === '/referral/ad') {
+        const pl = refPlayer(id);
+        const now = Date.now();
+        if (now - (pl.last_ad_at || 0) < REF_AD_MIN_INTERVAL_MS) {
+          return json(res, 200, { ok: true, credited: 0, reason: 'too_soon' });
+        }
+        pl.last_ad_at = now;
+        pl.ads_watched += 1;
+        let credited = 0;
+        if (pl.referred_by && referrals.players[pl.referred_by]) {
+          const inviter = referrals.players[pl.referred_by];
+          inviter.ref_pending += REF_AD_POINTS;
+          inviter.ref_earned_total += REF_AD_POINTS;
+          credited = REF_AD_POINTS;
+        }
+        saveReferrals();
+        return json(res, 200, { ok: true, credited, ads_watched: pl.ads_watched });
+      }
+
+      // /referral/collect
+      const pl = refPlayer(id);
+      const points = pl.ref_pending;
+      pl.ref_pending = 0;
+      saveReferrals();
+      return json(res, 200, Object.assign({ ok: true, collected: points }, refStatus(pl)));
     });
   }
 
