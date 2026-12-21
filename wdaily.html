@@ -7,7 +7,13 @@
 <meta name="description" content="W Daily: woubleudotcom — all 22 songs by W in one playlist, today's song, today's sky — Moon phase, solunar hours, the live ISS — and a daily poster from the woubleu universe.">
 <meta property="og:title" content="W Daily">
 <meta property="og:description" content="One song. One sky. One vortex. Every day.">
-<meta property="og:image" content="/wdaily-assets/hero.jpg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://woil-bridge.onrender.com/wdaily">
+<meta property="og:image" content="https://woil-bridge.onrender.com/wdaily-assets/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="W Daily">
+<meta name="twitter:description" content="One song. One sky. One vortex. Every day.">
+<meta name="twitter:image" content="https://woil-bridge.onrender.com/wdaily-assets/hero.jpg">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src='//libtl.com/sdk.js' data-zone='12516575' data-sdk='show_12516575'></script>
 <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
@@ -335,6 +341,10 @@ section.card::after{content:"";position:absolute;inset:7px;border-radius:28px;po
   background:linear-gradient(180deg,transparent,var(--line),transparent)}
 .chain img{width:52px;height:52px;object-fit:contain;margin:0 auto 10px;display:block;
   filter:drop-shadow(0 8px 22px rgba(94,231,255,.4))}
+.chain img.woil-logo{border-radius:50%;object-fit:cover;
+  border:1px solid rgba(255,211,77,.65);
+  box-shadow:0 0 0 3px rgba(255,211,77,.12),0 8px 26px rgba(255,180,40,.45);
+  filter:none}
 .chain .sym{font-family:var(--display);font-weight:600;letter-spacing:.4em;text-indent:.4em;font-size:14px}
 .chain .sym.gold{color:var(--gold)} .chain .sym.cyan{color:var(--cyan)}
 .chain .supply{font-family:var(--display);font-size:clamp(19px,5.8vw,26px);font-weight:600;letter-spacing:.03em;
@@ -496,6 +506,7 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
     <div class="sec-head"><p class="kicker">Live on Base</p><span class="rule"></span><span class="folio">Nº 06</span></div>
     <div class="chain">
       <div class="coin">
+        <img class="woil-logo" src="/wdaily-assets/woil-logo-animated.gif" alt="WOIL animated golden vortex logo">
         <div class="sym gold">WOIL</div>
         <div class="supply" id="woilSupply">—</div>
         <div class="lbl">Total supply</div>

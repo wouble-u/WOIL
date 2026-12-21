@@ -288,18 +288,35 @@ const server = http.createServer((req, res) => {
   }
   if (req.method === 'GET' && p.startsWith('/wdaily-assets/')) {
     const name = p.slice('/wdaily-assets/'.length);
-    if (/^[a-z0-9][a-z0-9-]*\.(jpg|png)$/.test(name)) {
+    if (/^[a-z0-9][a-z0-9-]*\.(jpg|png|gif)$/.test(name)) {
       try {
         const file = require('path').join(__dirname, 'wdaily-assets', name);
         let buf;
         try { buf = require('fs').readFileSync(file); }
         catch (e2) { buf = Buffer.from(require('fs').readFileSync(file + '.b64', 'utf8'), 'base64'); }
-        res.setHeader('Content-Type', name.endsWith('.png') ? 'image/png' : 'image/jpeg');
+        res.setHeader('Content-Type', name.endsWith('.png') ? 'image/png' : name.endsWith('.gif') ? 'image/gif' : 'image/jpeg');
         res.setHeader('Cache-Control', 'public, max-age=86400');
         res.writeHead(200); return res.end(buf);
       } catch (e) { res.writeHead(404); return res.end('not found'); }
     }
     res.writeHead(404); return res.end('not found');
+  }
+  if (req.method === 'GET' && p === '/woil-tokenlist.json') {
+    return json(res, 200, {
+      name: 'woubleu Token List',
+      logoURI: 'https://woil-bridge.onrender.com/wdaily-assets/woil-logo-animated.gif',
+      keywords: ['woubleu', 'woil', 'base'],
+      timestamp: '2026-12-21T00:00:00.000Z',
+      version: { major: 1, minor: 0, patch: 0 },
+      tokens: [{
+        chainId: 8453,
+        address: '0x56E4a74A515bFBf7ad6F865989c2DFf41171Dc61',
+        name: 'WOIL Energy Oil',
+        symbol: 'WOIL',
+        decimals: 18,
+        logoURI: 'https://woil-bridge.onrender.com/wdaily-assets/woil-logo-animated.gif',
+      }],
+    });
   }
   if (req.method === 'GET' && p === '/health') {
     return json(res, 200, { status: 'ONLINE', ledger_count: ledger.length, chain_valid: verifyFullChain() });
