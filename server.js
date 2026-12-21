@@ -307,7 +307,7 @@ const server = http.createServer((req, res) => {
       logoURI: 'https://woil-bridge.onrender.com/wdaily-assets/woil-logo-animated.gif',
       keywords: ['woubleu', 'woil', 'base'],
       timestamp: '2026-12-21T00:00:00.000Z',
-      version: { major: 1, minor: 0, patch: 0 },
+      version: { major: 1, minor: 1, patch: 0 },
       tokens: [{
         chainId: 8453,
         address: '0x56E4a74A515bFBf7ad6F865989c2DFf41171Dc61',
@@ -315,6 +315,13 @@ const server = http.createServer((req, res) => {
         symbol: 'WOIL',
         decimals: 18,
         logoURI: 'https://woil-bridge.onrender.com/wdaily-assets/woil-logo-animated.gif',
+      }, {
+        chainId: 8453,
+        address: '0x1242f91FAdfDfdEf291351E2d3d0323d490fc7f5',
+        name: 'DNAChain',
+        symbol: 'DNAC',
+        decimals: 18,
+        logoURI: 'https://woil-bridge.onrender.com/wdaily-assets/dnac-logo-animated.gif',
       }],
     });
   }
