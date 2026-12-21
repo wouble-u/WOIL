@@ -431,7 +431,7 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
     <div class="pl-meta">
       <span class="pl-count">22 songs · W</span><span class="rule"></span><span class="pl-runtime">01:07:45</span>
     </div>
-    <p class="pl-sub">Every song, in order — tap any track and it plays on FlowThru, the player behind this page. The music is always open; occasionally a short ad appears between song choices, and the advertiser pays — you pay nothing.</p>
+    <p class="pl-sub">Every song, in order — tap a track, a short ad plays here first, then the song opens on FlowThru, the player behind this page. One ad, one song. The advertiser pays — you pay nothing.</p>
     <ol class="tracks" id="trackList"></ol>
     <div class="pl-foot">
       <a class="btn" data-song-link="full-playlist" href="https://play.flowthru.com/9YVG4UZYZK" target="_blank" rel="noopener">▶&nbsp; Play the full playlist</a>
@@ -872,36 +872,20 @@ if (typeof document !== 'undefined') (function(){
   $('posterImg').src = posterUrl;
   $('posterDl').href = posterUrl;
 
-  /* ---------- between-songs interstitial ----------
-     Ads live on this page, between song choices — never inside FlowThru
-     (their page, no code slot for us) and never as a gate on the music.
-     First song click: straight to FlowThru, clean first impression.
-     From the 2nd distinct song onward: at most one ad per 3 song clicks
-     and at most one per 10 minutes. Ad done, skipped, failed or blocked:
-     FlowThru opens regardless. */
+  /* ---------- one ad, one song ----------
+     Every song link lives here. Tap a song: a short ad plays on this page
+     first, then FlowThru opens in a new tab to listen. Next song, another
+     ad first. Ads never live inside FlowThru (their page, no code slot for
+     us) and the music is never permanently blocked: ad done, skipped,
+     failed, no-fill or SDK missing — FlowThru opens regardless.
+     W Daily stays open in its tab; the listener returns here for the
+     next song. We cannot limit FlowThru to one track or auto-return the
+     listener when a song ends — that page is theirs. */
   var FLOWTHRU = 'https://play.flowthru.com/9YVG4UZYZK';
-  var AD_STATE_KEY = 'wdaily-between-songs-ad';
-  var AD_MIN_GAP_MS = 10 * 60 * 1000;
-  var AD_EVERY_CLICKS = 3;
-  function loadAdState(){
-    try {
-      var s = JSON.parse(localStorage.getItem(AD_STATE_KEY) || '{}');
-      return { clicks: s.clicks || 0, distinct: s.distinct || [],
-               lastAdAt: s.lastAdAt || 0, lastAdClick: s.lastAdClick || 0 };
-    } catch (e) { return { clicks: 0, distinct: [], lastAdAt: 0, lastAdClick: 0 }; }
-  }
-  function saveAdState(s){
-    try { localStorage.setItem(AD_STATE_KEY, JSON.stringify(s)); } catch (e) {}
-  }
-  function adDue(state){
-    if (state.distinct.length < 2) return false;               /* first song clean */
-    if (state.lastAdClick && state.clicks - state.lastAdClick < AD_EVERY_CLICKS) return false;
-    if (Date.now() - state.lastAdAt < AD_MIN_GAP_MS) return false;
-    return true;
-  }
-  function showBetweenSongsAd(){
+  var adBusy = false;
+  function showSongAd(){
     var inTelegram = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
-    var attempt;
+    var attempt = null;
     if (inTelegram && window.Adsgram && typeof window.Adsgram.init === 'function'){
       try { attempt = window.Adsgram.init({ blockId: '66356' }).show(); }
       catch (e) { attempt = null; }
@@ -919,17 +903,30 @@ if (typeof document !== 'undefined') (function(){
   document.querySelectorAll('[data-song-link]').forEach(function(link){
     link.addEventListener('click', function(ev){
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-      var state = loadAdState();
-      state.clicks += 1;
-      var id = link.getAttribute('data-song-link');
-      if (state.distinct.indexOf(id) === -1) state.distinct.push(id);
-      if (!adDue(state)){ saveAdState(state); return; }        /* straight to FlowThru */
       ev.preventDefault();
-      state.lastAdAt = Date.now();
-      state.lastAdClick = state.clicks;
-      saveAdState(state);
-      showBetweenSongsAd().then(function(){
-        window.location.href = FLOWTHRU;                       /* music opens regardless */
+      if (adBusy) return;
+      adBusy = true;
+      /* reserve the FlowThru tab inside the tap gesture so popup
+         blockers cannot eat it while the ad plays; W Daily stays open */
+      var tab = null;
+      try { tab = window.open('about:blank', '_blank'); } catch (e) { tab = null; }
+      if (tab){
+        try {
+          tab.document.write('<title>W Daily</title><body style="background:#07051a;color:#e8d9a0;' +
+            'font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;' +
+            'height:100vh;margin:0;text-align:center"><div><div style="font-size:64px">W</div>' +
+            '<p>Your song opens when the ad ends…</p></div></body>');
+          tab.document.close();
+        } catch (e) { /* placeholder is cosmetic only */ }
+      }
+      showSongAd().then(function(){
+        adBusy = false;
+        if (tab && !tab.closed){
+          tab.location.href = FLOWTHRU;
+          try { tab.focus(); } catch (e) {}
+        } else {
+          window.location.href = FLOWTHRU;
+        }
       });
     });
   });
