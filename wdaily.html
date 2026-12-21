@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W Daily — One song. One sky. One vortex.</title>
+<meta name="description" content="W Daily: woubleudotcom — all 22 songs by W in one playlist, today's song, today's sky — Moon phase, solunar hours, the live ISS — and a daily poster from the woubleu universe.">
+<meta property="og:title" content="W Daily">
+<meta property="og:description" content="One song. One sky. One vortex. Every day.">
+<meta property="og:image" content="/wdaily-assets/vortex.jpg">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src='//libtl.com/sdk.js' data-zone='12516575' data-sdk='show_12516575'></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#03040a; --ink:#eef1ff; --muted:#9aa7c7; --gold:#ffd34d; --gold2:#ff9d2e;
+  --cyan:#22d3ee; --violet:#8b5cf6; --magenta:#e879f9; --card:rgba(13,17,36,.62);
+  --line:rgba(148,163,255,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.period>*{min-width:0}
+html{scroll-behavior:smooth}
+html,body{overflow-x:hidden}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  min-height:100svh;
+}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.nebula{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(60% 42% at 18% 8%,rgba(139,92,246,.20),transparent 70%),
+  radial-gradient(52% 38% at 86% 22%,rgba(34,211,238,.14),transparent 70%),
+  radial-gradient(70% 46% at 50% 96%,rgba(255,157,46,.10),transparent 70%),
+  radial-gradient(40% 30% at 78% 78%,rgba(232,121,249,.10),transparent 70%)}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 18px calc(40px + env(safe-area-inset-bottom))}
+
+/* ---------- HERO ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 0 28px}
+.eyebrow{letter-spacing:.42em;font-size:11px;font-weight:600;color:var(--cyan);text-transform:uppercase;margin:0 0 26px;text-indent:.42em}
+.vortex-wrap{position:relative;width:min(72vw,330px);aspect-ratio:1;margin:0 auto}
+.vortex-glow{position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,rgba(255,190,60,.34),rgba(255,120,40,.12) 45%,transparent 68%);filter:blur(6px);animation:breathe 5.5s ease-in-out infinite}
+.vortex{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px rgba(255,211,77,.35),0 0 70px rgba(255,170,40,.35),inset 0 0 60px rgba(0,0,0,.55)}
+.vortex img{width:100%;height:100%;object-fit:cover;display:block;animation:spin 90s linear infinite;transform:scale(1.06)}
+.orbit{position:absolute;inset:-9%;border-radius:50%;border:1px solid rgba(148,197,255,.35);pointer-events:none}
+.orbit::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.orbit.o1{transform:rotateX(68deg) rotateZ(-18deg);animation:orbitSpin 14s linear infinite}
+.orbit.o2{inset:-15%;border-color:rgba(232,121,249,.30);transform:rotateX(72deg) rotateZ(38deg);animation:orbitSpin 22s linear infinite reverse}
+.orbit.o2::after{background:var(--magenta);box-shadow:0 0 14px var(--magenta)}
+.orbit.o3{inset:-4%;border-color:rgba(255,211,77,.30);transform:rotateX(64deg) rotateZ(80deg);animation:orbitSpin 30s linear infinite}
+.orbit.o3::after{background:var(--gold);box-shadow:0 0 14px var(--gold)}
+@keyframes spin{to{transform:scale(1.06) rotate(360deg)}}
+@keyframes orbitSpin{from{rotate:0deg}to{rotate:360deg}}
+@keyframes breathe{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
+h1{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:clamp(52px,15vw,84px);line-height:.95;margin:34px 0 6px;font-weight:700;letter-spacing:.04em;
+  background:linear-gradient(100deg,#fff 10%,var(--gold) 45%,var(--gold2) 62%,#fff 95%);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s ease-in-out infinite}
+@keyframes sheen{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+.tagline{font-size:16px;color:var(--muted);margin:0 0 8px;letter-spacing:.02em}
+.tagline b{color:var(--ink);font-weight:600}
+.dateline{font-size:13px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.dateline .clock{color:var(--cyan);font-variant-numeric:tabular-nums}
+.scroll-cue{margin-top:38px;color:var(--muted);font-size:11px;letter-spacing:.34em;text-transform:uppercase;text-indent:.34em;animation:cue 2.4s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(7px);opacity:1}}
+
+/* ---------- CARDS ---------- */
+section.card{
+  position:relative;margin:22px 0;padding:24px 20px;border-radius:26px;background:var(--card);
+  border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+  opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);
+}
+section.card.in{opacity:1;transform:none}
+.card::before{content:"";position:absolute;inset:0;border-radius:26px;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,rgba(255,211,77,.45),transparent 32%,transparent 68%,rgba(34,211,238,.4));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);margin:0 0 14px}
+.kicker.cyan{color:var(--cyan)} .kicker.magenta{color:var(--magenta)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.55;margin:14px 0 0}
+.btn{display:block;width:100%;padding:17px 18px;border:0;border-radius:17px;cursor:pointer;text-align:center;text-decoration:none;
+  font-family:inherit;font-size:16px;font-weight:800;letter-spacing:.01em;color:#1a1204;
+  background:linear-gradient(100deg,var(--gold),var(--gold2));box-shadow:0 12px 34px rgba(255,170,40,.32);
+  transition:transform .15s ease,box-shadow .15s ease}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.btn.ghost{background:rgba(148,163,255,.10);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-weight:600}
+
+/* song */
+.song-title{font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(34px,9.5vw,48px);font-weight:700;line-height:1.05;margin:0 0 6px;overflow-wrap:anywhere}
+.song-sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.eq{display:flex;align-items:flex-end;gap:4px;height:38px;margin:0 0 20px}
+.eq i{flex:1;border-radius:3px;background:linear-gradient(180deg,var(--cyan),var(--violet));opacity:.85;animation:eq 1.15s ease-in-out infinite;min-height:5px}
+@keyframes eq{0%,100%{height:18%}50%{height:100%}}
+
+/* playlist */
+.pl-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pl-title{font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(26px,7.5vw,34px);font-weight:700;line-height:1.08;margin:0;overflow-wrap:anywhere}
+.pl-title .dot{color:var(--gold)}
+.pl-count{font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);white-space:nowrap}
+.pl-sub{color:var(--muted);font-size:14px;margin:8px 0 18px;line-height:1.55}
+.tracks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.track{display:flex;align-items:center;gap:14px;padding:13px 15px;border-radius:16px;text-decoration:none;color:var(--ink);
+  background:rgba(148,163,255,.05);border:1px solid var(--line);min-width:0;
+  transition:transform .15s ease,border-color .15s ease,background .15s ease}
+.track:active{transform:scale(.985)}
+.track .no{flex:0 0 auto;width:30px;text-align:center;font-family:"Space Grotesk",sans-serif;font-size:14px;font-weight:700;
+  color:var(--muted);font-variant-numeric:tabular-nums}
+.track .name{flex:1;min-width:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.track .go{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);color:var(--cyan);font-size:12px;background:rgba(34,211,238,.07)}
+.track.today{background:linear-gradient(100deg,rgba(255,211,77,.16),rgba(255,157,46,.07) 55%,rgba(232,121,249,.10));
+  border-color:rgba(255,211,77,.65);box-shadow:0 0 28px rgba(255,190,60,.20)}
+.track.today .no{color:var(--gold)}
+.track.today .name{font-weight:800}
+.track .badge{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  color:#1a1204;background:linear-gradient(100deg,var(--gold),var(--gold2));padding:5px 9px;border-radius:99px;white-space:nowrap}
+.mini-eq{flex:0 0 auto;display:flex;align-items:flex-end;gap:3px;height:20px;width:26px}
+.mini-eq i{flex:1;border-radius:2px;background:linear-gradient(180deg,var(--gold),var(--gold2));
+  animation:eq 1.05s ease-in-out infinite;min-height:4px}
+.pl-foot{margin-top:18px}
+
+/* sky */
+.sky-top{display:flex;gap:18px;align-items:center}
+.moon-disc{flex:0 0 auto;width:104px;height:104px;border-radius:50%;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 38% 34%,#fdfdf4,#d8dcf2 55%,#aab2d8);
+  box-shadow:0 0 34px rgba(220,228,255,.35),inset -12px -10px 26px rgba(20,24,60,.35)}
+.moon-shadow{position:absolute;inset:0;border-radius:50%;background:rgba(4,6,18,.92)}
+.moon-name{font-family:"Space Grotesk",Inter,sans-serif;font-size:26px;font-weight:700;margin:0 0 4px}
+.moon-meta{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0}
+.moon-meta b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:20px}
+.stat{background:rgba(148,163,255,.07);border:1px solid var(--line);border-radius:16px;padding:13px 10px;text-align:center}
+.stat .v{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat .l{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.timeline{position:relative;height:34px;margin-top:22px;border-radius:11px;background:rgba(148,163,255,.08);border:1px solid var(--line);overflow:hidden}
+.timeline .blk{position:absolute;top:0;bottom:0;border-radius:4px}
+.timeline .major{background:linear-gradient(180deg,rgba(255,211,77,.85),rgba(255,157,46,.55))}
+.timeline .minor{background:linear-gradient(180deg,rgba(34,211,238,.75),rgba(34,211,238,.4))}
+.timeline .now{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;box-shadow:0 0 10px #fff}
+.tl-labels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:6px;letter-spacing:.1em}
+.periods{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+.period{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;
+  background:rgba(148,163,255,.06);border:1px solid var(--line);font-size:14px}
+.period .tag{font-size:10px;font-weight:800;letter-spacing:.2em;padding:4px 8px;border-radius:99px;text-transform:uppercase;white-space:nowrap}
+.period .tag.major{color:#1a1204;background:linear-gradient(100deg,var(--gold),var(--gold2))}
+.period .tag.minor{color:#04222b;background:var(--cyan)}
+.period .when{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.period.live{border-color:rgba(255,211,77,.65);box-shadow:0 0 24px rgba(255,190,60,.18)}
+.period.past{opacity:.42}
+.next-line{margin-top:16px;font-size:14.5px;color:var(--muted)}
+.next-line b{color:var(--gold)}
+.loc-row{display:flex;gap:10px;align-items:center;margin-top:18px}
+.loc-row .where{flex:1;font-size:13px;color:var(--muted)}
+.loc-row .where b{color:var(--ink)}
+.loc-btn{flex:0 0 auto;padding:11px 15px;border-radius:13px;border:1px solid var(--line);background:rgba(148,163,255,.10);
+  color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+
+/* iss */
+.iss-head{display:flex;align-items:center;gap:14px}
+.iss-dot{width:13px;height:13px;border-radius:50%;background:var(--cyan);box-shadow:0 0 16px var(--cyan);animation:pulse 1.8s ease-in-out infinite;flex:0 0 auto}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.65}}
+.iss-title{font-family:"Space Grotesk",Inter,sans-serif;font-size:23px;font-weight:700;margin:0}
+.iss-sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+
+/* poster */
+.poster-frame{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);aspect-ratio:3/4;background:#0a0e22}
+.poster-frame img{width:100%;height:100%;object-fit:cover;display:block;transition:filter 1.4s ease,transform 1.4s ease}
+.poster-frame.locked img{filter:blur(20px) brightness(.62) saturate(1.25);transform:scale(1.12)}
+.poster-lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;
+  transition:opacity .8s ease}
+.poster-lock .ring{width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,211,77,.6);display:flex;align-items:center;justify-content:center;
+  font-family:"Space Grotesk",sans-serif;font-size:30px;font-weight:700;color:var(--gold);background:rgba(3,4,10,.45);backdrop-filter:blur(4px);
+  box-shadow:0 0 34px rgba(255,190,60,.28);animation:breathe 4s ease-in-out infinite}
+.poster-lock p{margin:0;color:#e8ecff;font-size:14.5px;font-weight:600;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.poster-frame.unlocked .poster-lock{opacity:0;pointer-events:none}
+#adMsg{min-height:20px;text-align:center}
+
+/* chain */
+.chain{display:flex;gap:12px;align-items:stretch}
+.chain .coin{flex:1;background:rgba(148,163,255,.06);border:1px solid var(--line);border-radius:18px;padding:16px 14px;text-align:center}
+.chain .sym{font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:.22em;font-size:13px}
+.chain .sym.gold{color:var(--gold)} .chain .sym.cyan{color:var(--cyan)}
+.chain .supply{font-size:clamp(17px,5vw,21px);font-weight:800;margin-top:7px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.chain .lbl{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.chain img{width:44px;height:44px;object-fit:contain;margin:0 auto 4px;display:block}
+
+/* links + footer */
+.links{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:22px 0 6px}
+.links a{padding:16px 12px;border-radius:17px;text-align:center;text-decoration:none;color:var(--ink);font-weight:700;font-size:14.5px;
+  background:var(--card);border:1px solid var(--line);backdrop-filter:blur(12px);transition:transform .15s ease,border-color .15s ease}
+.links a:active{transform:scale(.97)}
+.links a span{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:3px;letter-spacing:.08em}
+footer{margin-top:30px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+footer .w{font-family:"Space Grotesk",sans-serif;font-size:20px;font-weight:700;color:var(--ink);letter-spacing:.3em;text-indent:.3em}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  section.card{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="nebula" aria-hidden="true"></div>
+<main>
+
+  <!-- HERO -->
+  <header class="hero">
+    <p class="eyebrow">woubleu presents</p>
+    <div class="vortex-wrap" aria-hidden="true">
+      <div class="vortex-glow"></div>
+      <div class="vortex"><img src="/wdaily-assets/vortex.jpg" alt=""></div>
+      <div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div>
+    </div>
+    <h1>W DAILY</h1>
+    <p class="tagline"><b>One song. One sky. One vortex.</b> Every day.</p>
+    <p class="dateline"><span id="dateLine">—</span> · <span class="clock" id="clock">--:--:--</span></p>
+    <div class="scroll-cue">Scroll ↓</div>
+  </header>
+
+  <!-- SONG OF THE DAY -->
+  <section class="card" id="songCard">
+    <p class="kicker">Song of the day</p>
+    <h2 class="song-title" id="songTitle">—</h2>
+    <p class="song-sub" id="songSub">W — from the 22-song FlowThru collection</p>
+    <div class="eq" id="eq" aria-hidden="true"></div>
+    <a class="btn" href="https://play.flowthru.com/9YVG4UZYZK" target="_blank" rel="noopener">▶&nbsp; Listen on FlowThru</a>
+    <p class="note">A different song rises every day. The full collection lives on FlowThru — tap and it plays there.</p>
+  </section>
+
+  <!-- PLAYLIST: woubleudotcom -->
+  <section class="card" id="playlistCard">
+    <p class="kicker">The playlist</p>
+    <div class="pl-head">
+      <h2 class="pl-title">woubleudotcom<span class="dot">.</span></h2>
+      <span class="pl-count">22 songs · W</span>
+    </div>
+    <p class="pl-sub">Every song, in order. Tap any track and it plays on FlowThru — the player behind this page. No gate, no wait: the music is open.</p>
+    <ol class="tracks" id="trackList"></ol>
+    <div class="pl-foot">
+      <a class="btn" href="https://play.flowthru.com/9YVG4UZYZK" target="_blank" rel="noopener">▶&nbsp; Play the full playlist on FlowThru</a>
+      <p class="note">Playback happens on FlowThru (play.flowthru.com), where the woubleudotcom collection lives. Today's song is lit in gold — a new one rises tomorrow.</p>
+    </div>
+  </section>
+
+  <!-- TODAY'S SKY -->
+  <section class="card" id="skyCard">
+    <p class="kicker cyan">Today's sky</p>
+    <div class="sky-top">
+      <div class="moon-disc" aria-hidden="true"><div class="moon-shadow" id="moonShadow"></div></div>
+      <div>
+        <h2 class="moon-name" id="moonName">—</h2>
+        <p class="moon-meta" id="moonMeta">Computing the Moon…</p>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="stat"><div class="v" id="sunrise">—</div><div class="l">Sunrise</div></div>
+      <div class="stat"><div class="v" id="solarNoon">—</div><div class="l">Solar noon</div></div>
+      <div class="stat"><div class="v" id="sunset">—</div><div class="l">Sunset</div></div>
+    </div>
+    <div class="timeline" id="timeline" aria-hidden="true"></div>
+    <div class="tl-labels"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+    <div class="periods" id="periods"></div>
+    <p class="next-line" id="nextLine"></p>
+    <div class="loc-row">
+      <div class="where" id="whereLine">Sky computed for <b>San Antonio, TX</b></div>
+      <button class="loc-btn" id="locBtn" type="button">◎ Use my location</button>
+    </div>
+    <p class="note">Solunar major periods: Moon overhead / underfoot ±1 hour. Minor: moonrise / moonset ±30 minutes.
+      All sky times are computed live on your device from real Sun–Moon geometry (± a few minutes).</p>
+  </section>
+
+  <!-- ISS LIVE -->
+  <section class="card" id="issCard" hidden>
+    <p class="kicker cyan">Live from orbit</p>
+    <div class="iss-head">
+      <div class="iss-dot" aria-hidden="true"></div>
+      <div>
+        <h2 class="iss-title">International Space Station</h2>
+        <p class="iss-sub" id="issSub">Live position, updating…</p>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="stat"><div class="v" id="issAlt">—</div><div class="l">Altitude km</div></div>
+      <div class="stat"><div class="v" id="issVel">—</div><div class="l">Speed km/h</div></div>
+      <div class="stat"><div class="v" id="issDist">—</div><div class="l">From you km</div></div>
+    </div>
+    <p class="note">Real telemetry position from wheretheiss.at, refreshed every few seconds. Distance is approximate, from the sky location above.</p>
+  </section>
+
+  <!-- POSTER UNLOCK -->
+  <section class="card" id="posterCard">
+    <p class="kicker magenta">Poster of the day</p>
+    <div class="poster-frame locked" id="posterFrame">
+      <img id="posterImg" src="/wdaily-assets/poster-1.jpg" alt="Today's woubleu theory poster">
+      <div class="poster-lock">
+        <div class="ring">W</div>
+        <p>Today's poster is sealed in the vortex</p>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+    <button class="btn" id="adBtn" type="button">Watch ad · unlock today's poster</button>
+    <a class="btn ghost" id="posterDl" href="/wdaily-assets/poster-1.jpg" download hidden>Download today's poster ↓</a>
+    <p class="note" id="adMsg">The advertiser pays — you pay nothing. The poster unseals when the ad completes. A new poster rises every day.</p>
+  </section>
+
+  <!-- CHAIN -->
+  <section class="card" id="chainCard" hidden>
+    <p class="kicker">Live on Base</p>
+    <div class="chain">
+      <div class="coin">
+        <div class="sym gold">WOIL</div>
+        <div class="supply" id="woilSupply">—</div>
+        <div class="lbl">Total supply</div>
+      </div>
+      <div class="coin">
+        <img src="/wdaily-assets/dnac.png" alt="" aria-hidden="true">
+        <div class="sym cyan">DNAC</div>
+        <div class="supply" id="dnacSupply">—</div>
+        <div class="lbl">Total supply</div>
+      </div>
+    </div>
+    <p class="note">Read live from the Base blockchain when you opened this page — not a screenshot, not a promise.</p>
+  </section>
+
+  <!-- LINKS -->
+  <nav class="links">
+    <a href="https://play.flowthru.com/9YVG4UZYZK" target="_blank" rel="noopener">FlowThru<span>22 songs by W</span></a>
+    <a href="https://open.spotify.com/artist/7ceTEb1K5baL54wqVXkwqr" target="_blank" rel="noopener">Spotify<span>W — artist page</span></a>
+    <a href="https://doi.org/10.5281/zenodo.25466567" target="_blank" rel="noopener">Zenodo<span>Universe Symbol · DOI</span></a>
+    <a href="https://t.me/nexoraorigin" target="_blank" rel="noopener">Telegram<span>@nexoraorigin</span></a>
+  </nav>
+
+  <footer>
+    <div class="w">W</div>
+    <p>W Daily by woubleu. Song and poster rotate daily.<br>
+    Sky computed on your device · ISS position live · supplies read live from Base.</p>
+  </footer>
+</main>
+<script>
+'use strict';
+/* ================= Astronomy (real geometry, computed on-device) ================= */
+var RAD = Math.PI / 180, DEG = 180 / Math.PI;
+function julian(date){ return date.getTime() / 86400000 + 2440587.5; }
+function norm360(x){ return ((x % 360) + 360) % 360; }
+function norm180(x){ x = norm360(x); return x > 180 ? x - 360 : x; }
+function gmstDeg(date){
+  var jd = julian(date), T = (jd - 2451545) / 36525;
+  return norm360(280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T);
+}
+function eclipticToEquatorial(lonDeg, latDeg){
+  var eps = 23.439 * RAD, lo = lonDeg * RAD, la = latDeg * RAD;
+  var ra = Math.atan2(Math.sin(lo) * Math.cos(eps) - Math.tan(la) * Math.sin(eps), Math.cos(lo)) * DEG;
+  var dec = Math.asin(Math.sin(la) * Math.cos(eps) + Math.cos(la) * Math.sin(eps) * Math.sin(lo)) * DEG;
+  return { ra: norm360(ra), dec: dec };
+}
+function moonPos(date){ /* low-precision Meeus; good to ~0.3 deg */
+  var d = julian(date) - 2451545.0;
+  var L = norm360(218.316 + 13.176396 * d);
+  var M = norm360(134.963 + 13.064993 * d);
+  var F = norm360(93.272 + 13.229350 * d);
+  var lon = L + 6.289 * Math.sin(M * RAD);
+  var lat = 5.128 * Math.sin(F * RAD);
+  var eq = eclipticToEquatorial(lon, lat);
+  return { ra: eq.ra, dec: eq.dec, lon: norm360(lon) };
+}
+function sunPos(date){
+  var d = julian(date) - 2451545.0;
+  var g = norm360(357.529 + 0.98560028 * d);
+  var q = norm360(280.459 + 0.98564736 * d);
+  var lon = q + 1.915 * Math.sin(g * RAD) + 0.020 * Math.sin(2 * g * RAD);
+  var eq = eclipticToEquatorial(lon, 0);
+  return { ra: eq.ra, dec: eq.dec, lon: norm360(lon) };
+}
+function moonPhase(date){
+  var elong = norm360(moonPos(date).lon - sunPos(date).lon);
+  var illum = (1 - Math.cos(elong * RAD)) / 2;
+  var age = elong / 360 * 29.530588;
+  var names = ['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous','Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'];
+  var name = names[Math.floor(((elong + 22.5) % 360) / 45)];
+  return { elong: elong, illum: illum, age: age, name: name };
+}
+/* Refine the instant when hour angle H = targetDeg (0 transit, 180 anti-transit). */
+function refineHourAngle(posFn, guess, lonEast, targetDeg, rateDegPerHour){
+  var t = new Date(guess.getTime());
+  for (var i = 0; i < 5; i++){
+    var lst = gmstDeg(t) + lonEast;
+    var h = norm180(lst - posFn(t).ra - targetDeg);
+    t = new Date(t.getTime() - (h / rateDegPerHour) * 3600000);
+  }
+  return t;
+}
+function riseSet(posFn, transit, lat, h0Deg, rateDegPerHour){
+  var dec = posFn(transit).dec;
+  var cosH = (Math.sin(h0Deg * RAD) - Math.sin(lat * RAD) * Math.sin(dec * RAD)) /
+             (Math.cos(lat * RAD) * Math.cos(dec * RAD));
+  if (cosH < -1 || cosH > 1) return { rise: null, set: null };
+  var halfHours = Math.acos(cosH) * DEG / rateDegPerHour;
+  return {
+    rise: new Date(transit.getTime() - halfHours * 3600000),
+    set:  new Date(transit.getTime() + halfHours * 3600000)
+  };
+}
+function sunTimes(date, lat, lonEast){
+  var noonGuess = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+  var transit = refineHourAngle(sunPos, noonGuess, lonEast, 0, 15.0);
+  var rs = riseSet(sunPos, transit, lat, -0.833, 15.0);
+  return { sunrise: rs.rise, solarNoon: transit, sunset: rs.set };
+}
+/* Solunar periods overlapping the local day containing `date`. */
+function solunarPeriods(date, lat, lonEast){
+  var dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  var dayEnd = new Date(dayStart.getTime() + 86400000);
+  var periods = [];
+  /* Moon transits repeat every ~24.8412 h; seed from yesterday noon and walk. */
+  var seed = refineHourAngle(moonPos, new Date(dayStart.getTime() - 43200000), lonEast, 0, 14.49);
+  for (var k = 0; k < 4; k++){
+    var transit = refineHourAngle(moonPos, new Date(seed.getTime() + k * 24.8412 * 3600000), lonEast, 0, 14.49);
+    var anti = refineHourAngle(moonPos, new Date(transit.getTime() + 12.4206 * 3600000), lonEast, 180, 14.49);
+    var rs = riseSet(moonPos, transit, lat, 0.125, 14.49);
+    var cand = [
+      { kind: 'major', label: 'Moon overhead', center: transit, halfMin: 60 },
+      { kind: 'major', label: 'Moon underfoot', center: anti, halfMin: 60 }
+    ];
+    if (rs.rise) cand.push({ kind: 'minor', label: 'Moonrise', center: rs.rise, halfMin: 30 });
+    if (rs.set)  cand.push({ kind: 'minor', label: 'Moonset',  center: rs.set,  halfMin: 30 });
+    for (var j = 0; j < cand.length; j++){
+      var c = cand[j];
+      c.start = new Date(c.center.getTime() - c.halfMin * 60000);
+      c.end   = new Date(c.center.getTime() + c.halfMin * 60000);
+      if (c.end > dayStart && c.start < dayEnd) periods.push(c);
+    }
+  }
+  periods.sort(function(a, b){ return a.start - b.start; });
+  /* de-dupe near-identical centers from overlapping seeds */
+  var out = [];
+  for (var i = 0; i < periods.length; i++){
+    var p = periods[i], dup = false;
+    for (var m = 0; m < out.length; m++){
+      if (out[m].label === p.label && Math.abs(out[m].center - p.center) < 3600000) dup = true;
+    }
+    if (!dup) out.push(p);
+  }
+  return out;
+}
+function dayIndex(date){ /* local calendar day number, for daily rotation */
+  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+}
+
+/* ================= Page ================= */
+if (typeof document !== 'undefined') (function(){
+  var SONGS = ['hiqhsch00l','Nebula','Terracotta Dream','Www','DigiBigi','Wpotify','Woutube','The Grayprint',
+    'Ewciyelo','Kurdishco','0RhPositive','Lost İn You','wwwdotcom','POPlmk','No Numberone','Blue Genie',
+    'My Pleasure','Qro','Daye','Bad Boom','International','Pepe'];
+  var now = new Date();
+  var idx = dayIndex(now);
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(id){ return document.getElementById(id); }
+  function fmtTime(d){
+    if (!d) return '—';
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  /* date + clock */
+  $('dateLine').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  function tickClock(){ $('clock').textContent = new Date().toLocaleTimeString([], { hour12: false }); }
+  tickClock(); setInterval(tickClock, 1000);
+
+  /* song of the day */
+  var song = SONGS[((idx % SONGS.length) + SONGS.length) % SONGS.length];
+  $('songTitle').textContent = song;
+  $('songSub').textContent = 'W — song ' + ((((idx % SONGS.length) + SONGS.length) % SONGS.length) + 1) +
+    ' of 22 · a new one rises tomorrow';
+  var eq = $('eq');
+  for (var i = 0; i < 28; i++){
+    var bar = document.createElement('i');
+    bar.style.animationDelay = (Math.random() * 1.15).toFixed(2) + 's';
+    bar.style.animationDuration = (0.8 + Math.random() * 0.9).toFixed(2) + 's';
+    eq.appendChild(bar);
+  }
+
+  /* full playlist — woubleudotcom, 22 songs in order; playback on FlowThru */
+  var todayNo = (((idx % SONGS.length) + SONGS.length) % SONGS.length);
+  var trackList = $('trackList');
+  SONGS.forEach(function(title, n){
+    var row = document.createElement('a');
+    row.className = 'track' + (n === todayNo ? ' today' : '');
+    row.href = 'https://play.flowthru.com/9YVG4UZYZK';
+    row.target = '_blank';
+    row.rel = 'noopener';
+    row.setAttribute('aria-label', 'Play ' + title + ' on FlowThru' + (n === todayNo ? ' (song of the day)' : ''));
+    var no = document.createElement('span');
+    no.className = 'no';
+    no.textContent = (n + 1 < 10 ? '0' : '') + (n + 1);
+    var name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = title;
+    row.appendChild(no);
+    row.appendChild(name);
+    if (n === todayNo){
+      var badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = 'Song of the day';
+      row.appendChild(badge);
+      var mini = document.createElement('span');
+      mini.className = 'mini-eq';
+      mini.setAttribute('aria-hidden', 'true');
+      for (var b = 0; b < 4; b++){
+        var mb = document.createElement('i');
+        mb.style.animationDelay = (b * 0.16).toFixed(2) + 's';
+        mb.style.animationDuration = (0.85 + b * 0.14).toFixed(2) + 's';
+        mini.appendChild(mb);
+      }
+      row.appendChild(mini);
+    } else {
+      var go = document.createElement('span');
+      go.className = 'go';
+      go.setAttribute('aria-hidden', 'true');
+      go.textContent = '▶';
+      row.appendChild(go);
+    }
+    trackList.appendChild(row);
+  });
+
+  /* reveal on scroll */
+  if ('IntersectionObserver' in window && !reduced){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('section.card').forEach(function(s){ io.observe(s); });
+  } else {
+    document.querySelectorAll('section.card').forEach(function(s){ s.classList.add('in'); });
+  }
+
+  /* ---------- sky ---------- */
+  var skyLoc = { lat: 29.4241, lon: -98.4936, label: 'San Antonio, TX' };
+  function renderSky(){
+    var t = new Date();
+    var phase = moonPhase(t);
+    $('moonName').textContent = phase.name;
+    $('moonMeta').innerHTML = '<b>' + Math.round(phase.illum * 100) + '%</b> illuminated · ' +
+      phase.age.toFixed(1) + ' days old<br>Computed from real Sun–Moon geometry';
+    /* shadow disc: slide a dark circle across; direction flips after full moon */
+    var sh = $('moonShadow'), frac = phase.elong / 360;
+    var x = (frac <= 0.5 ? (1 - frac * 2) : -(frac * 2 - 1)) * 92;
+    sh.style.transform = 'translateX(' + x.toFixed(1) + '%)';
+    sh.style.opacity = (phase.illum > 0.985) ? '0' : '1';
+
+    var st = sunTimes(t, skyLoc.lat, skyLoc.lon);
+    $('sunrise').textContent = fmtTime(st.sunrise);
+    $('solarNoon').textContent = fmtTime(st.solarNoon);
+    $('sunset').textContent = fmtTime(st.sunset);
+
+    var periods = solunarPeriods(t, skyLoc.lat, skyLoc.lon);
+    var dayStart = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
+    var tl = $('timeline'); tl.innerHTML = '';
+    periods.forEach(function(p){
+      var blk = document.createElement('div');
+      blk.className = 'blk ' + p.kind;
+      var left = Math.max(0, (p.start.getTime() - dayStart) / 864000);
+      var width = Math.min(100 - left, (p.end.getTime() - p.start.getTime()) / 864000);
+      blk.style.left = left + '%'; blk.style.width = width + '%';
+      tl.appendChild(blk);
+    });
+    var nowMark = document.createElement('div');
+    nowMark.className = 'now';
+    nowMark.style.left = ((t.getTime() - dayStart) / 864000) + '%';
+    tl.appendChild(nowMark);
+
+    var list = $('periods'); list.innerHTML = '';
+    var next = null, live = null;
+    periods.forEach(function(p){
+      var row = document.createElement('div');
+      var state = t >= p.start && t <= p.end ? 'live' : (t > p.end ? 'past' : '');
+      row.className = 'period' + (state ? ' ' + state : '');
+      row.innerHTML = '<span class="tag ' + p.kind + '">' + p.kind + '</span>' +
+        '<span>' + p.label + '</span>' +
+        '<span class="when">' + fmtTime(p.start) + ' – ' + fmtTime(p.end) + '</span>';
+      list.appendChild(row);
+      if (state === 'live') live = p;
+      if (!next && p.start > t) next = p;
+    });
+    var nl = $('nextLine');
+    if (live){
+      var minsLeft = Math.max(1, Math.round((live.end - t) / 60000));
+      nl.innerHTML = 'You are inside a <b>' + live.kind + ' period</b> now — ' + live.label.toLowerCase() +
+        ', until ' + fmtTime(live.end) + ' (' + minsLeft + ' min left).';
+    } else if (next){
+      var mins = Math.round((next.start - t) / 60000);
+      var rel = mins >= 60 ? Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : mins + ' min';
+      nl.innerHTML = 'Next <b>' + next.kind + ' period</b> (' + next.label.toLowerCase() + ') begins ' +
+        fmtTime(next.start) + ' — in ' + rel + '.';
+    } else {
+      nl.textContent = 'Today\'s solunar periods are complete. A new sky rises tomorrow.';
+    }
+    $('whereLine').innerHTML = 'Sky computed for <b>' + skyLoc.label + '</b>';
+  }
+  renderSky();
+  setInterval(renderSky, 60000);
+
+  $('locBtn').addEventListener('click', function(){
+    var btn = $('locBtn');
+    if (!navigator.geolocation){ btn.textContent = 'Location unavailable'; return; }
+    btn.textContent = 'Locating…';
+    navigator.geolocation.getCurrentPosition(function(pos){
+      skyLoc = { lat: pos.coords.latitude, lon: pos.coords.longitude,
+                 label: 'your location (' + pos.coords.latitude.toFixed(2) + '°, ' + pos.coords.longitude.toFixed(2) + '°)' };
+      btn.textContent = '◎ Location set';
+      renderSky(); updateIssDistance();
+    }, function(){
+      btn.textContent = '◎ Use my location';
+      $('whereLine').innerHTML = 'Sky computed for <b>' + skyLoc.label + '</b> (location not shared)';
+    }, { timeout: 10000 });
+  });
+
+  /* ---------- ISS live ---------- */
+  var issData = null;
+  function haversineKm(lat1, lon1, lat2, lon2){
+    var dLat = (lat2 - lat1) * RAD, dLon = (lon2 - lon1) * RAD;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * RAD) * Math.cos(lat2 * RAD) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  function updateIssDistance(){
+    if (!issData) return;
+    var ground = haversineKm(skyLoc.lat, skyLoc.lon, issData.latitude, issData.longitude);
+    var slant = Math.sqrt(ground * ground + issData.altitude * issData.altitude);
+    $('issDist').textContent = Math.round(slant).toLocaleString();
+  }
+  function fetchIss(){
+    fetch('https://api.wheretheiss.at/v1/satellites/25544')
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){
+        issData = d;
+        $('issCard').hidden = false;
+        $('issCard').classList.add('in');
+        $('issAlt').textContent = Math.round(d.altitude).toLocaleString();
+        $('issVel').textContent = Math.round(d.velocity).toLocaleString();
+        var ns = d.latitude >= 0 ? 'N' : 'S', ew = d.longitude >= 0 ? 'E' : 'W';
+        $('issSub').textContent = 'Now over ' + Math.abs(d.latitude).toFixed(1) + '°' + ns + ', ' +
+          Math.abs(d.longitude).toFixed(1) + '°' + ew + ' · ' +
+          (d.visibility === 'daylight' ? 'in sunlight' : 'in Earth\'s shadow') + ' · live';
+        updateIssDistance();
+      })
+      .catch(function(){ /* keep card hidden rather than show stale or fake data */ });
+  }
+  fetchIss();
+  setInterval(function(){ if (!document.hidden) fetchIss(); }, 6000);
+
+  /* ---------- poster + rewarded ad (same pattern as /music and NEXORA) ---------- */
+  var posterNo = (((idx % 5) + 5) % 5) + 1;
+  var posterUrl = '/wdaily-assets/poster-' + posterNo + '.jpg';
+  $('posterImg').src = posterUrl;
+  $('posterDl').href = posterUrl;
+  var unlockKey = 'wdaily-unlock-' + now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+  function unlockPoster(){
+    $('posterFrame').classList.remove('locked');
+    $('posterFrame').classList.add('unlocked');
+    $('adBtn').hidden = true;
+    $('posterDl').hidden = false;
+    $('adMsg').textContent = 'Unsealed. This is today\'s poster from the woubleu universe — a new one rises tomorrow.';
+    try { localStorage.setItem(unlockKey, '1'); } catch (e) {}
+  }
+  var already = false;
+  try { already = localStorage.getItem(unlockKey) === '1'; } catch (e) {}
+  if (already) unlockPoster();
+
+  function adFail(){
+    var btn = $('adBtn');
+    btn.disabled = false;
+    btn.textContent = 'Watch ad · unlock today\'s poster';
+    $('adMsg').textContent = 'The ad did not complete, so the poster stays sealed. Try again in a few seconds — no charge, ever.';
+  }
+  function showMonetag(){
+    if (typeof window.show_12516575 !== 'function'){ adFail(); return; }
+    window.show_12516575().then(unlockPoster).catch(adFail);
+  }
+  $('adBtn').addEventListener('click', function(){
+    var btn = $('adBtn');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = 'Loading ad…';
+    var inTelegram = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
+    if (inTelegram && window.Adsgram && typeof window.Adsgram.init === 'function'){
+      try {
+        window.Adsgram.init({ blockId: '66356' }).show().then(unlockPoster).catch(showMonetag);
+        return;
+      } catch (e) { /* fall through to Monetag */ }
+    }
+    showMonetag();
+  });
+
+  /* ---------- live chain strip (Base public RPC) ---------- */
+  function ethCall(to, data){
+    return fetch('https://mainnet.base.org', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call',
+        params: [{ to: to, data: data }, 'latest'] })
+    }).then(function(r){ return r.json(); })
+      .then(function(j){ if (!j.result) throw new Error('rpc'); return BigInt(j.result); });
+  }
+  function supplyOf(addr){
+    return Promise.all([ethCall(addr, '0x18160ddd'), ethCall(addr, '0x313ce567')])
+      .then(function(v){
+        var whole = v[0] / (10n ** v[1]);
+        return whole.toLocaleString('en-US');
+      });
+  }
+  Promise.all([
+    supplyOf('0x56E4a74A515bFBf7ad6F865989c2DFf41171Dc61'),
+    supplyOf('0x1242f91FAdfDfdEf291351E2d3d0323d490fc7f5')
+  ]).then(function(s){
+    $('woilSupply').textContent = s[0];
+    $('dnacSupply').textContent = s[1];
+    $('chainCard').hidden = false;
+    $('chainCard').classList.add('in');
+  }).catch(function(){ /* hide rather than fake */ });
+
+  /* ---------- starfield ---------- */
+  var canvas = $('stars'), ctx = canvas.getContext('2d');
+  var W = 0, H = 0, stars = [], meteor = null, nextMeteor = 0;
+  function sizeCanvas(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.min(190, Math.round(W * H / 6500));
+    stars = [];
+    for (var i = 0; i < count; i++){
+      stars.push({ x: Math.random() * W, y: Math.random() * H,
+        r: Math.random() * 1.4 + 0.3, a: Math.random() * 0.6 + 0.2,
+        tw: Math.random() * Math.PI * 2, sp: 0.4 + Math.random() * 1.3,
+        drift: (Math.random() - 0.5) * 0.012,
+        hue: Math.random() < 0.12 ? '255,211,120' : (Math.random() < 0.2 ? '160,220,255' : '235,240,255') });
+    }
+  }
+  function drawStars(t){
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < stars.length; i++){
+      var s = stars[i];
+      var alpha = reduced ? s.a : s.a * (0.65 + 0.35 * Math.sin(s.tw + t * 0.001 * s.sp));
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(' + s.hue + ',' + alpha.toFixed(3) + ')';
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      if (!reduced){ s.x += s.drift; if (s.x < -2) s.x = W + 2; if (s.x > W + 2) s.x = -2; }
+    }
+    if (!reduced){
+      if (!meteor && t > nextMeteor){
+        meteor = { x: Math.random() * W * 0.7 + W * 0.2, y: Math.random() * H * 0.3,
+                   vx: -(5 + Math.random() * 4), vy: 3 + Math.random() * 2, life: 1 };
+        nextMeteor = t + 5000 + Math.random() * 9000;
+      }
+      if (meteor){
+        var grad = ctx.createLinearGradient(meteor.x, meteor.y, meteor.x - meteor.vx * 14, meteor.y - meteor.vy * 14);
+        grad.addColorStop(0, 'rgba(255,255,255,' + (0.85 * meteor.life) + ')');
+        grad.addColorStop(1, 'rgba(160,220,255,0)');
+        ctx.strokeStyle = grad; ctx.lineWidth = 1.8; ctx.beginPath();
+        ctx.moveTo(meteor.x, meteor.y);
+        ctx.lineTo(meteor.x - meteor.vx * 14, meteor.y - meteor.vy * 14);
+        ctx.stroke();
+        meteor.x += meteor.vx; meteor.y += meteor.vy; meteor.life -= 0.016;
+        if (meteor.life <= 0) meteor = null;
+      }
+    }
+  }
+  sizeCanvas();
+  window.addEventListener('resize', function(){ sizeCanvas(); if (reduced) drawStars(0); });
+  if (reduced){ drawStars(0); }
+  else {
+    var raf = function(t){ if (!document.hidden) drawStars(t); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+  }
+})();
+</script>
+</body>
+</html>

@@ -279,6 +279,28 @@ const server = http.createServer((req, res) => {
       res.writeHead(200); return res.end(html);
     } catch (e) { res.writeHead(500); return res.end('music unavailable'); }
   }
+  if (req.method === 'GET' && (p === '/wdaily' || p === '/wdaily/')) {
+    try {
+      const html = require('fs').readFileSync(require('path').join(__dirname, 'wdaily.html'), 'utf8');
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.writeHead(200); return res.end(html);
+    } catch (e) { res.writeHead(500); return res.end('wdaily unavailable'); }
+  }
+  if (req.method === 'GET' && p.startsWith('/wdaily-assets/')) {
+    const name = p.slice('/wdaily-assets/'.length);
+    if (/^[a-z0-9][a-z0-9-]*\.(jpg|png)$/.test(name)) {
+      try {
+        const file = require('path').join(__dirname, 'wdaily-assets', name);
+        let buf;
+        try { buf = require('fs').readFileSync(file); }
+        catch (e2) { buf = Buffer.from(require('fs').readFileSync(file + '.b64', 'utf8'), 'base64'); }
+        res.setHeader('Content-Type', name.endsWith('.png') ? 'image/png' : 'image/jpeg');
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        res.writeHead(200); return res.end(buf);
+      } catch (e) { res.writeHead(404); return res.end('not found'); }
+    }
+    res.writeHead(404); return res.end('not found');
+  }
   if (req.method === 'GET' && p === '/health') {
     return json(res, 200, { status: 'ONLINE', ledger_count: ledger.length, chain_valid: verifyFullChain() });
   }
