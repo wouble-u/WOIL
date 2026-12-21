@@ -420,7 +420,7 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
     <h2 class="song-title" id="songTitle">—</h2>
     <p class="song-sub" id="songSub">W — from the 22-song FlowThru collection</p>
     <div class="eq" id="eq" aria-hidden="true"></div>
-    <a class="btn" href="https://play.flowthru.com/9YVG4UZYZK" target="_blank" rel="noopener">▶&nbsp; Listen on FlowThru</a>
+    <a class="btn" id="songDayBtn" data-song-link="song-of-the-day" href="https://play.flowthru.com/9YVG4UZYZK" target="_blank" rel="noopener">▶&nbsp; Listen on FlowThru</a>
     <p class="note">A different song rises every day. The full collection lives on FlowThru — tap and it plays there.</p>
   </section>
 
@@ -431,10 +431,10 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
     <div class="pl-meta">
       <span class="pl-count">22 songs · W</span><span class="rule"></span><span class="pl-runtime">01:07:45</span>
     </div>
-    <p class="pl-sub">Every song, in order — tap any track and it plays on FlowThru, the player behind this page. No gate, no wait: the music is open.</p>
+    <p class="pl-sub">Every song, in order — tap any track and it plays on FlowThru, the player behind this page. The music is always open; occasionally a short ad appears between song choices, and the advertiser pays — you pay nothing.</p>
     <ol class="tracks" id="trackList"></ol>
     <div class="pl-foot">
-      <a class="btn" href="https://play.flowthru.com/9YVG4UZYZK" target="_blank" rel="noopener">▶&nbsp; Play the full playlist</a>
+      <a class="btn" data-song-link="full-playlist" href="https://play.flowthru.com/9YVG4UZYZK" target="_blank" rel="noopener">▶&nbsp; Play the full playlist</a>
       <p class="note">Playback happens on FlowThru (play.flowthru.com), where the woubleudotcom collection lives. Today's song is lit in gold — a new one rises tomorrow.</p>
     </div>
   </section>
@@ -484,21 +484,16 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
     <p class="note">Real telemetry position from wheretheiss.at, refreshed every few seconds. Distance is approximate, from the sky location above.</p>
   </section>
 
-  <!-- POSTER UNLOCK -->
+  <!-- POSTER OF THE DAY (open, no gate) -->
   <section class="card" id="posterCard">
     <div class="sec-head"><p class="kicker magenta">Poster of the day</p><span class="rule"></span><span class="folio">Nº 05</span></div>
-    <div class="poster-frame locked" id="posterFrame">
+    <div class="poster-frame" id="posterFrame">
       <img id="posterImg" src="/wdaily-assets/poster-1.jpg" alt="Today's woubleu theory poster">
-      <div class="poster-lock">
-        <div class="ring">W</div>
-        <p>Today's poster is sealed<br>in the vortex</p>
-      </div>
     </div>
     <div class="poster-actions">
-      <button class="btn" id="adBtn" type="button">Watch ad · unlock today's poster</button>
-      <a class="btn ghost" id="posterDl" href="/wdaily-assets/poster-1.jpg" download hidden>Download today's poster ↓</a>
+      <a class="btn ghost" id="posterDl" href="/wdaily-assets/poster-1.jpg" download>Download today's poster ↓</a>
     </div>
-    <p class="note" id="adMsg">The advertiser pays — you pay nothing. The poster unseals when the ad completes. A new poster rises every day.</p>
+    <p class="note">Today's poster from the woubleu universe — open to everyone. A new poster rises every day.</p>
   </section>
 
   <!-- CHAIN -->
@@ -685,6 +680,7 @@ if (typeof document !== 'undefined') (function(){
     var row = document.createElement('a');
     row.className = 'track' + (n === todayNo ? ' today' : '');
     row.href = 'https://play.flowthru.com/9YVG4UZYZK';
+    row.setAttribute('data-song-link', title);
     row.target = '_blank';
     row.rel = 'noopener';
     row.setAttribute('aria-label', 'Play ' + title + ' on FlowThru' + (n === todayNo ? ' (song of the day)' : ''));
@@ -870,47 +866,72 @@ if (typeof document !== 'undefined') (function(){
   fetchIss();
   setInterval(function(){ if (!document.hidden) fetchIss(); }, 6000);
 
-  /* ---------- poster + rewarded ad (same pattern as /music and NEXORA) ---------- */
+  /* ---------- poster of the day (open, no ad gate) ---------- */
   var posterNo = (((idx % 5) + 5) % 5) + 1;
   var posterUrl = '/wdaily-assets/poster-' + posterNo + '.jpg';
   $('posterImg').src = posterUrl;
   $('posterDl').href = posterUrl;
-  var unlockKey = 'wdaily-unlock-' + now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-  function unlockPoster(){
-    $('posterFrame').classList.remove('locked');
-    $('posterFrame').classList.add('unlocked');
-    $('adBtn').hidden = true;
-    $('posterDl').hidden = false;
-    $('adMsg').textContent = 'Unsealed. This is today\'s poster from the woubleu universe — a new one rises tomorrow.';
-    try { localStorage.setItem(unlockKey, '1'); } catch (e) {}
-  }
-  var already = false;
-  try { already = localStorage.getItem(unlockKey) === '1'; } catch (e) {}
-  if (already) unlockPoster();
 
-  function adFail(){
-    var btn = $('adBtn');
-    btn.disabled = false;
-    btn.textContent = 'Watch ad · unlock today\'s poster';
-    $('adMsg').textContent = 'The ad did not complete, so the poster stays sealed. Try again in a few seconds — no charge, ever.';
+  /* ---------- between-songs interstitial ----------
+     Ads live on this page, between song choices — never inside FlowThru
+     (their page, no code slot for us) and never as a gate on the music.
+     First song click: straight to FlowThru, clean first impression.
+     From the 2nd distinct song onward: at most one ad per 3 song clicks
+     and at most one per 10 minutes. Ad done, skipped, failed or blocked:
+     FlowThru opens regardless. */
+  var FLOWTHRU = 'https://play.flowthru.com/9YVG4UZYZK';
+  var AD_STATE_KEY = 'wdaily-between-songs-ad';
+  var AD_MIN_GAP_MS = 10 * 60 * 1000;
+  var AD_EVERY_CLICKS = 3;
+  function loadAdState(){
+    try {
+      var s = JSON.parse(localStorage.getItem(AD_STATE_KEY) || '{}');
+      return { clicks: s.clicks || 0, distinct: s.distinct || [],
+               lastAdAt: s.lastAdAt || 0, lastAdClick: s.lastAdClick || 0 };
+    } catch (e) { return { clicks: 0, distinct: [], lastAdAt: 0, lastAdClick: 0 }; }
   }
-  function showMonetag(){
-    if (typeof window.show_12516575 !== 'function'){ adFail(); return; }
-    window.show_12516575().then(unlockPoster).catch(adFail);
+  function saveAdState(s){
+    try { localStorage.setItem(AD_STATE_KEY, JSON.stringify(s)); } catch (e) {}
   }
-  $('adBtn').addEventListener('click', function(){
-    var btn = $('adBtn');
-    if (btn.disabled) return;
-    btn.disabled = true;
-    btn.textContent = 'Loading ad…';
+  function adDue(state){
+    if (state.distinct.length < 2) return false;               /* first song clean */
+    if (state.lastAdClick && state.clicks - state.lastAdClick < AD_EVERY_CLICKS) return false;
+    if (Date.now() - state.lastAdAt < AD_MIN_GAP_MS) return false;
+    return true;
+  }
+  function showBetweenSongsAd(){
     var inTelegram = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
+    var attempt;
     if (inTelegram && window.Adsgram && typeof window.Adsgram.init === 'function'){
-      try {
-        window.Adsgram.init({ blockId: '66356' }).show().then(unlockPoster).catch(showMonetag);
-        return;
-      } catch (e) { /* fall through to Monetag */ }
+      try { attempt = window.Adsgram.init({ blockId: '66356' }).show(); }
+      catch (e) { attempt = null; }
     }
-    showMonetag();
+    if (!attempt){
+      if (typeof window.show_12516575 !== 'function') return Promise.resolve(false);
+      try { attempt = window.show_12516575(); } catch (e) { return Promise.resolve(false); }
+    }
+    /* never trap the listener: if the ad hangs, music wins after 45s */
+    return Promise.race([
+      Promise.resolve(attempt).then(function(){ return true; }, function(){ return false; }),
+      new Promise(function(res){ setTimeout(function(){ res(false); }, 45000); })
+    ]);
+  }
+  document.querySelectorAll('[data-song-link]').forEach(function(link){
+    link.addEventListener('click', function(ev){
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      var state = loadAdState();
+      state.clicks += 1;
+      var id = link.getAttribute('data-song-link');
+      if (state.distinct.indexOf(id) === -1) state.distinct.push(id);
+      if (!adDue(state)){ saveAdState(state); return; }        /* straight to FlowThru */
+      ev.preventDefault();
+      state.lastAdAt = Date.now();
+      state.lastAdClick = state.clicks;
+      saveAdState(state);
+      showBetweenSongsAd().then(function(){
+        window.location.href = FLOWTHRU;                       /* music opens regardless */
+      });
+    });
   });
 
   /* ---------- live chain strip (Base public RPC) ---------- */
