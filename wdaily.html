@@ -384,8 +384,9 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
   .marquee-track{animation:none!important}
 }
 
-.player{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:20px;
-  background:linear-gradient(160deg,rgba(232,193,90,.10),rgba(10,8,28,.55) 60%,rgba(94,231,255,.06))}
+.player{position:sticky;top:10px;z-index:40;margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:20px;
+  background:linear-gradient(160deg,rgba(232,193,90,.16),rgba(10,8,28,.92) 60%,rgba(94,231,255,.10));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(0,0,0,.45)}
 .player .np-kicker{font-size:9px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
 .player .np-title{font-family:var(--serif);font-style:italic;font-weight:600;font-size:30px;line-height:1.1;margin:6px 0 2px}
 .player .np-state{font-size:13px;color:var(--muted);min-height:18px}
@@ -911,6 +912,23 @@ if (typeof document !== 'undefined') (function(){
   var adBusy = false;
   var unlockedIndex = -1;
   var audio = $('audio');
+  /* Prime the audio element inside the listener's tap: iOS only lets a
+     media element start later, without a new tap, if it already played
+     during a user gesture. Muted play+pause unlocks it, so when the ad
+     ends the song starts by itself — no tap on the ad, no tap on play. */
+  function primeAudio(n){
+    try {
+      audio.src = '/wdaily-songs/' + SONGS[n].f + '.m4a';
+      audio.muted = true;
+      var pr = audio.play();
+      if (pr && pr.then) pr.then(function(){
+        audio.pause();
+        try { audio.currentTime = 0; } catch (e) {}
+        audio.muted = false;
+      }).catch(function(){ audio.muted = false; });
+      else { audio.pause(); audio.muted = false; }
+    } catch (e) { audio.muted = false; }
+  }
   function showSongAd(){
     var inTelegram = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
     var attempt = null;
@@ -922,10 +940,53 @@ if (typeof document !== 'undefined') (function(){
       if (typeof window.show_12516575 !== 'function') return Promise.resolve(false);
       try { attempt = window.show_12516575(); } catch (e) { return Promise.resolve(false); }
     }
-    return Promise.race([
-      Promise.resolve(attempt).then(function(){ return true; }, function(){ return false; }),
-      new Promise(function(res){ setTimeout(function(){ res(false); }, 45000); })
-    ]);
+    /* Finish on whichever comes first: SDK promise settles (ad watched,
+       closed with X, skipped or failed), the ad overlay disappears from
+       the page, the listener returns to this tab, or a safety timeout.
+       The song then starts automatically — the listener never has to
+       tap the ad to get out of it. */
+    return new Promise(function(resolve){
+      var done = false, sawOverlay = false, started = Date.now();
+      var before = new Set(document.body.children);
+      function finish(v){
+        if (done) return;
+        done = true;
+        try { observer.disconnect(); } catch (e) {}
+        document.removeEventListener('visibilitychange', onReturn);
+        window.removeEventListener('focus', onReturn);
+        window.removeEventListener('pageshow', onReturn);
+        clearInterval(poll);
+        resolve(v);
+      }
+      function overlayPresent(){
+        for (var i = 0; i < document.body.children.length; i++){
+          var el = document.body.children[i];
+          if (!before.has(el) && el.tagName !== 'SCRIPT') return true;
+        }
+        return false;
+      }
+      var observer = new MutationObserver(function(){
+        if (overlayPresent()) sawOverlay = true;
+        else if (sawOverlay) finish(true);
+      });
+      try { observer.observe(document.body, { childList: true }); } catch (e) {}
+      var poll = setInterval(function(){
+        if (overlayPresent()) sawOverlay = true;
+        else if (sawOverlay) finish(true);
+      }, 400);
+      function onReturn(){
+        /* Back on MuseMusic (e.g. ad opened another tab): if the ad had
+           its time or its overlay is gone, start the song now. */
+        if (document.hidden) return;
+        if (sawOverlay && !overlayPresent()) finish(true);
+        else if (Date.now() - started > 20000) finish(true);
+      }
+      document.addEventListener('visibilitychange', onReturn);
+      window.addEventListener('focus', onReturn);
+      window.addEventListener('pageshow', onReturn);
+      Promise.resolve(attempt).then(function(){ finish(true); }, function(){ finish(false); });
+      setTimeout(function(){ finish(false); }, 45000);
+    });
   }
   function markPlaying(){
     document.querySelectorAll('[data-song-index]').forEach(function(row){
@@ -936,13 +997,25 @@ if (typeof document !== 'undefined') (function(){
   function playSong(n){
     var songObj = SONGS[n];
     unlockedIndex = n;
-    audio.src = '/wdaily-songs/' + songObj.f + '.m4a';
+    var want = '/wdaily-songs/' + songObj.f + '.m4a';
+    if (!audio.src || audio.src.indexOf(want) === -1) audio.src = want;
+    audio.muted = false;
+    try { if (audio.currentTime > 0.5) audio.currentTime = 0; } catch (e) {}
     $('npTitle').textContent = songObj.t;
     $('npState').textContent = 'Playing here — one ad, one song.';
     var pr = audio.play();
-    if (pr && pr.catch) pr.catch(function(){ $('npState').textContent = 'Tap play to start.'; });
+    if (pr && pr.catch) pr.catch(function(){
+      /* Last resort only if the browser still refuses: one more try,
+         then the gold play button is right there in the sticky player. */
+      setTimeout(function(){
+        var pr2 = audio.play();
+        if (pr2 && pr2.catch) pr2.catch(function(){ $('npState').textContent = 'Tap the gold play button to start.'; });
+      }, 350);
+    });
     markPlaying();
-    $('player').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    /* Player is sticky at the top; bring the playlist under it into
+       view so the listener sees player + tracks, never a blank page. */
+    $('playlistCard').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   }
   function requestSong(n){
     if (adBusy) return;
@@ -952,9 +1025,12 @@ if (typeof document !== 'undefined') (function(){
     }
     adBusy = true;
     $('npTitle').textContent = SONGS[n].t;
-    $('npState').textContent = 'Your song starts when the ad ends…';
+    $('npState').textContent = 'Your song starts by itself when the ad ends — no need to tap anything.';
+    primeAudio(n);
+    try { sessionStorage.setItem('musemusic-pending', String(n)); } catch (e) {}
     showSongAd().then(function(){
       adBusy = false;
+      try { sessionStorage.removeItem('musemusic-pending'); } catch (e) {}
       playSong(n);
     });
   }
@@ -989,6 +1065,18 @@ if (typeof document !== 'undefined') (function(){
   $('seek').addEventListener('input', function(){
     if (unlockedIndex < 0 || !audio.duration) return;
     audio.currentTime = (Number($('seek').value) / 1000) * audio.duration;
+  });
+  /* If an ad click ever navigated this tab away and the listener comes
+     back, the chosen song is waiting in the player, playlist in view. */
+  window.addEventListener('pageshow', function(){
+    if (adBusy || unlockedIndex >= 0) return;
+    var p = null;
+    try { p = sessionStorage.getItem('musemusic-pending'); } catch (e) {}
+    if (p === null) return;
+    var n = Number(p);
+    if (!(n >= 0 && n < SONGS.length)) return;
+    try { sessionStorage.removeItem('musemusic-pending'); } catch (e) {}
+    playSong(n);
   });
 
   /* ---------- live chain strip (Base public RPC) ---------- */
