@@ -286,6 +286,53 @@ const server = http.createServer((req, res) => {
       res.writeHead(200); return res.end(html);
     } catch (e) { res.writeHead(500); return res.end('wdaily unavailable'); }
   }
+  if (req.method === 'GET' && p.startsWith('/wdaily-songs/')) {
+    const name = p.slice('/wdaily-songs/'.length);
+    if (/^[a-z0-9][a-z0-9-]*\.m4a$/.test(name)) {
+      try {
+        if (!global.__songCache) global.__songCache = new Map();
+        let buf = global.__songCache.get(name);
+        if (!buf) {
+          const file = require('path').join(__dirname, 'wdaily-songs', name);
+          try { buf = require('fs').readFileSync(file); }
+          catch (e2) {
+            try { buf = Buffer.from(require('fs').readFileSync(file + '.b64', 'utf8'), 'base64'); }
+            catch (e3) {
+              let b64 = '';
+              for (let i = 1; ; i++) {
+                try { b64 += require('fs').readFileSync(file + '.b64.' + i, 'utf8'); }
+                catch (e4) { break; }
+              }
+              if (!b64) throw e3;
+              buf = Buffer.from(b64, 'base64');
+            }
+          }
+          if (global.__songCache.size >= 4) global.__songCache.delete(global.__songCache.keys().next().value);
+          global.__songCache.set(name, buf);
+        }
+        res.setHeader('Content-Type', 'audio/mp4');
+        res.setHeader('Accept-Ranges', 'bytes');
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        const range = req.headers.range;
+        const m = range && /^bytes=(\d*)-(\d*)$/.exec(range);
+        if (m && (m[1] !== '' || m[2] !== '')) {
+          let start = m[1] === '' ? buf.length - parseInt(m[2], 10) : parseInt(m[1], 10);
+          let end = m[1] === '' || m[2] === '' ? buf.length - 1 : Math.min(parseInt(m[2], 10), buf.length - 1);
+          if (start < 0) start = 0;
+          if (start > end || start >= buf.length) {
+            res.setHeader('Content-Range', 'bytes */' + buf.length);
+            res.writeHead(416); return res.end();
+          }
+          res.setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + buf.length);
+          res.setHeader('Content-Length', end - start + 1);
+          res.writeHead(206); return res.end(buf.subarray(start, end + 1));
+        }
+        res.setHeader('Content-Length', buf.length);
+        res.writeHead(200); return res.end(buf);
+      } catch (e) { res.writeHead(404); return res.end('not found'); }
+    }
+    res.writeHead(404); return res.end('not found');
+  }
   if (req.method === 'GET' && p.startsWith('/wdaily-assets/')) {
     const name = p.slice('/wdaily-assets/'.length);
     if (/^[a-z0-9][a-z0-9-]*\.(jpg|png|gif)$/.test(name)) {

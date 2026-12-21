@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>W Daily — One song. One sky. One vortex.</title>
-<meta name="description" content="W Daily: woubleudotcom — all 22 songs by W in one playlist, today's song, today's sky — Moon phase, solunar hours, the live ISS — and a daily poster from the woubleu universe.">
+<meta name="description" content="W Daily: woubleudotcom — the growing MuseMusic collection by W playing here, one ad one song, today's song, today's sky — Moon phase, solunar hours, the live ISS — and a daily poster from the woubleu universe.">
 <meta property="og:title" content="W Daily">
 <meta property="og:description" content="One song. One sky. One vortex. Every day.">
 <meta property="og:type" content="website">
@@ -383,6 +383,23 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
   section.card{opacity:1;transform:none;filter:none}
   .marquee-track{animation:none!important}
 }
+
+.player{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:20px;
+  background:linear-gradient(160deg,rgba(232,193,90,.10),rgba(10,8,28,.55) 60%,rgba(94,231,255,.06))}
+.player .np-kicker{font-size:9px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.player .np-title{font-family:var(--serif);font-style:italic;font-weight:600;font-size:30px;line-height:1.1;margin:6px 0 2px}
+.player .np-state{font-size:13px;color:var(--muted);min-height:18px}
+.player-row{display:flex;align-items:center;gap:14px;margin-top:14px}
+.play-btn{flex:0 0 auto;width:58px;height:58px;border-radius:50%;border:1px solid var(--line);cursor:pointer;
+  background:radial-gradient(circle at 32% 28%,#fff3c4,#e8c15a 45%,#b97e1e);color:#160e02;font-size:22px;
+  box-shadow:0 8px 28px rgba(232,193,90,.35)}
+.play-btn:active{transform:scale(.96)}
+.seek{flex:1;min-width:0;accent-color:var(--gold);height:28px}
+.time{flex:0 0 auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.track{width:100%;background:none;border:0;border-bottom:1px solid var(--line-soft);color:inherit;
+  font-family:inherit;text-align:left;cursor:pointer}
+.track .dur{flex:0 0 auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.track.playing .name{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -401,7 +418,7 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
       <span class="est">Est. MMXXVI · San Antonio</span>
     </div>
     <div class="rail left" aria-hidden="true">The Universe Symbol <b>✦</b> Golden Vortex</div>
-    <div class="rail right" aria-hidden="true">22 Songs <b>✦</b> One Sky <b>✦</b> Every Day</div>
+    <div class="rail right" aria-hidden="true">MuseMusic <b>✦</b> One Sky <b>✦</b> Every Day</div>
     <div class="hero-mid">
       <p class="issue" id="issueLine">Issue —</p>
       <h1><span class="w">W</span><span class="daily">DAILY</span></h1>
@@ -418,24 +435,34 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
   <section class="card" id="songCard">
     <div class="sec-head"><p class="kicker">Song of the day</p><span class="rule"></span><span class="folio">Nº 01</span></div>
     <h2 class="song-title" id="songTitle">—</h2>
-    <p class="song-sub" id="songSub">W — from the 22-song FlowThru collection</p>
+    <p class="song-sub" id="songSub">W — from the MuseMusic collection</p>
     <div class="eq" id="eq" aria-hidden="true"></div>
-    <a class="btn" id="songDayBtn" data-song-link="song-of-the-day" href="https://play.flowthru.com/9YVG4UZYZK" target="_blank" rel="noopener">▶&nbsp; Listen on FlowThru</a>
-    <p class="note">A different song rises every day. The full collection lives on FlowThru — tap and it plays there.</p>
+    <button class="btn" id="songDayBtn" type="button">▶&nbsp; Play today's song</button>
+    <p class="note">A different song rises every day. Tap play: a short ad first, then the song plays right here. One ad, one song — the advertiser pays, you pay nothing.</p>
   </section>
 
   <!-- PLAYLIST: woubleudotcom -->
   <section class="card" id="playlistCard">
-    <div class="sec-head"><p class="kicker">The playlist</p><span class="rule"></span><span class="folio">Nº 02</span></div>
-    <h2 class="pl-title">woubleudotcom<span class="dot">.</span></h2>
+    <div class="sec-head"><p class="kicker">MuseMusic</p><span class="rule"></span><span class="folio">Nº 02</span></div>
+    <h2 class="pl-title">MuseMusic<span class="dot">.</span></h2>
     <div class="pl-meta">
-      <span class="pl-count">22 songs · W</span><span class="rule"></span><span class="pl-runtime">01:07:45</span>
+      <span class="pl-count" id="plCount">W · the collection, growing</span><span class="rule"></span><span class="pl-runtime">01:07:44</span>
     </div>
-    <p class="pl-sub">Every song, in order — tap a track, a short ad plays here first, then the song opens on FlowThru, the player behind this page. One ad, one song. The advertiser pays — you pay nothing.</p>
+    <p class="pl-sub">The whole collection plays here on MuseMusic, the platform of W — and it keeps growing. Tap a track: a short ad plays first, then that one song plays in the player below and stops when it ends. Next song, another ad. One ad, one song. The advertiser pays — you pay nothing.</p>
+    <div class="player" id="player">
+      <div class="np-kicker">MuseMusic · Now playing</div>
+      <div class="np-title" id="npTitle">Choose a song</div>
+      <div class="np-state" id="npState">One ad, one song.</div>
+      <div class="player-row">
+        <button class="play-btn" id="playBtn" type="button" aria-label="Play or pause">▶</button>
+        <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+        <span class="time" id="timeLabel">0:00 / 0:00</span>
+      </div>
+      <audio id="audio" preload="none"></audio>
+    </div>
     <ol class="tracks" id="trackList"></ol>
     <div class="pl-foot">
-      <a class="btn" data-song-link="full-playlist" href="https://play.flowthru.com/9YVG4UZYZK" target="_blank" rel="noopener">▶&nbsp; Play the full playlist</a>
-      <p class="note">Playback happens on FlowThru (play.flowthru.com), where the woubleudotcom collection lives. Today's song is lit in gold — a new one rises tomorrow.</p>
+      <p class="note">Today's song is lit in gold — a new one rises tomorrow. Every song plays here in the MuseMusic player; when a song ends it stops, and the next song starts with its own short ad.</p>
     </div>
   </section>
 
@@ -518,10 +545,9 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
 
   <!-- LINKS -->
   <nav class="links">
-    <a href="https://play.flowthru.com/9YVG4UZYZK" target="_blank" rel="noopener"><span class="idx">I.</span><span class="name">FlowThru</span><span class="sub">22 songs by W</span><span class="arrow">↗</span></a>
-    <a href="https://open.spotify.com/artist/7ceTEb1K5baL54wqVXkwqr" target="_blank" rel="noopener"><span class="idx">II.</span><span class="name">Spotify</span><span class="sub">W — artist page</span><span class="arrow">↗</span></a>
-    <a href="https://doi.org/10.5281/zenodo.25466567" target="_blank" rel="noopener"><span class="idx">III.</span><span class="name">Zenodo</span><span class="sub">Universe Symbol · DOI</span><span class="arrow">↗</span></a>
-    <a href="https://t.me/nexoraorigin" target="_blank" rel="noopener"><span class="idx">IV.</span><span class="name">Telegram</span><span class="sub">@nexoraorigin</span><span class="arrow">↗</span></a>
+    <a href="https://open.spotify.com/artist/7ceTEb1K5baL54wqVXkwqr" target="_blank" rel="noopener"><span class="idx">I.</span><span class="name">Spotify</span><span class="sub">W — artist page</span><span class="arrow">↗</span></a>
+    <a href="https://doi.org/10.5281/zenodo.25466567" target="_blank" rel="noopener"><span class="idx">II.</span><span class="name">Zenodo</span><span class="sub">Universe Symbol · DOI</span><span class="arrow">↗</span></a>
+    <a href="https://t.me/nexoraorigin" target="_blank" rel="noopener"><span class="idx">III.</span><span class="name">Telegram</span><span class="sub">@nexoraorigin</span><span class="arrow">↗</span></a>
   </nav>
 
   <footer>
@@ -643,9 +669,7 @@ function dayIndex(date){ /* local calendar day number, for daily rotation */
 
 /* ================= Page ================= */
 if (typeof document !== 'undefined') (function(){
-  var SONGS = ['hiqhsch00l','Nebula','Terracotta Dream','Www','DigiBigi','Wpotify','Woutube','The Grayprint',
-    'Ewciyelo','Kurdishco','0RhPositive','Lost İn You','wwwdotcom','POPlmk','No Numberone','Blue Genie',
-    'My Pleasure','Qro','Daye','Bad Boom','International','Pepe'];
+  var SONGS = [{"t": "hiqhsch00l", "f": "hiqhsch00l", "d": 144}, {"t": "Nebula", "f": "nebula", "d": 216}, {"t": "Terracotta Dream", "f": "terracotta-dream", "d": 201}, {"t": "DigiBigi", "f": "digibigi", "d": 180}, {"t": "Wpotify", "f": "wpotify", "d": 178}, {"t": "Woutube", "f": "woutube", "d": 175}, {"t": "The Grayprint", "f": "the-grayprint", "d": 194}, {"t": "Ewciyelo", "f": "ewciyelo", "d": 164}, {"t": "Kurdishco", "f": "kurdishco", "d": 164}, {"t": "0RhPositive", "f": "0rhpositive", "d": 164}, {"t": "Lost In You", "f": "lost-in-you", "d": 236}, {"t": "wwwdotcom", "f": "wwwdotcom", "d": 164}, {"t": "POPlmk", "f": "poplmk", "d": 162}, {"t": "No Numberone", "f": "no-numberone", "d": 169}, {"t": "Blue Genie", "f": "blue-genie", "d": 172}, {"t": "My Pleasure", "f": "my-pleasure", "d": 197}, {"t": "Qro", "f": "qro", "d": 133}, {"t": "Daye", "f": "daye", "d": 164}, {"t": "Bad Boom", "f": "bad-boom", "d": 290}, {"t": "International", "f": "international", "d": 210}, {"t": "Pepe", "f": "pepe", "d": 164}, {"t": "Crystallize", "f": "crystallize", "d": 223}];
   var now = new Date();
   var idx = dayIndex(now);
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -662,9 +686,9 @@ if (typeof document !== 'undefined') (function(){
 
   /* song of the day */
   var song = SONGS[((idx % SONGS.length) + SONGS.length) % SONGS.length];
-  $('songTitle').textContent = song;
+  $('songTitle').textContent = song.t;
   $('songSub').textContent = 'W — song ' + ((((idx % SONGS.length) + SONGS.length) % SONGS.length) + 1) +
-    ' of 22 · a new one rises tomorrow';
+    ' of ' + SONGS.length + ' · a new one rises tomorrow';
   var eq = $('eq');
   for (var i = 0; i < 28; i++){
     var bar = document.createElement('i');
@@ -673,25 +697,30 @@ if (typeof document !== 'undefined') (function(){
     eq.appendChild(bar);
   }
 
-  /* full playlist — woubleudotcom, 22 songs in order; playback on FlowThru */
+  /* MuseMusic catalog — data-driven, append to SONGS to grow; one ad, one song */
   var todayNo = (((idx % SONGS.length) + SONGS.length) % SONGS.length);
   var trackList = $('trackList');
-  SONGS.forEach(function(title, n){
-    var row = document.createElement('a');
+  $('plCount').textContent = SONGS.length + ' songs · W · the collection, growing';
+  function fmtDur(sec){ sec = Math.max(0, Math.round(sec || 0)); return Math.floor(sec/60) + ':' + ('0' + (sec % 60)).slice(-2); }
+  SONGS.forEach(function(songObj, n){
+    var title = songObj.t;
+    var row = document.createElement('button');
+    row.type = 'button';
     row.className = 'track' + (n === todayNo ? ' today' : '');
-    row.href = 'https://play.flowthru.com/9YVG4UZYZK';
-    row.setAttribute('data-song-link', title);
-    row.target = '_blank';
-    row.rel = 'noopener';
-    row.setAttribute('aria-label', 'Play ' + title + ' on FlowThru' + (n === todayNo ? ' (song of the day)' : ''));
+    row.setAttribute('data-song-index', n);
+    row.setAttribute('aria-label', 'Play ' + title + (n === todayNo ? ' (song of the day)' : ''));
     var no = document.createElement('span');
     no.className = 'no';
     no.textContent = (n + 1 < 10 ? '0' : '') + (n + 1);
     var name = document.createElement('span');
     name.className = 'name';
     name.textContent = title;
+    var dur = document.createElement('span');
+    dur.className = 'dur';
+    dur.textContent = fmtDur(songObj.d);
     row.appendChild(no);
     row.appendChild(name);
+    row.appendChild(dur);
     if (n === todayNo){
       var badge = document.createElement('span');
       badge.className = 'badge';
@@ -723,10 +752,10 @@ if (typeof document !== 'undefined') (function(){
   $('issueLine').textContent = 'Issue ' + dd + '.' + mm + '.' + now.getFullYear();
   var mq = $('marqueeTrack');
   for (var copy = 0; copy < 2; copy++){
-    SONGS.forEach(function(title){
+    SONGS.forEach(function(songObj){
       var s = document.createElement('span');
       s.innerHTML = '<i>✦</i>';
-      s.appendChild(document.createTextNode(title));
+      s.appendChild(document.createTextNode(songObj.t));
       mq.appendChild(s);
     });
   }
@@ -872,17 +901,16 @@ if (typeof document !== 'undefined') (function(){
   $('posterImg').src = posterUrl;
   $('posterDl').href = posterUrl;
 
-  /* ---------- one ad, one song ----------
-     Every song link lives here. Tap a song: a short ad plays on this page
-     first, then FlowThru opens in a new tab to listen. Next song, another
-     ad first. Ads never live inside FlowThru (their page, no code slot for
-     us) and the music is never permanently blocked: ad done, skipped,
-     failed, no-fill or SDK missing — FlowThru opens regardless.
-     W Daily stays open in its tab; the listener returns here for the
-     next song. We cannot limit FlowThru to one track or auto-return the
-     listener when a song ends — that page is theirs. */
-  var FLOWTHRU = 'https://play.flowthru.com/9YVG4UZYZK';
+  /* ---------- one ad, one song — own player ----------
+     Tap a song: a short ad plays on this page first, then that ONE song
+     plays here in W Daily's player and stops when it ends. Next song,
+     another ad first. Music is never permanently blocked: ad done,
+     skipped, failed, no-fill or SDK missing — the song still plays.
+     Pause/resume/seek of the unlocked song need no new ad; replaying
+     after it ended does. */
   var adBusy = false;
+  var unlockedIndex = -1;
+  var audio = $('audio');
   function showSongAd(){
     var inTelegram = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
     var attempt = null;
@@ -894,41 +922,73 @@ if (typeof document !== 'undefined') (function(){
       if (typeof window.show_12516575 !== 'function') return Promise.resolve(false);
       try { attempt = window.show_12516575(); } catch (e) { return Promise.resolve(false); }
     }
-    /* never trap the listener: if the ad hangs, music wins after 45s */
     return Promise.race([
       Promise.resolve(attempt).then(function(){ return true; }, function(){ return false; }),
       new Promise(function(res){ setTimeout(function(){ res(false); }, 45000); })
     ]);
   }
-  document.querySelectorAll('[data-song-link]').forEach(function(link){
-    link.addEventListener('click', function(ev){
-      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-      ev.preventDefault();
-      if (adBusy) return;
-      adBusy = true;
-      /* reserve the FlowThru tab inside the tap gesture so popup
-         blockers cannot eat it while the ad plays; W Daily stays open */
-      var tab = null;
-      try { tab = window.open('about:blank', '_blank'); } catch (e) { tab = null; }
-      if (tab){
-        try {
-          tab.document.write('<title>W Daily</title><body style="background:#07051a;color:#e8d9a0;' +
-            'font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;' +
-            'height:100vh;margin:0;text-align:center"><div><div style="font-size:64px">W</div>' +
-            '<p>Your song opens when the ad ends…</p></div></body>');
-          tab.document.close();
-        } catch (e) { /* placeholder is cosmetic only */ }
-      }
-      showSongAd().then(function(){
-        adBusy = false;
-        if (tab && !tab.closed){
-          tab.location.href = FLOWTHRU;
-          try { tab.focus(); } catch (e) {}
-        } else {
-          window.location.href = FLOWTHRU;
-        }
-      });
+  function markPlaying(){
+    document.querySelectorAll('[data-song-index]').forEach(function(row){
+      row.classList.toggle('playing', Number(row.getAttribute('data-song-index')) === unlockedIndex && !audio.paused);
     });
+    $('playBtn').textContent = audio.paused ? '▶' : '❚❚';
+  }
+  function playSong(n){
+    var songObj = SONGS[n];
+    unlockedIndex = n;
+    audio.src = '/wdaily-songs/' + songObj.f + '.m4a';
+    $('npTitle').textContent = songObj.t;
+    $('npState').textContent = 'Playing here — one ad, one song.';
+    var pr = audio.play();
+    if (pr && pr.catch) pr.catch(function(){ $('npState').textContent = 'Tap play to start.'; });
+    markPlaying();
+    $('player').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+  }
+  function requestSong(n){
+    if (adBusy) return;
+    if (n === unlockedIndex && audio.src){
+      if (audio.paused) audio.play(); else audio.pause();
+      return;
+    }
+    adBusy = true;
+    $('npTitle').textContent = SONGS[n].t;
+    $('npState').textContent = 'Your song starts when the ad ends…';
+    showSongAd().then(function(){
+      adBusy = false;
+      playSong(n);
+    });
+  }
+  document.querySelectorAll('[data-song-index]').forEach(function(row){
+    row.addEventListener('click', function(){
+      requestSong(Number(row.getAttribute('data-song-index')));
+    });
+  });
+  $('songDayBtn').addEventListener('click', function(){ requestSong(todayNo); });
+  $('playBtn').addEventListener('click', function(){
+    if (unlockedIndex < 0){ requestSong(todayNo); return; }
+    if (audio.paused) audio.play(); else audio.pause();
+  });
+  audio.addEventListener('play', markPlaying);
+  audio.addEventListener('pause', markPlaying);
+  audio.addEventListener('timeupdate', function(){
+    var dur = audio.duration || (unlockedIndex >= 0 ? SONGS[unlockedIndex].d : 0);
+    if (dur > 0) $('seek').value = Math.round((audio.currentTime / dur) * 1000);
+    $('timeLabel').textContent = fmtDur(audio.currentTime) + ' / ' + fmtDur(dur);
+  });
+  audio.addEventListener('ended', function(){
+    var finished = unlockedIndex;
+    unlockedIndex = -1;
+    audio.removeAttribute('src');
+    audio.load();
+    $('seek').value = 0;
+    $('timeLabel').textContent = '0:00 / 0:00';
+    $('npState').textContent = (finished >= 0 ? SONGS[finished].t + ' ended. ' : '') +
+      'Choose the next song — it starts with its own short ad.';
+    markPlaying();
+  });
+  $('seek').addEventListener('input', function(){
+    if (unlockedIndex < 0 || !audio.duration) return;
+    audio.currentTime = (Number($('seek').value) / 1000) * audio.duration;
   });
 
   /* ---------- live chain strip (Base public RPC) ---------- */
