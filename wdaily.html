@@ -955,9 +955,36 @@ if (typeof document !== 'undefined') (function(){
         document.removeEventListener('visibilitychange', onReturn);
         window.removeEventListener('focus', onReturn);
         window.removeEventListener('pageshow', onReturn);
+        document.removeEventListener('click', onAdClick, true);
         clearInterval(poll);
+        /* Return to MuseMusic: if the SDK left its overlay on screen
+           after the ad ended, clear only the nodes the ad added, so
+           the listener lands back on the player + playlist. */
+        setTimeout(function(){
+          for (var i = document.body.children.length - 1; i >= 0; i--){
+            var el = document.body.children[i];
+            if (!before.has(el) && el.tagName !== 'SCRIPT'){
+              try { el.remove(); } catch (e) {}
+            }
+          }
+        }, 250);
         resolve(v);
       }
+      /* An ad click must never take the listener away from MuseMusic:
+         advertiser pages open in a new tab, this page stays, the song
+         starts here and the playlist is in view on return. */
+      function onAdClick(ev){
+        var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+        if (!a) return;
+        var href = a.getAttribute('href') || '';
+        if (!/^https?:\/\//i.test(href)) return;
+        if (href.indexOf(location.origin) === 0) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        try { window.open(href, '_blank', 'noopener'); } catch (e) {}
+        setTimeout(function(){ finish(true); }, 600);
+      }
+      document.addEventListener('click', onAdClick, true);
       function overlayPresent(){
         for (var i = 0; i < document.body.children.length; i++){
           var el = document.body.children[i];
@@ -966,6 +993,13 @@ if (typeof document !== 'undefined') (function(){
         return false;
       }
       var observer = new MutationObserver(function(){
+        /* Force any advertiser link the SDK injects into a new tab. */
+        document.querySelectorAll('a[href^="http"]').forEach(function(a){
+          if (a.href.indexOf(location.origin) !== 0){
+            a.target = '_blank';
+            a.rel = 'noopener';
+          }
+        });
         if (overlayPresent()) sawOverlay = true;
         else if (sawOverlay) finish(true);
       });
@@ -1013,9 +1047,16 @@ if (typeof document !== 'undefined') (function(){
       }, 350);
     });
     markPlaying();
-    /* Player is sticky at the top; bring the playlist under it into
-       view so the listener sees player + tracks, never a blank page. */
-    $('playlistCard').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    /* Land back on MuseMusic: player + playlist in view, immediately
+       and again after the ad overlay clears, so the listener is
+       never left staring at the advertiser page or a blank screen. */
+    function landOnMusic(){
+      try { window.focus(); } catch (e) {}
+      $('playlistCard').scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
+    landOnMusic();
+    setTimeout(landOnMusic, 400);
+    setTimeout(landOnMusic, 1000);
   }
   function requestSong(n){
     if (adBusy) return;
@@ -1068,8 +1109,8 @@ if (typeof document !== 'undefined') (function(){
   });
   /* If an ad click ever navigated this tab away and the listener comes
      back, the chosen song is waiting in the player, playlist in view. */
-  window.addEventListener('pageshow', function(){
-    if (adBusy || unlockedIndex >= 0) return;
+  function resumePending(){
+    if (document.hidden || adBusy || unlockedIndex >= 0) return;
     var p = null;
     try { p = sessionStorage.getItem('musemusic-pending'); } catch (e) {}
     if (p === null) return;
@@ -1077,7 +1118,10 @@ if (typeof document !== 'undefined') (function(){
     if (!(n >= 0 && n < SONGS.length)) return;
     try { sessionStorage.removeItem('musemusic-pending'); } catch (e) {}
     playSong(n);
-  });
+  }
+  window.addEventListener('pageshow', resumePending);
+  window.addEventListener('focus', resumePending);
+  document.addEventListener('visibilitychange', resumePending);
 
   /* ---------- live chain strip (Base public RPC) ---------- */
   function ethCall(to, data){
