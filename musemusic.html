@@ -1314,15 +1314,13 @@ if (typeof document !== 'undefined') (function(){
       try { return Promise.resolve(window.Adsgram.init({ blockId: '66356' }).show()).then(function(){return true;},function(){return false;}); }
       catch (e) {}
     }
-    /* OWN OVERLAY, OWN TIMER (2026-12-21 second hijack fix): the Monetag
-       Telegram rewarded SDK removed; in-page banner only in this page at all. It loads only
-       inside /musemusic-ad, in an iframe sandboxed WITHOUT
-       allow-top-navigation and WITHOUT allow-popups, inside our overlay.
-       The creative can navigate only inside its own box; it cannot
-       replace MuseMusic, open tabs, or trap the listener. Our visible
-       5s countdown enables the close button; at 8s the overlay closes
-       by itself. Back during the ad closes the overlay only. Then the
-       selected song auto-plays on this same MuseMusic page. */
+    /* DIRECT IN-PAGE AD (2026-12-22): Monetag In-Page Push zone
+       12544557 tag loads DIRECTLY in this page's overlay div — the
+       opaque sandboxed iframe + click shield never filled. Hijack
+       guards: clicks inside ad area captured/prevented, window.open
+       no-op during overlay, injected ad nodes moved into overlay
+       and removed on close. 5s close enable, 8s auto-close, then
+       song auto-plays. One ad, one song. */
     return new Promise(function(resolve){
       var done = false;
       var overlay = document.createElement('div');
@@ -1332,30 +1330,52 @@ if (typeof document !== 'undefined') (function(){
       bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px';
       var label = document.createElement('div');
       label.style.cssText = 'color:#fff3c4;font:700 15px Manrope,system-ui,sans-serif';
-      label.textContent = 'Your song starts in 5…';
+      label.textContent = 'Your song starts in 5\u2026';
       var closeBtn = document.createElement('button');
       closeBtn.type = 'button';
-      closeBtn.textContent = '✕ Back to music';
+      closeBtn.textContent = '\u2715 Back to music';
       closeBtn.disabled = true;
       closeBtn.style.cssText = 'padding:12px 18px;border-radius:999px;border:1px solid rgba(232,193,90,.8);background:rgba(20,16,40,.95);color:#fff3c4;font:700 14px Manrope,system-ui,sans-serif;opacity:.45';
       bar.appendChild(label); bar.appendChild(closeBtn);
-      var frame = document.createElement('iframe');
-      frame.title = 'Advertisement';
-      frame.setAttribute('sandbox', 'allow-scripts');
-      frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
-      frame.style.cssText = 'flex:1;width:100%;border:0;background:#0a0818';
-      frame.src = 'musemusic-ad.html';
       var adWrap = document.createElement('div');
-      adWrap.style.cssText = 'position:relative;flex:1;display:flex';
-      frame.style.cssText = 'flex:1;width:100%;border:0;background:#0a0818';
-      var shield = document.createElement('div');
-      shield.setAttribute('aria-hidden','true');
-      shield.style.cssText = 'position:absolute;inset:0;z-index:2;background:transparent;touch-action:none';
-      shield.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); }, true);
-      adWrap.appendChild(frame); adWrap.appendChild(shield);
+      adWrap.id = 'musemusicAdSlot';
+      adWrap.style.cssText = 'position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#a79fc0;font:600 14px Manrope,system-ui,sans-serif;text-align:center;padding:20px';
+      adWrap.innerHTML = '<div>Advertisement<br><span style="font-weight:400">Your song starts when the timer ends.</span></div>';
       overlay.appendChild(bar); overlay.appendChild(adWrap);
-      document.body.appendChild(overlay);
+      /* hijack guards */
+      var origOpen = window.open;
+      window.open = function(){ return null; };
+      function guardClick(e){
+        if (e.target === closeBtn) return;
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      }
+      overlay.addEventListener('click', guardClick, true);
+      document.addEventListener('click', guardClick, true);
+      var injected = [];
+      var mo = new MutationObserver(function(ms){
+        ms.forEach(function(m){
+          m.addedNodes.forEach(function(n){
+            if (n.nodeType !== 1 || n === overlay || overlay.contains(n)) return;
+            injected.push(n);
+            try {
+              n.querySelectorAll && n.querySelectorAll('a').forEach(function(a){ a.removeAttribute('target'); a.removeAttribute('href'); });
+              if (n.tagName === 'A'){ n.removeAttribute('target'); n.removeAttribute('href'); }
+              adWrap.appendChild(n);
+              n.style.position = 'relative'; n.style.zIndex = '5';
+              n.style.left = 'auto'; n.style.right = 'auto'; n.style.top = 'auto'; n.style.bottom = 'auto';
+              n.style.margin = '0 auto'; n.style.maxWidth = '100%';
+            } catch (e) {}
+          });
+        });
+      });
+            document.body.appendChild(overlay);
       document.documentElement.style.overflow = 'hidden';
+      mo.observe(document.body, { childList: true });
+      var adScript = document.createElement('script');
+      adScript.src = 'https://nap5k.com/tag.min.js?v=' + Date.now();
+      adScript.setAttribute('data-zone', '12544557');
+      adScript.async = true; adScript.setAttribute('data-cfasync', 'false');
+      adWrap.appendChild(adScript);
       try { history.pushState({ musemusicAd: true }, '', location.href); } catch (e) {}
       var secs = 5;
       var tick = setInterval(function(){
@@ -1373,6 +1393,10 @@ if (typeof document !== 'undefined') (function(){
         if (done) return;
         done = true;
         clearInterval(tick); clearTimeout(autoClose);
+        try { mo.disconnect(); } catch (e) {}
+        document.removeEventListener('click', guardClick, true);
+        window.open = origOpen;
+        injected.forEach(function(n){ try { n.remove(); } catch (e) {} });
         window.removeEventListener('popstate', onPop);
         try { overlay.remove(); } catch (e) {}
         document.documentElement.style.overflow = '';
