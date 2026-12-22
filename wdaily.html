@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="https://al5sm.com/tag.min.js" data-zone="12544872" async data-cfasync="false"></script>
+<script src="https://nap5k.com/tag.min.js" data-zone="12544557" async data-cfasync="false"></script>
 <title>MuseMusic — W</title>
 <meta name="description" content="MuseMusic: woubleudotcom — the growing MuseMusic collection by W playing here, one ad one song, today's song, today's sky — Moon phase, solunar hours, the live ISS — and a daily poster from the woubleu universe.">
 <meta property="og:title" content="MuseMusic">
@@ -53,7 +53,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);min-
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
   animation:grain 9s steps(6) infinite}
 @keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-14px,9px)}40%{transform:translate(11px,-13px)}60%{transform:translate(-8px,-6px)}80%{transform:translate(13px,10px)}}
-.vignette{position:fixed;inset:0;z-index:2;pointer-events:none;
+.shade{position:fixed;inset:0;z-index:2;pointer-events:none;
   background:radial-gradient(120% 90% at 50% 42%,transparent 55%,rgba(0,0,5,.55) 100%)}
 main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 20px calc(46px + env(safe-area-inset-bottom))}
 
@@ -574,7 +574,7 @@ html,body{overflow-x:hidden;width:100%}
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="nebula" aria-hidden="true"></div>
-<div class="vignette" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <main>
 
@@ -1274,49 +1274,10 @@ if (typeof document !== 'undefined') (function(){
       else { audio.pause(); audio.muted = false; }
     } catch (e) { audio.muted = false; }
   }
-  /* ---------- Monetag Vignette Banner zone 12544872 (2026-12-22) ----------
-     In-Page Push: installation error, 0 impressions —
-     removed. Vignette tag sits unmodified in <head>; Monetag shows
-     the fullscreen creative on its own trigger. On song tap: wait up
-     to 3s for the vignette creative DOM; if it appears, song stays
-     paused until the creative closes/disappears, then auto-plays.
-     If no vignette within 3s, fallback overlay timer (close at 5s,
-     auto-close 8s), then song plays. One ad, one song. */
-  var vignetteNodes = [];
-  function vignetteLooksLikeAd(n){
-    if (!n || n.nodeType !== 1) return false;
-    if (n.id === 'musemusicAdOverlay') return false;
-    var tag = n.tagName;
-    if (tag === 'SCRIPT' || tag === 'LINK' || tag === 'STYLE') return false;
-    var marker = (n.id || '') + ' ' + (typeof n.className === 'string' ? n.className : '');
-    if (/monetag|al5sm|vignette/i.test(marker)) return true;
-    try {
-      var cs = getComputedStyle(n), r = n.getBoundingClientRect();
-      var big = r.width > innerWidth * 0.5 && r.height > innerHeight * 0.3;
-      var hasMedia = tag === 'IFRAME' || (n.querySelector && n.querySelector('iframe, img'));
-      if (hasMedia && big && (cs.position === 'fixed' || cs.position === 'absolute') &&
-          (parseInt(cs.zIndex, 10) || 0) > 1000) return true;
-    } catch (e) {}
-    return false;
-  }
-  function vignetteVisible(){
-    vignetteNodes = vignetteNodes.filter(function(n){ return n.isConnected; });
-    return vignetteNodes.some(function(n){
-      try {
-        var cs = getComputedStyle(n), r = n.getBoundingClientRect();
-        return cs.display !== 'none' && cs.visibility !== 'hidden' &&
-               r.width > 50 && r.height > 50;
-      } catch (e) { return false; }
-    });
-  }
-  new MutationObserver(function(ms){
-    ms.forEach(function(m){
-      m.addedNodes.forEach(function(n){
-        if (vignetteLooksLikeAd(n) && vignetteNodes.indexOf(n) === -1)
-          vignetteNodes.push(n);
-      });
-    });
-  }).observe(document.body, { childList: true });
+  /* ---------- Monetag In-Page Push zone 12544557 (2026-12-22) ----------
+     Tag sits unmodified in <head>; banners render naturally.
+     On song tap: overlay timer (close at 5s, auto-close 8s),
+     then song auto-plays. One ad, one song. */
   function showSongAd(){
     var inTelegram = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
     if (inTelegram && window.Adsgram && typeof window.Adsgram.init === 'function'){
@@ -1327,24 +1288,7 @@ if (typeof document !== 'undefined') (function(){
       var done = false;
       function finish(v){ if (!done){ done = true; resolve(v); } }
       try { audio.pause(); } catch (e) {}
-      var waited = 0;
-      var poll = setInterval(function(){
-        waited += 200;
-        if (vignetteVisible()){
-          clearInterval(poll);
-          /* creative on screen: song paused until it closes */
-          var seen = 0;
-          var watch = setInterval(function(){
-            seen += 300;
-            if (!vignetteVisible() || seen >= 60000){
-              clearInterval(watch); finish(true);
-            }
-          }, 300);
-        } else if (waited >= 3000){
-          clearInterval(poll);
-          fallbackOverlay(finish);
-        }
-      }, 200);
+      fallbackOverlay(finish);
     });
   }
   function fallbackOverlay(finish){
