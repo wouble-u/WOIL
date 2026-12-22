@@ -488,6 +488,36 @@ h1 .w{font-size:clamp(64px,18vw,104px)}
   .spatial-label{font-size:8.5px}
   .brand-block .brand{font-size:19px}
 }
+
+/* ============ 3x3 orbit matrix ============ */
+html,body{overflow-x:hidden;width:100%}
+.orbit-stage{position:relative;width:100vw;max-width:100vw;height:min(72svh,620px);min-height:440px;
+  margin:6px calc(50% - 50vw) 4px;overflow:hidden;touch-action:none;isolation:isolate;
+  background:radial-gradient(62% 52% at 50% 50%,rgba(124,77,255,.16),transparent 72%)}
+.orbit-ring{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;
+  border:1px solid rgba(120,220,255,.35);
+  box-shadow:0 0 24px rgba(77,232,255,.14),inset 0 0 34px rgba(124,77,255,.12);
+  transform:translate(-50%,-50%)}
+.orbit-ring.r0{width:94%;height:56%;border-color:rgba(255,201,94,.5)}
+.orbit-ring.r1{width:80%;height:74%;border-color:rgba(77,232,255,.42)}
+.orbit-ring.r2{width:62%;height:92%;border-color:rgba(190,110,255,.42)}
+.orbit-core{position:absolute;left:50%;top:50%;width:118px;height:118px;transform:translate(-50%,-50%);
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 38% 34%,rgba(255,240,190,.95),rgba(255,180,70,.55) 34%,rgba(77,232,255,.28) 62%,transparent 74%);
+  filter:blur(2px);animation:breathe 4.2s ease-in-out infinite}
+.orbit-stage .capsule{position:absolute;left:0;top:0;width:158px;flex:none;padding:10px 12px;gap:9px;
+  border-radius:22px;will-change:transform,opacity}
+.orbit-stage .capsule img{width:40px;height:40px;border-radius:12px}
+.orbit-stage .capsule .cap-title{font-size:11.5px}
+.orbit-stage .capsule .cap-artist{font-size:8px;margin-top:2px}
+.orbit-stage .capsule .cap-res{font-size:9px;margin-top:3px}
+.orbit-stage .capsule .cap-pulse{height:17px}
+.orbit-hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;pointer-events:none;
+  font-size:9px;font-weight:800;letter-spacing:.34em;text-transform:uppercase;color:rgba(207,233,255,.62)}
+.layer-dots{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+.layer-dots i{width:7px;height:7px;border-radius:50%;background:rgba(160,225,255,.3);transition:all .25s}
+.layer-dots i.on{background:var(--liquid-cyan);box-shadow:0 0 12px var(--liquid-cyan);transform:scale(1.35)}
+@media (max-width:420px){.orbit-stage .capsule{width:142px}.orbit-stage{height:min(68svh,560px);min-height:420px}}
 </style>
 </head>
 <body>
@@ -534,8 +564,11 @@ h1 .w{font-size:clamp(64px,18vw,104px)}
   </section>
 
   <!-- ORBITAL CRYSTAL CAPSULES -->
-  <div class="capsule-stage" aria-label="Songs as crystal capsules">
-    <div class="capsule-rail" id="capsuleRail"></div>
+  <div class="orbit-stage" id="orbitStage" aria-label="3 by 3 orbital song matrix. Swipe horizontally to rotate, vertically to change layer.">
+    <div class="orbit-ring r2"></div><div class="orbit-ring r1"></div><div class="orbit-ring r0"></div>
+    <div class="orbit-core" aria-hidden="true"></div>
+    <div class="layer-dots" id="layerDots" aria-hidden="true"><i></i><i class="on"></i><i></i></div>
+    <div class="orbit-hint">Swipe ↔ rotate · ↕ layer</div>
   </div>
 
   <!-- PLAYLIST: woubleudotcom -->
@@ -853,67 +886,123 @@ if (typeof document !== 'undefined') (function(){
     trackList.appendChild(row);
   });
 
-  /* orbital crystal capsules — same songs, same tap flow (ad, then play) */
-  var capsuleRail = $('capsuleRail');
+  /* ===== 3x3 orbit matrix: 3 elliptical rings x 3 crystal capsules =====
+     9 visible nodes rotate through all 22 songs. Horizontal swipe/drag
+     rotates the rings a full 360; vertical swipe changes layer depth
+     (front / middle / deep emphasis). Only capsules move. */
+  var orbitStage = $('orbitStage');
   function resonanceOf(title){
     var h = 0;
     for (var c = 0; c < title.length; c++) h = ((h << 5) - h + title.charCodeAt(c)) | 0;
     return (88 + (Math.abs(h) % 119) / 10).toFixed(1);
   }
-  SONGS.forEach(function(songObj, n){
-    var cap = document.createElement('button');
-    cap.type = 'button';
-    cap.className = 'capsule' + (n === todayNo ? ' today-cap' : '');
-    cap.setAttribute('data-song-index', n);
-    cap.setAttribute('aria-label', 'Play ' + songObj.t);
-    var img = document.createElement('img');
-    img.src = '/wdaily-assets/musemusic-cover.jpg';
-    img.alt = '';
-    img.loading = 'lazy';
-    var body = document.createElement('span');
-    body.className = 'cap-body';
-    var t = document.createElement('span'); t.className = 'cap-title'; t.textContent = songObj.t;
-    var a = document.createElement('span'); a.className = 'cap-artist'; a.textContent = 'WOUBLEU';
-    var r = document.createElement('span'); r.className = 'cap-res';
-    r.textContent = resonanceOf(songObj.t) + '% RESONANCE · ' + fmtDur(songObj.d);
-    body.appendChild(t); body.appendChild(a); body.appendChild(r);
-    var pulse = document.createElement('span');
-    pulse.className = 'cap-pulse'; pulse.setAttribute('aria-hidden', 'true');
-    for (var b = 0; b < 4; b++){
-      var pb = document.createElement('i');
-      pb.style.animationDelay = (b * 0.15).toFixed(2) + 's';
-      pb.style.animationDuration = (0.8 + b * 0.16).toFixed(2) + 's';
-      pulse.appendChild(pb);
+  var RINGS = [
+    { rx: 0.47, ry: 0.28, speed: 1.0,  baseScale: 1.0,  name: 'front' },
+    { rx: 0.40, ry: 0.37, speed: -0.72, baseScale: 0.88, name: 'middle' },
+    { rx: 0.31, ry: 0.46, speed: 0.5,  baseScale: 0.76, name: 'deep' }
+  ];
+  var orbitAngle = 0, orbitVel = reduced ? 0 : 0.0016, activeLayer = 1, songCursor = todayNo;
+  var orbitNodes = [];
+  RINGS.forEach(function(ring, ri){
+    for (var k = 0; k < 3; k++){
+      var cap = document.createElement('button');
+      cap.type = 'button';
+      cap.className = 'capsule';
+      var img = document.createElement('img');
+      img.src = '/wdaily-assets/musemusic-cover.jpg'; img.alt = ''; img.loading = 'lazy';
+      var body = document.createElement('span'); body.className = 'cap-body';
+      var t = document.createElement('span'); t.className = 'cap-title';
+      var a = document.createElement('span'); a.className = 'cap-artist'; a.textContent = 'WOUBLEU';
+      var r = document.createElement('span'); r.className = 'cap-res';
+      body.appendChild(t); body.appendChild(a); body.appendChild(r);
+      var pulse = document.createElement('span');
+      pulse.className = 'cap-pulse'; pulse.setAttribute('aria-hidden', 'true');
+      for (var b = 0; b < 4; b++){
+        var pb = document.createElement('i');
+        pb.style.animationDelay = (b * 0.15).toFixed(2) + 's';
+        pb.style.animationDuration = (0.8 + b * 0.16).toFixed(2) + 's';
+        pulse.appendChild(pb);
+      }
+      cap.appendChild(img); cap.appendChild(body); cap.appendChild(pulse);
+      orbitStage.appendChild(cap);
+      orbitNodes.push({ el: cap, titleEl: t, resEl: r, ring: ri, slot: k,
+        phase: (k / 3) * Math.PI * 2 + ri * 0.7, songIndex: -1, wasBack: false });
     }
-    cap.appendChild(img); cap.appendChild(body); cap.appendChild(pulse);
-    capsuleRail.appendChild(cap);
   });
-  /* 3D depth: capsules scale / rotateY by distance from rail center */
-  function capsuleDepth(){
-    var railRect = capsuleRail.getBoundingClientRect();
-    var center = railRect.left + railRect.width / 2;
-    capsuleRail.querySelectorAll('.capsule').forEach(function(cap){
-      var r = cap.getBoundingClientRect();
-      var d = (r.left + r.width / 2 - center) / railRect.width; /* -0.5..0.5 */
-      var ad = Math.min(1, Math.abs(d) * 2);
-      cap.style.transform = 'perspective(900px) rotateY(' + (-d * 52).toFixed(1) + 'deg) scale(' +
-        (1.06 - ad * 0.22).toFixed(3) + ') translateZ(' + (-ad * 90).toFixed(0) + 'px)';
-      cap.style.opacity = (1 - ad * 0.45).toFixed(2);
-      cap.style.zIndex = String(100 - Math.round(ad * 90));
-    });
+  function setNodeSong(node, n){
+    n = ((n % SONGS.length) + SONGS.length) % SONGS.length;
+    node.songIndex = n;
+    node.el.setAttribute('data-song-index', n);
+    node.el.setAttribute('aria-label', 'Play ' + SONGS[n].t);
+    node.titleEl.textContent = SONGS[n].t;
+    node.resEl.textContent = resonanceOf(SONGS[n].t) + '% RESONANCE · ' + fmtDur(SONGS[n].d);
+    node.el.classList.toggle('today-cap', n === todayNo);
   }
-  var capTick = false;
-  capsuleRail.addEventListener('scroll', function(){
-    if (capTick) return; capTick = true;
-    requestAnimationFrame(function(){ capsuleDepth(); capTick = false; });
-  }, { passive: true });
-  window.addEventListener('resize', capsuleDepth);
-  setTimeout(function(){
-    var todayCap = capsuleRail.children[todayNo];
-    if (todayCap) capsuleRail.scrollLeft = todayCap.offsetLeft - capsuleRail.clientWidth / 2 + todayCap.clientWidth / 2;
-    capsuleDepth();
-  }, 60);
-
+  orbitNodes.forEach(function(node, i){ setNodeSong(node, todayNo + i); });
+  songCursor = todayNo + orbitNodes.length;
+  function layoutOrbit(){
+    var W = orbitStage.clientWidth, H = orbitStage.clientHeight;
+    var cx = W / 2, cy = H / 2;
+    orbitNodes.forEach(function(node){
+      var ring = RINGS[node.ring];
+      var ang = node.phase + orbitAngle * ring.speed;
+      var x = cx + Math.cos(ang) * W * ring.rx;
+      var y = cy + Math.sin(ang) * H * ring.ry;
+      var depth = (Math.sin(ang) + 1) / 2; /* 0 back, 1 front */
+      /* passing behind the core: load the next song in the collection */
+      var isBack = depth < 0.08;
+      if (isBack && !node.wasBack && Math.abs(orbitVel) > 0.0004){
+        setNodeSong(node, songCursor); songCursor++;
+      }
+      node.wasBack = isBack;
+      var layerBoost = node.ring === activeLayer ? 1.14 : (Math.abs(node.ring - activeLayer) === 1 ? 0.92 : 0.8);
+      var scale = ring.baseScale * layerBoost * (0.72 + depth * 0.42);
+      var w = node.el.offsetWidth || 158, h = node.el.offsetHeight || 64;
+      node.el.style.transform = 'translate(' + (x - w / 2).toFixed(1) + 'px,' + (y - h / 2).toFixed(1) +
+        'px) perspective(800px) rotateY(' + (-Math.cos(ang) * 26).toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')';
+      node.el.style.opacity = (0.38 + depth * 0.62).toFixed(2);
+      node.el.style.zIndex = String(10 + Math.round(depth * 40) + (node.ring === activeLayer ? 30 : 0));
+      node.el.style.pointerEvents = depth < 0.16 ? 'none' : 'auto';
+    });
+    var dots = $('layerDots').children;
+    for (var d = 0; d < dots.length; d++) dots[d].classList.toggle('on', d === activeLayer);
+  }
+  (function orbitLoop(){
+    requestAnimationFrame(orbitLoop);
+    if (document.hidden) return;
+    if (!dragging){
+      orbitAngle += orbitVel;
+      orbitVel += ((reduced ? 0 : 0.0016) - orbitVel) * 0.012; /* ease back to idle drift */
+    }
+    layoutOrbit();
+  })();
+  /* gestures: horizontal rotates 360, vertical changes layer; tap still plays */
+  var dragging = false, dragMoved = false, lastX = 0, lastY = 0, startX = 0, startY = 0, layerLock = 0;
+  orbitStage.addEventListener('pointerdown', function(e){
+    dragging = true; dragMoved = false;
+    lastX = startX = e.clientX; lastY = startY = e.clientY;
+  });
+  orbitStage.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    if (Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY) > 9) dragMoved = true;
+    orbitAngle += dx * 0.008;
+    orbitVel = dx * 0.008;
+    var now = Date.now();
+    if (Math.abs(e.clientY - startY) > 56 && now > layerLock){
+      activeLayer = Math.max(0, Math.min(2, activeLayer + (e.clientY < startY ? 1 : -1)));
+      startY = e.clientY; layerLock = now + 420;
+    }
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  function endDrag(){ dragging = false; }
+  orbitStage.addEventListener('pointerup', endDrag);
+  orbitStage.addEventListener('pointercancel', endDrag);
+  orbitStage.addEventListener('click', function(e){
+    if (dragMoved){ e.preventDefault(); e.stopPropagation(); dragMoved = false; }
+  }, true);
+  window.addEventListener('resize', layoutOrbit);
+  layoutOrbit();
 
   /* issue line, marquee, hero parallax */
   var dd = ('0' + now.getDate()).slice(-2), mm = ('0' + (now.getMonth() + 1)).slice(-2);
