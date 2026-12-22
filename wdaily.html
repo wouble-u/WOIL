@@ -518,6 +518,43 @@ html,body{overflow-x:hidden;width:100%}
 .layer-dots i{width:7px;height:7px;border-radius:50%;background:rgba(160,225,255,.3);transition:all .25s}
 .layer-dots i.on{background:var(--liquid-cyan);box-shadow:0 0 12px var(--liquid-cyan);transform:scale(1.35)}
 @media (max-width:420px){.orbit-stage .capsule{width:142px}.orbit-stage{height:min(68svh,560px);min-height:420px}}
+
+/* ============ S-wave hero (photo 1 interface, green region only) ============ */
+.swave{position:relative;width:min(100vw,560px);height:min(78svh,680px);min-height:540px;
+  margin:2px calc(50% - min(50vw,280px)) 6px;overflow:hidden;isolation:isolate;--pulse:1;
+  background:radial-gradient(90% 60% at 50% 42%,rgba(60,30,110,.28),transparent 70%),linear-gradient(180deg,rgba(2,2,10,.25),rgba(2,2,10,.72))}
+.swave canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.swave-m{position:absolute;left:50%;top:47%;width:min(46vw,210px);transform:translate(-50%,-50%) scale(var(--pulse));
+  filter:drop-shadow(0 0 14px rgba(190,80,255,.95)) drop-shadow(0 0 42px rgba(150,60,255,.55));pointer-events:none;z-index:3}
+.swave-label{position:absolute;z-index:4;background:none;border:0;cursor:pointer;font-family:var(--sans);
+  color:#f2f6ff;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  padding:14px 10px;text-shadow:0 2px 14px rgba(0,0,0,.9);white-space:nowrap}
+.swave-label small{display:block;font-size:9px;letter-spacing:.3em;color:rgba(220,232,255,.75);margin-top:3px;text-align:left}
+.swave-label:active{color:var(--liquid-gold)}
+.swave-l1{left:2%;top:15%;transform:rotate(-40deg)}
+.swave-l2{right:1%;top:17%;transform:rotate(40deg)}
+.swave-l3{left:3%;bottom:21%;transform:rotate(-40deg)}
+.swave-l4{right:2%;bottom:23%;transform:rotate(40deg)}
+.swave-center{right:6%;top:31%;text-align:left;font-size:15px;letter-spacing:.1em}
+.swave-stat{position:absolute;z-index:4;color:#e8eefc;font-size:11px;font-weight:700;letter-spacing:.14em;
+  text-shadow:0 2px 12px rgba(0,0,0,.9);pointer-events:none}
+.swave-stat small{display:block;font-size:8px;letter-spacing:.28em;color:rgba(220,232,255,.7)}
+.swave-pulses-l{left:7%;top:48%}.swave-pulses-r{right:7%;top:45%}
+.swave-res{right:16%;bottom:13.5%}
+.swave-play{position:absolute;left:50%;bottom:5.5%;transform:translateX(-50%);z-index:5;
+  width:74px;height:74px;border-radius:50%;cursor:pointer;color:#fff;font-size:24px;
+  border:1px solid rgba(220,245,255,.75);
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),rgba(170,220,255,.28) 42%,rgba(90,60,200,.34) 78%,rgba(20,16,60,.55));
+  backdrop-filter:blur(10px) saturate(1.6);-webkit-backdrop-filter:blur(10px) saturate(1.6);
+  box-shadow:0 0 34px rgba(140,210,255,.55),inset 0 2px 8px rgba(255,255,255,.8),inset 0 -14px 24px rgba(40,30,120,.55)}
+.swave-play:active{transform:translateX(-50%) scale(.94)}
+.swave-mode{position:absolute;bottom:4.2%;z-index:5;background:none;border:0;cursor:pointer;
+  font-family:var(--sans);font-size:10px;font-weight:800;letter-spacing:.26em;color:rgba(230,240,255,.85);
+  padding:12px 8px;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.swave-mode.on{color:var(--liquid-cyan)}
+.swave-freq{left:24%}.swave-spatial{right:22%}
+.swave-dimension{left:50%;transform:translateX(-50%);bottom:.4%}
+@media (max-width:420px){.swave{min-height:500px}.swave-label{font-size:10.5px}.swave-center{font-size:13px}}
 </style>
 </head>
 <body>
@@ -529,7 +566,6 @@ html,body{overflow-x:hidden;width:100%}
 
   <!-- HERO -->
   <header class="hero">
-    <div class="hero-bg" id="heroBg" aria-hidden="true"><img id="heroImg" src="/wdaily-assets/hero.jpg" alt=""><canvas id="vortexGL"></canvas></div>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="masthead">
       <div class="brand-block">
@@ -542,7 +578,29 @@ html,body{overflow-x:hidden;width:100%}
     <div class="rail right" aria-hidden="true">MuseMusic <b>✦</b> One Sky <b>✦</b> Every Day</div>
     <div class="hero-mid">
       <p class="issue" id="issueLine">Issue —</p>
-      <div class="sphere-wrap" aria-hidden="true"><canvas id="sphereCanvas"></canvas><div class="sphere-halo"></div></div>
+      <div class="swave" id="swave" aria-label="MuseMusic sonic archive. Tap a song name on the wave to play it.">
+        <canvas id="sphereCanvas" aria-hidden="true"></canvas>
+        <button class="swave-label swave-l1" type="button" data-swave-slot="1"></button>
+        <button class="swave-label swave-l2" type="button" data-swave-slot="2"></button>
+        <button class="swave-label swave-center" type="button" data-swave-slot="0"></button>
+        <button class="swave-label swave-l3" type="button" data-swave-slot="3"></button>
+        <button class="swave-label swave-l4" type="button" data-swave-slot="4"></button>
+        <span class="swave-stat swave-pulses-l">124K<small>PULSES</small></span>
+        <span class="swave-stat swave-pulses-r">124K<small>PULSES</small></span>
+        <span class="swave-stat swave-res">94.6%<small>RESONANCE</small></span>
+        <svg class="swave-m" viewBox="0 0 220 190" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <defs><linearGradient id="swaveMg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8b5cff"/><stop offset=".55" stop-color="#c44dff"/><stop offset="1" stop-color="#ff4dd8"/>
+          </linearGradient></defs>
+          <path d="M28 168 V52 Q28 30 50 34 L118 104" stroke="url(#swaveMg)" stroke-width="13"/>
+          <path d="M132 88 L172 36 Q192 30 192 54 V168" stroke="url(#swaveMg)" stroke-width="13"/>
+          <path d="M62 168 h14 M92 168 v-22 M116 168 v-34 M140 168 v-18" stroke="url(#swaveMg)" stroke-width="11"/>
+        </svg>
+        <button class="swave-play" id="swavePlay" type="button" aria-label="Play or pause">▶</button>
+        <button class="swave-mode swave-freq on" type="button" data-swave-mode="freq">FREQ</button>
+        <button class="swave-mode swave-spatial" type="button" data-swave-mode="spatial">SPATIAL</button>
+        <button class="swave-mode swave-dimension" type="button" data-swave-mode="dimension">DIMENSION</button>
+      </div>
       <h1><span class="daily">MUSEMUSIC</span></h1>
       <p class="tagline"><b>One song. One sky. One vortex.</b><br>Every day.</p>
       <p class="dateline"><span id="dateLine">—</span> · <span class="clock" id="clock">--:--:--</span></p>
@@ -1317,6 +1375,32 @@ function markPlaying(){
     if (unlockedIndex < 0){ requestSong(todayNo); return; }
     if (audio.paused) audio.play(); else audio.pause();
   });
+  /* S-wave hero labels + glass play (same one-ad-one-song flow) */
+  document.querySelectorAll('[data-swave-slot]').forEach(function(el){
+    var slot = Number(el.getAttribute('data-swave-slot'));
+    var n = ((todayNo + slot) % SONGS.length + SONGS.length) % SONGS.length;
+    el.innerHTML = '';
+    el.appendChild(document.createTextNode(SONGS[n].t));
+    if (slot === 0){ var sm = document.createElement('small'); sm.textContent = 'WOUBLEU'; el.appendChild(sm); }
+    el.setAttribute('aria-label', 'Play ' + SONGS[n].t);
+    el.addEventListener('click', function(){ requestSong(n); });
+  });
+  $('swavePlay').addEventListener('click', function(){
+    if (unlockedIndex < 0){ requestSong(todayNo); return; }
+    if (audio.paused) audio.play(); else audio.pause();
+  });
+  function swaveIcon(){ $('swavePlay').textContent = audio.paused ? '▶' : '❚❚'; }
+  audio.addEventListener('play', swaveIcon);
+  audio.addEventListener('pause', swaveIcon);
+  document.querySelectorAll('[data-swave-mode]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var mode = el.getAttribute('data-swave-mode');
+      document.querySelectorAll('[data-swave-mode]').forEach(function(c){ c.classList.toggle('on', c === el); });
+      document.querySelectorAll('.mode-chip').forEach(function(c){
+        if (c.getAttribute('data-mode') === mode) c.click();
+      });
+    });
+  });
   audio.addEventListener('play', markPlaying);
   audio.addEventListener('pause', markPlaying);
   audio.addEventListener('timeupdate', function(){
@@ -1420,8 +1504,8 @@ function markPlaying(){
     }
     function size(){
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var w = cv.clientWidth || 320;
-      cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr);
+      var w = cv.clientWidth || 320, h = cv.clientHeight || 540;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     }
     size();
     window.addEventListener('resize', size);
@@ -1430,102 +1514,77 @@ function markPlaying(){
       requestAnimationFrame(draw);
       if (document.hidden) return;
       var t = (now - t0) / 1000;
-      var W = cv.width, H = cv.height, cx = W / 2, cy = H / 2;
-      var R = Math.min(W, H) * 0.34;
+      var W = cv.width, H = cv.height, cx = W / 2;
       var bass = band(0.01, 0.08), mid = band(0.08, 0.35), treble = band(0.35, 0.8);
       var playing = !audio.paused && analyser;
       if (!playing){ bass = 0.22 + 0.14 * Math.sin(t * 0.9); mid = 0.2 + 0.12 * Math.sin(t * 0.7 + 2);
         treble = 0.16 + 0.1 * Math.sin(t * 1.3 + 4); }
       var speed = vizMode === 'dimension' ? 1.9 : 1;
-      var depth = vizMode === 'dimension' ? 1.5 : 1;
+      if (cv.parentNode) cv.parentNode.style.setProperty('--pulse', (1 + bass * 0.10).toFixed(3));
       ctx.clearRect(0, 0, W, H);
-      /* core glow */
-      var glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.9);
-      glow.addColorStop(0, 'rgba(255,220,150,' + (0.20 + bass * 0.30).toFixed(3) + ')');
-      glow.addColorStop(0.45, 'rgba(120,80,255,' + (0.12 + mid * 0.16).toFixed(3) + ')');
-      glow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, W, H);
-      /* dust stars */
-      for (var i = 0; i < stars.length; i++){
-        var st = stars[i];
-        var sa = st.a + t * 0.02 * speed;
-        var sx = cx + Math.cos(sa) * R * st.r * 1.35, sy = cy + Math.sin(sa) * R * st.r;
+      /* liquid chrome/gold/purple S-wave, flowing top to bottom */
+      function wavePath(off, sway){
         ctx.beginPath();
-        ctx.fillStyle = 'rgba(210,235,255,' + (0.25 + 0.35 * Math.abs(Math.sin(st.tw + t))).toFixed(3) + ')';
-        ctx.arc(sx, sy, st.s * (W / 430), 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (vizMode === 'neural'){
-        var pts = nodes.map(function(nd){
-          var ph = nd.ph + t * 0.35 * speed;
-          var x = Math.sin(nd.th) * Math.cos(ph), y = Math.cos(nd.th), z = Math.sin(nd.th) * Math.sin(ph);
-          var rr = R * (1 + bass * 0.22);
-          return { x: cx + x * rr, y: cy + y * rr * 0.92, z: z };
-        });
-        ctx.lineWidth = Math.max(1, W / 430);
-        for (var a = 0; a < pts.length; a++) for (var b = a + 1; b < pts.length; b++){
-          var dx = pts[a].x - pts[b].x, dy = pts[a].y - pts[b].y;
-          var dd = Math.sqrt(dx * dx + dy * dy);
-          if (dd < R * 0.72){
-            ctx.strokeStyle = 'rgba(110,220,255,' + ((1 - dd / (R * 0.72)) * (0.16 + treble * 0.4)).toFixed(3) + ')';
-            ctx.beginPath(); ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); ctx.stroke();
-          }
+        var steps = 90;
+        for (var k = 0; k <= steps; k++){
+          var u = k / steps;
+          var y = -H * 0.04 + u * H * 1.0;
+          var x = cx + Math.sin(u * Math.PI * 2.05 - 0.85 + Math.sin(t * 0.35 * speed) * 0.22) * W * 0.185 * sway + off;
+          x += Math.sin(u * 9 - t * 1.6 * speed) * W * 0.008 * (0.5 + mid);
+          if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
-        pts.forEach(function(pt, k){
-          ctx.beginPath();
-          ctx.fillStyle = k % 3 === 0 ? 'rgba(255,201,94,.95)' : (k % 3 === 1 ? 'rgba(77,232,255,.95)' : 'rgba(210,140,255,.95)');
-          ctx.arc(pt.x, pt.y, (2 + (pt.z + 1) * 1.8 + treble * 2) * (W / 430), 0, Math.PI * 2);
-          ctx.fill();
-        });
-        return;
       }
-      /* liquid ribbons: three flowing bands = gold bass / cyan mids / purple treble */
-      var bands = [
-        { amp: bass, color: '255,190,80', phase: 0, tilt: 0.55, width: 2.6 },
-        { amp: mid, color: '77,232,255', phase: 2.1, tilt: -0.38, width: 2.2 },
-        { amp: treble, color: '190,110,255', phase: 4.2, tilt: 0.95, width: 1.9 }
+      var grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#e8f2ff'); grad.addColorStop(0.22, '#ffc95e');
+      grad.addColorStop(0.45, '#b45cff'); grad.addColorStop(0.62, '#4de8ff');
+      grad.addColorStop(0.82, '#ffd98a'); grad.addColorStop(1, '#8b5cff');
+      ctx.lineCap = 'round';
+      var baseW = W * 0.30 * (1 + bass * 0.22);
+      wavePath(0, 1);
+      ctx.strokeStyle = grad; ctx.globalAlpha = 0.30; ctx.lineWidth = baseW * 1.35;
+      ctx.shadowColor = 'rgba(180,92,255,.8)'; ctx.shadowBlur = W * 0.09; ctx.stroke();
+      wavePath(0, 1);
+      ctx.globalAlpha = 0.92; ctx.lineWidth = baseW; ctx.shadowBlur = W * 0.045; ctx.stroke();
+      ctx.shadowBlur = 0;
+      /* flowing inner highlights */
+      var hi = [
+        { off: -W * 0.085, col: 'rgba(255,255,255,.85)', w: 0.020, dash: [W * 0.16, W * 0.10], sp: 90 },
+        { off: -W * 0.03, col: 'rgba(255,201,94,.9)', w: 0.030, dash: [W * 0.22, W * 0.14], sp: 130 },
+        { off: W * 0.045, col: 'rgba(77,232,255,.85)', w: 0.024, dash: [W * 0.18, W * 0.12], sp: 105 },
+        { off: W * 0.10, col: 'rgba(220,140,255,.8)', w: 0.018, dash: [W * 0.13, W * 0.09], sp: 75 }
       ];
-      var split = vizMode === 'spatial' ? R * 0.16 : 0;
-      bands.forEach(function(bd, bi){
-        for (var layer = 0; layer < 3; layer++){
-          ctx.beginPath();
-          var steps = 140;
-          for (var k = 0; k <= steps; k++){
-            var u = k / steps, ang = u * Math.PI * 2;
-            var wave = Math.sin(ang * 3 + t * (1.1 + bi * 0.35) * speed + bd.phase + layer * 0.7) * 0.16
-                     + Math.sin(ang * 5 - t * 1.7 * speed + bd.phase) * 0.08;
-            var rr = R * (0.92 + layer * 0.07) * (1 + wave * (0.35 + bd.amp * 1.5) * depth + bd.amp * 0.18);
-            var x = cx + Math.cos(ang) * rr + (bi - 1) * split;
-            var y = cy + Math.sin(ang) * rr * (0.78 + bd.tilt * 0.16) +
-                    Math.cos(ang + bd.phase) * R * bd.tilt * 0.22;
-            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.closePath();
-          ctx.strokeStyle = 'rgba(' + bd.color + ',' + (0.75 - layer * 0.22).toFixed(2) + ')';
-          ctx.lineWidth = bd.width * (W / 430) * (1 + bd.amp * 1.4);
-          ctx.shadowColor = 'rgba(' + bd.color + ',0.85)';
-          ctx.shadowBlur = 16 * (W / 430) * (0.6 + bd.amp);
-          ctx.stroke();
-          ctx.shadowBlur = 0;
-        }
+      hi.forEach(function(h){
+        wavePath(h.off * (1 + treble * 0.4), 1);
+        ctx.strokeStyle = h.col; ctx.globalAlpha = 0.75;
+        ctx.lineWidth = Math.max(1.5, W * h.w * (1 + mid * 0.7));
+        ctx.setLineDash(h.dash); ctx.lineDashOffset = -t * h.sp * speed * (W / 430);
+        ctx.stroke(); ctx.setLineDash([]);
       });
-      /* FREQ ring bars */
-      if (vizMode === 'freq' && analyser && !audio.paused){
-        analyser.getByteFrequencyData(freqData);
-        var bars = 72;
-        for (var k2 = 0; k2 < bars; k2++){
-          var v = freqData[Math.floor(k2 / bars * freqData.length * 0.72)] / 255;
-          var ang2 = k2 / bars * Math.PI * 2 + t * 0.12;
-          var r1 = R * 1.18, r2 = r1 + v * R * 0.42;
-          ctx.beginPath();
-          ctx.strokeStyle = k2 % 3 === 0 ? 'rgba(255,201,94,.9)' : (k2 % 3 === 1 ? 'rgba(77,232,255,.9)' : 'rgba(210,140,255,.9)');
-          ctx.lineWidth = Math.max(1.4, W / 300);
-          ctx.moveTo(cx + Math.cos(ang2) * r1, cy + Math.sin(ang2) * r1);
-          ctx.lineTo(cx + Math.cos(ang2) * r2, cy + Math.sin(ang2) * r2);
-          ctx.stroke();
-        }
+      ctx.globalAlpha = 1;
+      /* sparkles along the wave */
+      for (var i = 0; i < stars.length; i++){
+        var st = stars[i], u2 = (st.r - 0.55) / 0.5;
+        var sx = cx + Math.sin(u2 * Math.PI * 2.05 - 0.85) * W * 0.185 + Math.cos(st.a) * W * 0.16;
+        var sy = u2 * H * 0.92;
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(225,240,255,' + (0.18 + 0.4 * Math.abs(Math.sin(st.tw + t))).toFixed(3) + ')';
+        ctx.arc(sx, sy, st.s * (W / 430), 0, Math.PI * 2); ctx.fill();
       }
+      /* chrome horizon line through the glass play button */
+      ctx.beginPath();
+      for (var k2 = 0; k2 <= 80; k2++){
+        var u3 = k2 / 80, x3 = u3 * W;
+        var y3 = H * 0.905 + Math.sin(u3 * Math.PI * 6 - t * 2.2 * speed) * H * 0.006 * (0.6 + bass)
+               - Math.pow(Math.abs(u3 - 0.5) * 2, 3) * H * 0.035;
+        if (k2 === 0) ctx.moveTo(x3, y3); else ctx.lineTo(x3, y3);
+      }
+      var hg = ctx.createLinearGradient(0, 0, W, 0);
+      hg.addColorStop(0, 'rgba(200,230,255,0)'); hg.addColorStop(0.25, 'rgba(220,245,255,.9)');
+      hg.addColorStop(0.5, 'rgba(180,220,255,1)'); hg.addColorStop(0.75, 'rgba(220,245,255,.9)');
+      hg.addColorStop(1, 'rgba(200,230,255,0)');
+      ctx.strokeStyle = hg; ctx.lineWidth = Math.max(1.6, W * 0.006);
+      ctx.shadowColor = 'rgba(140,210,255,.9)'; ctx.shadowBlur = 12 * (W / 430);
+      ctx.stroke(); ctx.shadowBlur = 0;
     }
     requestAnimationFrame(draw);
   })();
