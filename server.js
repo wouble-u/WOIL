@@ -293,6 +293,14 @@ const server = http.createServer((req, res) => {
       res.writeHead(200); return res.end(html);
     } catch (e) { res.writeHead(500); return res.end('wdaily unavailable'); }
   }
+  if (req.method === 'GET' && p === '/sw.js') {
+    try {
+      const sw = require('fs').readFileSync(require('path').join(__dirname, 'sw.js'), 'utf8');
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.writeHead(200); return res.end(sw);
+    } catch (e) { res.writeHead(500); return res.end('sw unavailable'); }
+  }
   if (req.method === 'GET' && p === '/musemusic-ad') {
     // Ad frame: in-page banner tag ONLY, inside iframe sandboxed
     // allow-scripts (no popups, no top-navigation, no same-origin)
