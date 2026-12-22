@@ -313,7 +313,7 @@ const server = http.createServer((req, res) => {
       '<meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<title>Advertisement</title>' +
       '<style>body{margin:0;background:#0a0818;color:#a79fc0;font:600 14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:20px;overflow:hidden}</style>' +
-      '<script>(function(s){s.dataset.zone=\'12516575\';s.src=\'https://nap5k.com/tag.min.js\';})([document.documentElement,document.body].filter(Boolean).pop().appendChild(document.createElement(\'script\')));</' + 'script>' +
+      '<script src="https://nap5k.com/tag.min.js" data-zone="12544557" async data-cfasync="false"></' + 'script>' +
       '</head><body><div>Advertisement<br><span style="font-weight:400">Your song starts when the timer ends.</span></div>' +
       '<script>document.addEventListener(\'click\',function(e){e.preventDefault();e.stopPropagation();},true);</' + 'script>' +
       '</body></html>');
