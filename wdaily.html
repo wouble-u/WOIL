@@ -15,7 +15,6 @@
 <meta name="twitter:description" content="One song. One sky. One vortex. Every day.">
 <meta name="twitter:image" content="https://woil-bridge.onrender.com/wdaily-assets/hero.jpg">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src='//libtl.com/sdk.js' data-zone='12516575' data-sdk='show_12516575'></script>
 <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -931,148 +930,74 @@ if (typeof document !== 'undefined') (function(){
   }
   function showSongAd(){
     var inTelegram = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
-    var attempt = null;
     if (inTelegram && window.Adsgram && typeof window.Adsgram.init === 'function'){
-      try { attempt = window.Adsgram.init({ blockId: '66356' }).show(); }
-      catch (e) { attempt = null; }
+      try { return Promise.resolve(window.Adsgram.init({ blockId: '66356' }).show()).then(function(){return true;},function(){return false;}); }
+      catch (e) {}
     }
-    if (!attempt){
-      if (typeof window.show_12516575 !== 'function') return Promise.resolve(false);
-      try { attempt = window.show_12516575(); } catch (e) { return Promise.resolve(false); }
-    }
-    /* Finish on whichever comes first: SDK promise settles (ad watched,
-       closed with X, skipped or failed), the ad overlay disappears from
-       the page, the listener returns to this tab, or a safety timeout.
-       The song then starts automatically — the listener never has to
-       tap the ad to get out of it. */
+    /* OWN OVERLAY, OWN TIMER (2026-12-21 second hijack fix): the Monetag
+       rewarded SDK no longer runs in this page at all. It loads only
+       inside /musemusic-ad, in an iframe sandboxed WITHOUT
+       allow-top-navigation and WITHOUT allow-popups, inside our overlay.
+       The creative can navigate only inside its own box; it cannot
+       replace MuseMusic, open tabs, or trap the listener. Our visible
+       5s countdown enables the close button; at 8s the overlay closes
+       by itself. Back during the ad closes the overlay only. Then the
+       selected song auto-plays on this same MuseMusic page. */
     return new Promise(function(resolve){
-      var done = false, sawOverlay = false, started = Date.now();
-      var before = new Set(document.body.children);
+      var done = false;
+      var overlay = document.createElement('div');
+      overlay.id = 'musemusicAdOverlay';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(3,2,8,.97);display:flex;flex-direction:column';
+      var bar = document.createElement('div');
+      bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px';
+      var label = document.createElement('div');
+      label.style.cssText = 'color:#fff3c4;font:700 15px Manrope,system-ui,sans-serif';
+      label.textContent = 'Your song starts in 5…';
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.textContent = '✕ Back to music';
+      closeBtn.disabled = true;
+      closeBtn.style.cssText = 'padding:12px 18px;border-radius:999px;border:1px solid rgba(232,193,90,.8);background:rgba(20,16,40,.95);color:#fff3c4;font:700 14px Manrope,system-ui,sans-serif;opacity:.45';
+      bar.appendChild(label); bar.appendChild(closeBtn);
+      var frame = document.createElement('iframe');
+      frame.title = 'Advertisement';
+      frame.setAttribute('sandbox', 'allow-scripts allow-forms');
+      frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+      frame.style.cssText = 'flex:1;width:100%;border:0;background:#0a0818';
+      frame.src = '/musemusic-ad';
+      overlay.appendChild(bar); overlay.appendChild(frame);
+      document.body.appendChild(overlay);
+      document.documentElement.style.overflow = 'hidden';
+      try { history.pushState({ musemusicAd: true }, '', location.href); } catch (e) {}
+      var secs = 5;
+      var tick = setInterval(function(){
+        secs--;
+        if (secs > 0) label.textContent = 'Your song starts in ' + secs + '…';
+        else {
+          clearInterval(tick);
+          label.textContent = 'Your song is ready';
+          closeBtn.disabled = false;
+          closeBtn.style.opacity = '1';
+          closeBtn.style.cursor = 'pointer';
+        }
+      }, 1000);
       function finish(v){
         if (done) return;
         done = true;
-        try { observer.disconnect(); } catch (e) {}
-        document.removeEventListener('visibilitychange', onReturn);
-        window.removeEventListener('focus', onReturn);
-        window.removeEventListener('pageshow', onReturn);
-        document.removeEventListener('click', onAdClick, true);
+        clearInterval(tick); clearTimeout(autoClose);
         window.removeEventListener('popstate', onPop);
-        clearInterval(poll);
-        try { clearTimeout(closeTimer); } catch (e) {}
-        try { closeBtn.remove(); } catch (e) {}
-        /* Return to MuseMusic: if the SDK left its overlay on screen
-           after the ad ended, clear only the nodes the ad added, so
-           the listener lands back on the player + playlist. */
-        setTimeout(function(){
-          for (var i = document.body.children.length - 1; i >= 0; i--){
-            var el = document.body.children[i];
-            if (!before.has(el) && el.tagName !== 'SCRIPT'){
-              try { el.remove(); } catch (e) {}
-            }
-          }
-        }, 250);
+        try { overlay.remove(); } catch (e) {}
+        document.documentElement.style.overflow = '';
         resolve(v);
       }
-      /* An ad click must never take the listener away from MuseMusic:
-         advertiser pages open in a new tab, this page stays, the song
-         starts here and the playlist is in view on return. */
-      function onAdClick(ev){
-        var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
-        if (!a) return;
-        var href = a.getAttribute('href') || '';
-        if (!/^https?:\/\//i.test(href)) return;
-        if (href.indexOf(location.origin) === 0) return;
-        ev.preventDefault();
-        ev.stopPropagation();
-        try { window.open(href, '_blank', 'noopener'); } catch (e) {}
-        setTimeout(function(){ finish(true); }, 600);
-      }
-      document.addEventListener('click', onAdClick, true);
-      function overlayPresent(){
-        for (var i = 0; i < document.body.children.length; i++){
-          var el = document.body.children[i];
-          if (!before.has(el) && el.tagName !== 'SCRIPT') return true;
-        }
-        return false;
-      }
-      /* CONTAINMENT (2026-12-21 hijack fix): the ad creative runs in a
-         cross-origin iframe whose Continue button navigated THIS page
-         through a deceptive funnel and the listener never came back.
-         Sandbox every iframe the SDK injects WITHOUT
-         allow-top-navigation: the ad still displays and counts, its
-         clicks can only open a separate popup tab, and it can never
-         replace MuseMusic in this tab/webview. */
-      function containAdFrames(root){
-        var frames = [];
-        if (root && root.tagName === 'IFRAME') frames.push(root);
-        if (root && root.querySelectorAll) root.querySelectorAll('iframe').forEach(function(f){ frames.push(f); });
-        frames.forEach(function(f){
-          var want = 'allow-scripts allow-same-origin allow-popups allow-forms';
-          if (f.getAttribute('sandbox') !== want){
-            try { f.setAttribute('sandbox', want); } catch (e) {}
-          }
-        });
-      }
-      var observer = new MutationObserver(function(muts){
-        muts.forEach(function(m){
-          m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) containAdFrames(n); });
-        });
-        containAdFrames(document.body);
-        /* Force any advertiser link the SDK injects into a new tab. */
-        document.querySelectorAll('a[href^="http"]').forEach(function(a){
-          if (a.href.indexOf(location.origin) !== 0){
-            a.target = '_blank';
-            a.rel = 'noopener';
-          }
-        });
-        if (overlayPresent()) sawOverlay = true;
-        else if (sawOverlay) finish(true);
-      });
-      try { observer.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
-      containAdFrames(document.body);
-      /* Our own escape hatch, always above the ad: after a few seconds
-         the listener can close the ad and land back on the music.
-         Deceptive creatives hide their X behind Continue; ours cannot
-         be hidden. */
-      var closeBtn = document.createElement('button');
-      closeBtn.type = 'button';
-      closeBtn.textContent = '\u2715 Back to music';
-      closeBtn.setAttribute('aria-label', 'Close ad and return to MuseMusic');
-      closeBtn.style.cssText = 'position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2147483647;' +
-        'padding:12px 18px;border-radius:999px;border:1px solid rgba(232,193,90,.8);cursor:pointer;' +
-        'background:rgba(3,2,8,.88);color:#fff3c4;font:700 14px Manrope,system-ui,sans-serif;' +
-        'box-shadow:0 8px 28px rgba(0,0,0,.6);display:none';
-      closeBtn.addEventListener('click', function(ev){
-        ev.preventDefault(); ev.stopPropagation(); finish(true);
-      }, true);
-      document.body.appendChild(closeBtn);
-      before.add(closeBtn);
-      var closeTimer = setTimeout(function(){ closeBtn.style.display = 'block'; }, 6000);
-      /* Back-button guard: a history entry for the ad moment, so Back
-         during/after the ad lands on MuseMusic with the song playing
-         instead of leaving the listener in the advertiser funnel. */
-      try { history.pushState({ musemusicAd: true }, '', location.href); } catch (e) {}
       function onPop(){ finish(true); }
       window.addEventListener('popstate', onPop);
-      var poll = setInterval(function(){
-        if (overlayPresent()) sawOverlay = true;
-        else if (sawOverlay) finish(true);
-      }, 400);
-      function onReturn(){
-        /* Back on MuseMusic (e.g. ad opened another tab): if the ad had
-           its time or its overlay is gone, start the song now. */
-        if (document.hidden) return;
-        if (sawOverlay && !overlayPresent()) finish(true);
-        else if (Date.now() - started > 20000) finish(true);
-      }
-      document.addEventListener('visibilitychange', onReturn);
-      window.addEventListener('focus', onReturn);
-      window.addEventListener('pageshow', onReturn);
-      Promise.resolve(attempt).then(function(){ finish(true); }, function(){ finish(false); });
-      setTimeout(function(){ finish(false); }, 30000);
+      closeBtn.addEventListener('click', function(){ if (!closeBtn.disabled) finish(true); });
+      var autoClose = setTimeout(function(){ finish(true); }, 8000);
     });
   }
-  function markPlaying(){
+  
+function markPlaying(){
     document.querySelectorAll('[data-song-index]').forEach(function(row){
       row.classList.toggle('playing', Number(row.getAttribute('data-song-index')) === unlockedIndex && !audio.paused);
     });
