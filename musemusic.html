@@ -1341,7 +1341,7 @@ if (typeof document !== 'undefined') (function(){
       bar.appendChild(label); bar.appendChild(closeBtn);
       var frame = document.createElement('iframe');
       frame.title = 'Advertisement';
-      frame.setAttribute('sandbox', 'allow-scripts allow-forms');
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms');
       frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
       frame.style.cssText = 'flex:1;width:100%;border:0;background:#0a0818';
       frame.src = 'musemusic-ad.html';
