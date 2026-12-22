@@ -294,18 +294,20 @@ const server = http.createServer((req, res) => {
     } catch (e) { res.writeHead(500); return res.end('wdaily unavailable'); }
   }
   if (req.method === 'GET' && p === '/musemusic-ad') {
-    // Ad frame: Monetag SDK runs ONLY here, inside a sandboxed iframe
-    // (no allow-top-navigation, no allow-popups) in MuseMusic's overlay.
+    // Ad frame: in-page banner tag ONLY, inside iframe sandboxed
+    // allow-scripts (no popups, no top-navigation, no same-origin)
+    // plus a parent click shield. Telegram rewarded SDK removed:
+    // it opened endless external ads and trapped the back button.
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
     res.writeHead(200);
     return res.end('<!DOCTYPE html><html><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<title>Advertisement</title>' +
-      '<script src="//libtl.com/sdk.js" data-zone="12516575" data-sdk="show_12516575"></' + 'script>' +
-      '<style>body{margin:0;background:#0a0818;color:#a79fc0;font:600 14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:20px}</style>' +
+      '<style>body{margin:0;background:#0a0818;color:#a79fc0;font:600 14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:20px;overflow:hidden}</style>' +
+      '<script>(function(s){s.dataset.zone=\'12516575\';s.src=\'https://nap5k.com/tag.min.js\';})([document.documentElement,document.body].filter(Boolean).pop().appendChild(document.createElement(\'script\')));</' + 'script>' +
       '</head><body><div>Advertisement<br><span style="font-weight:400">Your song starts when the timer ends.</span></div>' +
-      '<script>(function(){function go(){if(typeof window.show_12516575==="function"){try{window.show_12516575();}catch(e){}}else{setTimeout(go,300);}}go();})();</' + 'script>' +
+      '<script>document.addEventListener(\'click\',function(e){e.preventDefault();e.stopPropagation();},true);</' + 'script>' +
       '</body></html>');
   }
   if (req.method === 'GET' && p.startsWith('/wdaily-songs/')) {

@@ -1315,7 +1315,7 @@ if (typeof document !== 'undefined') (function(){
       catch (e) {}
     }
     /* OWN OVERLAY, OWN TIMER (2026-12-21 second hijack fix): the Monetag
-       rewarded SDK no longer runs in this page at all. It loads only
+       Telegram rewarded SDK removed; in-page banner only in this page at all. It loads only
        inside /musemusic-ad, in an iframe sandboxed WITHOUT
        allow-top-navigation and WITHOUT allow-popups, inside our overlay.
        The creative can navigate only inside its own box; it cannot
@@ -1341,11 +1341,19 @@ if (typeof document !== 'undefined') (function(){
       bar.appendChild(label); bar.appendChild(closeBtn);
       var frame = document.createElement('iframe');
       frame.title = 'Advertisement';
-      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms');
+      frame.setAttribute('sandbox', 'allow-scripts');
       frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
       frame.style.cssText = 'flex:1;width:100%;border:0;background:#0a0818';
       frame.src = 'musemusic-ad.html';
-      overlay.appendChild(bar); overlay.appendChild(frame);
+      var adWrap = document.createElement('div');
+      adWrap.style.cssText = 'position:relative;flex:1;display:flex';
+      frame.style.cssText = 'flex:1;width:100%;border:0;background:#0a0818';
+      var shield = document.createElement('div');
+      shield.setAttribute('aria-hidden','true');
+      shield.style.cssText = 'position:absolute;inset:0;z-index:2;background:transparent;touch-action:none';
+      shield.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); }, true);
+      adWrap.appendChild(frame); adWrap.appendChild(shield);
+      overlay.appendChild(bar); overlay.appendChild(adWrap);
       document.body.appendChild(overlay);
       document.documentElement.style.overflow = 'hidden';
       try { history.pushState({ musemusicAd: true }, '', location.href); } catch (e) {}
