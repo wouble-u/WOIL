@@ -1298,16 +1298,13 @@ if (typeof document !== 'undefined') (function(){
      ends the song starts by itself — no tap on the ad, no tap on play. */
   function primeAudio(n){
     try {
-      window.__b64url('wdaily-songs/' + SONGS[n].f + '.m4a','audio/mp4');
-      audio.muted = true;
-      var pr = audio.play();
-      if (pr && pr.then) pr.then(function(){
-        audio.pause();
-        try { audio.currentTime = 0; } catch (e) {}
-        audio.muted = false;
-      }).catch(function(){ audio.muted = false; });
-      else { audio.pause(); audio.muted = false; }
-    } catch (e) { audio.muted = false; }
+      audio.dataset.song = 'wdaily-songs/' + SONGS[n].f + '.m4a';
+      audio.muted = true; audio.volume = 0;
+      window.__b64url(audio.dataset.song,'audio/mp4').then(function(u){
+        audio.src = u; audio.muted = true; audio.volume = 0;
+        var pr = audio.play(); if (pr && pr.catch) pr.catch(function(){});
+      });
+    } catch (e) {}
   }
   /* ---------- Monetag In-Page Push zone 12544557 (2026-12-22) ----------
      Tag sits unmodified in <head>; banners render naturally.
@@ -1322,7 +1319,6 @@ if (typeof document !== 'undefined') (function(){
     return new Promise(function(resolve){
       var done = false;
       function finish(v){ if (!done){ done = true; resolve(v); } }
-      try { audio.pause(); } catch (e) {}
       fallbackOverlay(finish);
     });
   }
@@ -1366,7 +1362,7 @@ if (typeof document !== 'undefined') (function(){
       closed = true;
       clearInterval(tick); clearTimeout(autoClose);
       window.removeEventListener('popstate', onPop);
-      try { overlay.remove(); } catch (e) {}
+      overlay.style.display='none'; overlay.style.pointerEvents='none'; try { overlay.remove(); } catch (e) {}
       document.documentElement.style.overflow = '';
       finish(v);
     }
@@ -1389,12 +1385,12 @@ function markPlaying(){
       audio.dataset.song = want;
       window.__b64url(want,'audio/mp4').then(function(u){
         if (audio.dataset.song !== want) return;
-        audio.src = u; audio.muted = false;
+        audio.src = u; audio.muted = false; audio.volume = 1;
         var pp = audio.play(); if (pp && pp.catch) pp.catch(function(){});
       });
     }
-    audio.muted = false;
-    try { if (audio.currentTime > 0.5) audio.currentTime = 0; } catch (e) {}
+    try { audio.currentTime = 0; } catch (e) {}
+    audio.muted = false; audio.volume = 1;
     $('npTitle').textContent = songObj.t;
     $('npState').textContent = 'Playing here — one ad, one song.';
     var pr = audio.play();

@@ -1262,17 +1262,15 @@ if (typeof document !== 'undefined') (function(){
      during a user gesture. Muted play+pause unlocks it, so when the ad
      ends the song starts by itself — no tap on the ad, no tap on play. */
   function primeAudio(n){
+    /* Keep the element actually PLAYING (muted) through the ad:
+       iOS blocks a delayed play() after pause, but unmuting an
+       already-playing element needs no new gesture. */
     try {
       audio.src = '/wdaily-songs/' + SONGS[n].f + '.m4a';
-      audio.muted = true;
+      audio.muted = true; audio.volume = 0;
       var pr = audio.play();
-      if (pr && pr.then) pr.then(function(){
-        audio.pause();
-        try { audio.currentTime = 0; } catch (e) {}
-        audio.muted = false;
-      }).catch(function(){ audio.muted = false; });
-      else { audio.pause(); audio.muted = false; }
-    } catch (e) { audio.muted = false; }
+      if (pr && pr.catch) pr.catch(function(){});
+    } catch (e) {}
   }
   /* ---------- Monetag In-Page Push zone 12544557 (2026-12-22) ----------
      Tag sits unmodified in <head>; banners render naturally.
@@ -1287,7 +1285,6 @@ if (typeof document !== 'undefined') (function(){
     return new Promise(function(resolve){
       var done = false;
       function finish(v){ if (!done){ done = true; resolve(v); } }
-      try { audio.pause(); } catch (e) {}
       fallbackOverlay(finish);
     });
   }
@@ -1331,7 +1328,7 @@ if (typeof document !== 'undefined') (function(){
       closed = true;
       clearInterval(tick); clearTimeout(autoClose);
       window.removeEventListener('popstate', onPop);
-      try { overlay.remove(); } catch (e) {}
+      overlay.style.display='none'; overlay.style.pointerEvents='none'; try { overlay.remove(); } catch (e) {}
       document.documentElement.style.overflow = '';
       finish(v);
     }
@@ -1351,8 +1348,8 @@ function markPlaying(){
     unlockedIndex = n;
     var want = '/wdaily-songs/' + songObj.f + '.m4a';
     if (!audio.src || audio.src.indexOf(want) === -1) audio.src = want;
-    audio.muted = false;
-    try { if (audio.currentTime > 0.5) audio.currentTime = 0; } catch (e) {}
+    try { audio.currentTime = 0; } catch (e) {}
+    audio.muted = false; audio.volume = 1;
     $('npTitle').textContent = songObj.t;
     $('npState').textContent = 'Playing here — one ad, one song.';
     var pr = audio.play();
