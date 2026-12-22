@@ -250,6 +250,13 @@ const server = http.createServer((req, res) => {
   const p = url.pathname;
 
   if (req.method === 'GET' && p === '/') {
+    if ((req.headers.host || '').toLowerCase().startsWith('musemusic')) {
+      try {
+        const html = require('fs').readFileSync(require('path').join(__dirname, 'wdaily.html'), 'utf8');
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.writeHead(200); return res.end(html);
+      } catch (e) { res.writeHead(500); return res.end('musemusic unavailable'); }
+    }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.writeHead(200); return res.end(landingPage());
   }
