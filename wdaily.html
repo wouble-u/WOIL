@@ -519,42 +519,30 @@ html,body{overflow-x:hidden;width:100%}
 .layer-dots i.on{background:var(--liquid-cyan);box-shadow:0 0 12px var(--liquid-cyan);transform:scale(1.35)}
 @media (max-width:420px){.orbit-stage .capsule{width:142px}.orbit-stage{height:min(68svh,560px);min-height:420px}}
 
-/* ============ S-wave hero (photo 1 interface, green region only) ============ */
-.swave{position:relative;width:min(100vw,560px);height:min(78svh,680px);min-height:540px;
-  margin:2px calc(50% - min(50vw,280px)) 6px;overflow:hidden;isolation:isolate;--pulse:1;
-  background:radial-gradient(90% 60% at 50% 42%,rgba(60,30,110,.28),transparent 70%),linear-gradient(180deg,rgba(2,2,10,.25),rgba(2,2,10,.72))}
-.swave canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.swave-m{position:absolute;left:50%;top:47%;width:min(46vw,210px);transform:translate(-50%,-50%) scale(var(--pulse));
-  filter:drop-shadow(0 0 14px rgba(190,80,255,.95)) drop-shadow(0 0 42px rgba(150,60,255,.55));pointer-events:none;z-index:3}
-.swave-label{position:absolute;z-index:4;background:none;border:0;cursor:pointer;font-family:var(--sans);
-  color:#f2f6ff;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
-  padding:14px 10px;text-shadow:0 2px 14px rgba(0,0,0,.9);white-space:nowrap}
-.swave-label small{display:block;font-size:9px;letter-spacing:.3em;color:rgba(220,232,255,.75);margin-top:3px;text-align:left}
-.swave-label:active{color:var(--liquid-gold)}
-.swave-l1{left:2%;top:15%;transform:rotate(-40deg)}
-.swave-l2{right:1%;top:17%;transform:rotate(40deg)}
-.swave-l3{left:3%;bottom:21%;transform:rotate(-40deg)}
-.swave-l4{right:2%;bottom:23%;transform:rotate(40deg)}
-.swave-center{right:6%;top:31%;text-align:left;font-size:15px;letter-spacing:.1em}
-.swave-stat{position:absolute;z-index:4;color:#e8eefc;font-size:11px;font-weight:700;letter-spacing:.14em;
-  text-shadow:0 2px 12px rgba(0,0,0,.9);pointer-events:none}
-.swave-stat small{display:block;font-size:8px;letter-spacing:.28em;color:rgba(220,232,255,.7)}
-.swave-pulses-l{left:7%;top:48%}.swave-pulses-r{right:7%;top:45%}
-.swave-res{right:16%;bottom:13.5%}
-.swave-play{position:absolute;left:50%;bottom:5.5%;transform:translateX(-50%);z-index:5;
-  width:74px;height:74px;border-radius:50%;cursor:pointer;color:#fff;font-size:24px;
-  border:1px solid rgba(220,245,255,.75);
-  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),rgba(170,220,255,.28) 42%,rgba(90,60,200,.34) 78%,rgba(20,16,60,.55));
-  backdrop-filter:blur(10px) saturate(1.6);-webkit-backdrop-filter:blur(10px) saturate(1.6);
-  box-shadow:0 0 34px rgba(140,210,255,.55),inset 0 2px 8px rgba(255,255,255,.8),inset 0 -14px 24px rgba(40,30,120,.55)}
-.swave-play:active{transform:translateX(-50%) scale(.94)}
-.swave-mode{position:absolute;bottom:4.2%;z-index:5;background:none;border:0;cursor:pointer;
-  font-family:var(--sans);font-size:10px;font-weight:800;letter-spacing:.26em;color:rgba(230,240,255,.85);
-  padding:12px 8px;text-shadow:0 2px 12px rgba(0,0,0,.9)}
-.swave-mode.on{color:var(--liquid-cyan)}
-.swave-freq{left:24%}.swave-spatial{right:22%}
-.swave-dimension{left:50%;transform:translateX(-50%);bottom:.4%}
-@media (max-width:420px){.swave{min-height:500px}.swave-label{font-size:10.5px}.swave-center{font-size:13px}}
+/* ============ MuseMusic hero: photo 1 exactly, tap hotspots ============ */
+.swave{position:relative;width:min(100vw,480px);aspect-ratio:432/936;max-height:92svh;
+  margin:0 calc(50% - min(50vw,240px)) 6px;overflow:hidden;isolation:isolate;background:#05060c}
+.swave-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+  animation:swaveZoom 28s ease-in-out infinite alternate}
+@keyframes swaveZoom{from{transform:scale(1)}to{transform:scale(1.045)}}
+.swave-shine{position:absolute;inset:-20% -60%;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:.35;
+  background:linear-gradient(115deg,transparent 42%,rgba(255,240,210,.20) 50%,transparent 58%);
+  animation:swaveShine 9s ease-in-out infinite}
+@keyframes swaveShine{0%,100%{transform:translateX(-35%)}50%{transform:translateX(35%)}}
+.swave-hot{position:absolute;z-index:4;background:transparent;border:0;cursor:pointer;padding:0;
+  color:transparent;font-size:0;-webkit-tap-highlight-color:transparent}
+.swave-hot:active{background:rgba(190,120,255,.14)}
+.swave-l1{left:4%;top:19%;width:46%;height:11%;transform:rotate(-42deg)}
+.swave-l2{right:2%;top:20%;width:42%;height:11%;transform:rotate(42deg)}
+.swave-center{right:4%;top:32%;width:48%;height:8%}
+.swave-l3{left:4%;bottom:20%;width:44%;height:11%;transform:rotate(-42deg)}
+.swave-l4{right:2%;bottom:20%;width:44%;height:11%;transform:rotate(42deg)}
+.swave-mhot{left:27%;top:39%;width:46%;height:20%}
+.swave-play{left:41%;bottom:4.5%;width:18%;height:9%;border-radius:50%}
+.swave-freq{left:22%;bottom:1.5%;width:18%;height:5%}
+.swave-spatial{right:20%;bottom:1.5%;width:18%;height:5%}
+.swave-dimension{left:40%;bottom:0;width:20%;height:4%}
+@media (prefers-reduced-motion:reduce){.swave-img,.swave-shine{animation:none}}
 </style>
 </head>
 <body>
@@ -579,27 +567,18 @@ html,body{overflow-x:hidden;width:100%}
     <div class="hero-mid">
       <p class="issue" id="issueLine">Issue —</p>
       <div class="swave" id="swave" aria-label="MuseMusic sonic archive. Tap a song name on the wave to play it.">
-        <canvas id="sphereCanvas" aria-hidden="true"></canvas>
-        <button class="swave-label swave-l1" type="button" data-swave-slot="1"></button>
-        <button class="swave-label swave-l2" type="button" data-swave-slot="2"></button>
-        <button class="swave-label swave-center" type="button" data-swave-slot="0"></button>
-        <button class="swave-label swave-l3" type="button" data-swave-slot="3"></button>
-        <button class="swave-label swave-l4" type="button" data-swave-slot="4"></button>
-        <span class="swave-stat swave-pulses-l">124K<small>PULSES</small></span>
-        <span class="swave-stat swave-pulses-r">124K<small>PULSES</small></span>
-        <span class="swave-stat swave-res">94.6%<small>RESONANCE</small></span>
-        <svg class="swave-m" viewBox="0 0 220 190" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <defs><linearGradient id="swaveMg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#8b5cff"/><stop offset=".55" stop-color="#c44dff"/><stop offset="1" stop-color="#ff4dd8"/>
-          </linearGradient></defs>
-          <path d="M28 168 V52 Q28 30 50 34 L118 104" stroke="url(#swaveMg)" stroke-width="13"/>
-          <path d="M132 88 L172 36 Q192 30 192 54 V168" stroke="url(#swaveMg)" stroke-width="13"/>
-          <path d="M62 168 h14 M92 168 v-22 M116 168 v-34 M140 168 v-18" stroke="url(#swaveMg)" stroke-width="11"/>
-        </svg>
-        <button class="swave-play" id="swavePlay" type="button" aria-label="Play or pause">▶</button>
-        <button class="swave-mode swave-freq on" type="button" data-swave-mode="freq">FREQ</button>
-        <button class="swave-mode swave-spatial" type="button" data-swave-mode="spatial">SPATIAL</button>
-        <button class="swave-mode swave-dimension" type="button" data-swave-mode="dimension">DIMENSION</button>
+        <img class="swave-img" src="/wdaily-assets/musemusic-hero.jpg" alt="woubleu — MuseMusic sonic archive, liquid chrome wave with neon M">
+        <div class="swave-shine" aria-hidden="true"></div>
+        <button class="swave-hot swave-l1" type="button" data-swave-slot="1"></button>
+        <button class="swave-hot swave-l2" type="button" data-swave-slot="2"></button>
+        <button class="swave-hot swave-center" type="button" data-swave-slot="0"></button>
+        <button class="swave-hot swave-l3" type="button" data-swave-slot="3"></button>
+        <button class="swave-hot swave-l4" type="button" data-swave-slot="4"></button>
+        <button class="swave-hot swave-mhot" id="swaveM" type="button" aria-label="Play or pause"></button>
+        <button class="swave-hot swave-play" id="swavePlay" type="button" aria-label="Play or pause"></button>
+        <button class="swave-hot swave-freq on" type="button" data-swave-mode="freq" aria-label="Freq mode"></button>
+        <button class="swave-hot swave-spatial" type="button" data-swave-mode="spatial" aria-label="Spatial mode"></button>
+        <button class="swave-hot swave-dimension" type="button" data-swave-mode="dimension" aria-label="Dimension mode"></button>
       </div>
       <h1><span class="daily">MUSEMUSIC</span></h1>
       <p class="tagline"><b>One song. One sky. One vortex.</b><br>Every day.</p>
@@ -1379,9 +1358,6 @@ function markPlaying(){
   document.querySelectorAll('[data-swave-slot]').forEach(function(el){
     var slot = Number(el.getAttribute('data-swave-slot'));
     var n = ((todayNo + slot) % SONGS.length + SONGS.length) % SONGS.length;
-    el.innerHTML = '';
-    el.appendChild(document.createTextNode(SONGS[n].t));
-    if (slot === 0){ var sm = document.createElement('small'); sm.textContent = 'WOUBLEU'; el.appendChild(sm); }
     el.setAttribute('aria-label', 'Play ' + SONGS[n].t);
     el.addEventListener('click', function(){ requestSong(n); });
   });
@@ -1389,7 +1365,7 @@ function markPlaying(){
     if (unlockedIndex < 0){ requestSong(todayNo); return; }
     if (audio.paused) audio.play(); else audio.pause();
   });
-  function swaveIcon(){ $('swavePlay').textContent = audio.paused ? '▶' : '❚❚'; }
+  function swaveIcon(){} $('swaveM').addEventListener('click', function(){ $('swavePlay').click(); });
   audio.addEventListener('play', swaveIcon);
   audio.addEventListener('pause', swaveIcon);
   document.querySelectorAll('[data-swave-mode]').forEach(function(el){
