@@ -956,7 +956,10 @@ if (typeof document !== 'undefined') (function(){
         window.removeEventListener('focus', onReturn);
         window.removeEventListener('pageshow', onReturn);
         document.removeEventListener('click', onAdClick, true);
+        window.removeEventListener('popstate', onPop);
         clearInterval(poll);
+        try { clearTimeout(closeTimer); } catch (e) {}
+        try { closeBtn.remove(); } catch (e) {}
         /* Return to MuseMusic: if the SDK left its overlay on screen
            after the ad ended, clear only the nodes the ad added, so
            the listener lands back on the player + playlist. */
@@ -992,7 +995,29 @@ if (typeof document !== 'undefined') (function(){
         }
         return false;
       }
-      var observer = new MutationObserver(function(){
+      /* CONTAINMENT (2026-12-21 hijack fix): the ad creative runs in a
+         cross-origin iframe whose Continue button navigated THIS page
+         through a deceptive funnel and the listener never came back.
+         Sandbox every iframe the SDK injects WITHOUT
+         allow-top-navigation: the ad still displays and counts, its
+         clicks can only open a separate popup tab, and it can never
+         replace MuseMusic in this tab/webview. */
+      function containAdFrames(root){
+        var frames = [];
+        if (root && root.tagName === 'IFRAME') frames.push(root);
+        if (root && root.querySelectorAll) root.querySelectorAll('iframe').forEach(function(f){ frames.push(f); });
+        frames.forEach(function(f){
+          var want = 'allow-scripts allow-same-origin allow-popups allow-forms';
+          if (f.getAttribute('sandbox') !== want){
+            try { f.setAttribute('sandbox', want); } catch (e) {}
+          }
+        });
+      }
+      var observer = new MutationObserver(function(muts){
+        muts.forEach(function(m){
+          m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) containAdFrames(n); });
+        });
+        containAdFrames(document.body);
         /* Force any advertiser link the SDK injects into a new tab. */
         document.querySelectorAll('a[href^="http"]').forEach(function(a){
           if (a.href.indexOf(location.origin) !== 0){
@@ -1003,7 +1028,32 @@ if (typeof document !== 'undefined') (function(){
         if (overlayPresent()) sawOverlay = true;
         else if (sawOverlay) finish(true);
       });
-      try { observer.observe(document.body, { childList: true }); } catch (e) {}
+      try { observer.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+      containAdFrames(document.body);
+      /* Our own escape hatch, always above the ad: after a few seconds
+         the listener can close the ad and land back on the music.
+         Deceptive creatives hide their X behind Continue; ours cannot
+         be hidden. */
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.textContent = '\u2715 Back to music';
+      closeBtn.setAttribute('aria-label', 'Close ad and return to MuseMusic');
+      closeBtn.style.cssText = 'position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2147483647;' +
+        'padding:12px 18px;border-radius:999px;border:1px solid rgba(232,193,90,.8);cursor:pointer;' +
+        'background:rgba(3,2,8,.88);color:#fff3c4;font:700 14px Manrope,system-ui,sans-serif;' +
+        'box-shadow:0 8px 28px rgba(0,0,0,.6);display:none';
+      closeBtn.addEventListener('click', function(ev){
+        ev.preventDefault(); ev.stopPropagation(); finish(true);
+      }, true);
+      document.body.appendChild(closeBtn);
+      before.add(closeBtn);
+      var closeTimer = setTimeout(function(){ closeBtn.style.display = 'block'; }, 6000);
+      /* Back-button guard: a history entry for the ad moment, so Back
+         during/after the ad lands on MuseMusic with the song playing
+         instead of leaving the listener in the advertiser funnel. */
+      try { history.pushState({ musemusicAd: true }, '', location.href); } catch (e) {}
+      function onPop(){ finish(true); }
+      window.addEventListener('popstate', onPop);
       var poll = setInterval(function(){
         if (overlayPresent()) sawOverlay = true;
         else if (sawOverlay) finish(true);
@@ -1019,7 +1069,7 @@ if (typeof document !== 'undefined') (function(){
       window.addEventListener('focus', onReturn);
       window.addEventListener('pageshow', onReturn);
       Promise.resolve(attempt).then(function(){ finish(true); }, function(){ finish(false); });
-      setTimeout(function(){ finish(false); }, 45000);
+      setTimeout(function(){ finish(false); }, 30000);
     });
   }
   function markPlaying(){
