@@ -543,6 +543,31 @@ html,body{overflow-x:hidden;width:100%}
 .swave-spatial{right:20%;bottom:1.5%;width:18%;height:5%}
 .swave-dimension{left:40%;bottom:0;width:20%;height:4%}
 @media (prefers-reduced-motion:reduce){.swave-img,.swave-shine{animation:none}}
+
+/* real song labels on hero wave */
+.swave-label{position:absolute;z-index:3;color:#fff;font:600 clamp(10px,2.9vw,14px) Manrope,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 12px rgba(0,0,0,.9);pointer-events:none;white-space:nowrap}
+.swave-label small{display:block;letter-spacing:.3em;font-size:.62em;color:rgba(255,255,255,.75);margin-top:2px}
+.sl1{left:7%;top:25.5%;transform:rotate(-44deg);transform-origin:left center}
+.sl2{right:5%;top:26.5%;transform:rotate(44deg);transform-origin:right center}
+.sl0{right:7%;top:34.5%;text-align:left;font-size:clamp(13px,4vw,19px);letter-spacing:.08em}
+.sl3{left:7%;bottom:24%;transform:rotate(-44deg);transform-origin:left center}
+.sl4{right:5%;bottom:24%;transform:rotate(44deg);transform-origin:right center}
+/* fullscreen rhythm player (video screen) */
+#npScreen{position:fixed;inset:0;z-index:2147483640;background:#07050f;display:none;overflow:hidden;font-family:Manrope,system-ui,sans-serif}
+#npScreen.on{display:block}
+#npBg{position:absolute;inset:-4%;background:url(/wdaily-assets/musemusic-hero-clean.jpg) center 42%/cover no-repeat;filter:brightness(.92);will-change:transform}
+#npShade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(4,2,12,.55) 100%)}
+.np-top{position:absolute;top:calc(14px + env(safe-area-inset-top));left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;z-index:5}
+.np-brand{color:#fff;font-size:34px;font-weight:600;line-height:1;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.np-bpm{color:rgba(220,225,255,.8);font-size:17px;margin-top:6px}
+.np-pp{width:64px;height:64px;border-radius:50%;border:0;background:#e8e8f2;color:#111;font-size:24px;cursor:pointer;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+.np-close{position:absolute;top:calc(92px + env(safe-area-inset-top));right:18px;z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,6,26,.55);color:#fff;font-size:17px;cursor:pointer}
+.np-pill{position:absolute;top:calc(118px + env(safe-area-inset-top));left:6%;right:6%;z-index:5;text-align:center;color:#fff;font-size:clamp(19px,5.4vw,27px);font-weight:600;padding:13px 18px;border:1.5px solid rgba(168,85,247,.75);border-radius:999px;background:rgba(16,8,36,.42);backdrop-filter:blur(6px)}
+.np-pill small{display:block;font-size:11px;letter-spacing:.42em;color:rgba(255,255,255,.7);margin-top:3px}
+.np-m{position:absolute;left:50%;top:52%;z-index:4;width:min(58vw,300px);transform:translate(-50%,-50%);will-change:transform;filter:drop-shadow(0 0 22px rgba(190,80,255,.75))}
+.np-wave{position:absolute;left:0;right:0;bottom:9%;height:110px;z-index:4}
+.np-time{position:absolute;left:0;right:0;bottom:calc(5.5% + env(safe-area-inset-bottom));z-index:5;text-align:center;color:#fff;font-size:21px;font-weight:600;text-shadow:0 2px 14px rgba(0,0,0,.9)}
+
 </style>
 </head>
 <body>
@@ -567,8 +592,13 @@ html,body{overflow-x:hidden;width:100%}
     <div class="hero-mid">
       <p class="issue" id="issueLine">Issue —</p>
       <div class="swave" id="swave" aria-label="MuseMusic sonic archive. Tap a song name on the wave to play it.">
-        <img class="swave-img" src="/wdaily-assets/musemusic-hero.jpg" alt="woubleu — MuseMusic sonic archive, liquid chrome wave with neon M">
+        <img class="swave-img" src="/wdaily-assets/musemusic-hero-clean.jpg" alt="woubleu — MuseMusic sonic archive, liquid chrome wave with neon M">
         <div class="swave-shine" aria-hidden="true"></div>
+        <span class="swave-label sl1" data-swave-name="1"></span>
+        <span class="swave-label sl2" data-swave-name="2"></span>
+        <span class="swave-label sl0" data-swave-name="0"></span>
+        <span class="swave-label sl3" data-swave-name="3"></span>
+        <span class="swave-label sl4" data-swave-name="4"></span>
         <button class="swave-hot swave-l1" type="button" data-swave-slot="1"></button>
         <button class="swave-hot swave-l2" type="button" data-swave-slot="2"></button>
         <button class="swave-hot swave-center" type="button" data-swave-slot="0"></button>
@@ -587,6 +617,27 @@ html,body{overflow-x:hidden;width:100%}
     </div>
   </header>
 
+
+  <div id="npScreen" role="dialog" aria-label="MuseMusic player">
+    <div id="npBg"></div><div id="npShade"></div>
+    <div class="np-top"><div><div class="np-brand">woubleu</div><div class="np-bpm" id="npBpm">— BPM</div></div>
+    <button class="np-pp" id="npPP" type="button" aria-label="Play or pause">❚❚</button></div>
+    <button class="np-close" id="npClose" type="button" aria-label="Back to MuseMusic">✕</button>
+    <div class="np-pill"><span id="npSong">—</span><small>WOUBLEU</small></div>
+    <svg class="np-m" id="npM" viewBox="0 0 300 220" fill="none" aria-hidden="true">
+      <defs><linearGradient id="npGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#a855f7"/><stop offset=".55" stop-color="#c026d3"/><stop offset="1" stop-color="#ec4899"/>
+      </linearGradient></defs>
+      <path d="M28 196 V52 Q28 26 52 30 L150 128 L248 30 Q272 26 272 52 V196 Q272 208 258 208 H196" stroke="url(#npGrad)" stroke-width="13" stroke-linecap="round"/>
+      <path d="M28 196 Q28 208 44 208 H104" stroke="url(#npGrad)" stroke-width="13" stroke-linecap="round"/>
+      <g id="npEq" fill="#e879f9">
+        <rect x="118" y="178" width="9" height="30" rx="4.5"/><rect x="136" y="166" width="9" height="42" rx="4.5"/>
+        <rect x="154" y="184" width="9" height="24" rx="4.5"/><rect x="172" y="174" width="9" height="34" rx="4.5"/>
+      </g>
+    </svg>
+    <canvas class="np-wave" id="npWave"></canvas>
+    <div class="np-time" id="npTime">0:00 / 0:00</div>
+  </div>
   <!-- MARQUEE -->
   <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
 
@@ -1319,13 +1370,8 @@ function markPlaying(){
     /* Land back on MuseMusic: player + playlist in view, immediately
        and again after the ad overlay clears, so the listener is
        never left staring at the advertiser page or a blank screen. */
-    function landOnMusic(){
-      try { window.focus(); } catch (e) {}
-      $('playlistCard').scrollIntoView({ behavior: 'auto', block: 'start' });
-    }
-    landOnMusic();
-    setTimeout(landOnMusic, 400);
-    setTimeout(landOnMusic, 1000);
+    try { window.focus(); } catch (e) {}
+    openNpScreen(n);
   }
   function requestSong(n){
     if (adBusy) return;
@@ -1359,6 +1405,8 @@ function markPlaying(){
     var slot = Number(el.getAttribute('data-swave-slot'));
     var n = ((todayNo + slot) % SONGS.length + SONGS.length) % SONGS.length;
     el.setAttribute('aria-label', 'Play ' + SONGS[n].t);
+    var lab = document.querySelector('[data-swave-name="' + slot + '"]');
+    if (lab) lab.innerHTML = SONGS[n].t + (slot === 0 ? '<small>WOUBLEU</small>' : '');
     el.addEventListener('click', function(){ requestSong(n); });
   });
   $('swavePlay').addEventListener('click', function(){
@@ -1416,6 +1464,111 @@ function markPlaying(){
   document.addEventListener('visibilitychange', resumePending);
 
 
+
+  /* ---------- fullscreen rhythm player: the video screen ---------- */
+  var npOpen = false, npBpmEst = 0, beatTimes = [], lastBeat = 0, bassAvg = 0;
+  function openNpScreen(n){
+    $('npSong').textContent = SONGS[n].t;
+    $('npScreen').classList.add('on'); npOpen = true;
+    document.documentElement.style.overflow = 'hidden';
+    beatTimes = []; npBpmEst = 0; $('npBpm').textContent = '— BPM';
+    npIcon();
+  }
+  function closeNpScreen(){
+    $('npScreen').classList.remove('on'); npOpen = false;
+    document.documentElement.style.overflow = '';
+    $('playlistCard').scrollIntoView({ behavior: 'auto', block: 'start' });
+  }
+  function npIcon(){ $('npPP').textContent = audio.paused ? '▶' : '❚❚'; }
+  $('npClose').addEventListener('click', closeNpScreen);
+  $('npPP').addEventListener('click', function(){
+    if (audio.paused) audio.play(); else audio.pause();
+  });
+  $('npM').addEventListener('click', function(){ $('npPP').click(); });
+  audio.addEventListener('play', npIcon);
+  audio.addEventListener('pause', npIcon);
+  audio.addEventListener('ended', function(){ if (npOpen) closeNpScreen(); });
+  /* own analyser tap for M pulse / EQ / BPM / waveform */
+  var npCtx = null, npAn = null, npData = null, npSrcMade = false;
+  function npEnsure(){
+    if (npSrcMade){ if (npCtx && npCtx.state === 'suspended') npCtx.resume(); return; }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      /* reuse sphere analyser if it already owns the element source */
+      npCtx = new AC();
+      var src = npCtx.createMediaElementSource(audio);
+      npAn = npCtx.createAnalyser(); npAn.fftSize = 512; npAn.smoothingTimeConstant = 0.8;
+      src.connect(npAn); npAn.connect(npCtx.destination); window.__mmAn=npAn; window.__mmData=npData;
+      npData = new Uint8Array(npAn.frequencyBinCount); npSrcMade = true;
+    } catch (e) { npAn = null; }
+  }
+  audio.addEventListener('play', npEnsure);
+  var waveCv = $('npWave'), waveCtx = waveCv.getContext('2d');
+  var eqBars = document.querySelectorAll('#npEq rect');
+  var npT0 = performance.now();
+  (function npDraw(now){
+    requestAnimationFrame(npDraw);
+    if (!npOpen || document.hidden) return;
+    var t = (now - npT0) / 1000;
+    var bass = 0, mid = 0, treb = 0;
+    if (npAn && !audio.paused){
+      npAn.getByteFrequencyData(npData);
+      function avg(a,b){ var s=0; for(var i=a;i<b;i++) s+=npData[i]; return s/(b-a)/255; }
+      bass = avg(1,10); mid = avg(10,60); treb = avg(60,160);
+      /* beat / BPM estimate from bass onsets */
+      bassAvg = bassAvg * 0.92 + bass * 0.08;
+      if (bass > bassAvg * 1.35 + 0.08 && now - lastBeat > 320){
+        if (lastBeat) { beatTimes.push(now - lastBeat); if (beatTimes.length > 12) beatTimes.shift(); }
+        lastBeat = now;
+        if (beatTimes.length >= 4){
+          var sorted = beatTimes.slice().sort(function(a,b){return a-b;});
+          var med = sorted[Math.floor(sorted.length/2)];
+          var bpm = Math.round(60000 / med);
+          while (bpm < 70) bpm *= 2; while (bpm > 180) bpm = Math.round(bpm/2);
+          if (bpm !== npBpmEst){ npBpmEst = bpm; $('npBpm').textContent = bpm + ' BPM'; }
+        }
+      }
+    } else { bass = 0.18 + 0.1*Math.sin(t*1.4); mid = 0.15; treb = 0.1; }
+    /* M breathes with bass, EQ bars dance */
+    var sc = 1 + bass * 0.09;
+    $('npM').style.transform = 'translate(-50%,-50%) scale(' + sc.toFixed(3) + ')';
+    var vals = [bass, mid, treb, (bass+mid)/2];
+    eqBars.forEach(function(r, i){
+      var h = 10 + vals[i] * 46;
+      r.setAttribute('height', h.toFixed(1)); r.setAttribute('y', (208 - h).toFixed(1));
+    });
+    /* liquid wave background flows with tempo */
+    var flow = Math.sin(t * (0.5 + bass)) * 1.6;
+    $('npBg').style.transform = 'scale(' + (1.04 + bass*0.03).toFixed(3) + ') translateY(' + flow.toFixed(2) + '%)';
+    /* bottom waveform line with ticks */
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = waveCv.clientWidth, H = waveCv.clientHeight;
+    if (waveCv.width !== W*dpr){ waveCv.width = W*dpr; waveCv.height = H*dpr; }
+    waveCtx.setTransform(dpr,0,0,dpr,0,0);
+    waveCtx.clearRect(0,0,W,H);
+    var prog = audio.duration ? audio.currentTime / audio.duration : 0;
+    for (var pass = 0; pass < 2; pass++){
+      waveCtx.beginPath();
+      for (var x = 0; x <= W; x += 4){
+        var u = x / W;
+        var y = H*0.55 + Math.sin(u*7 - t*2.2 + pass*1.7) * (6 + bass*26) * Math.sin(u*Math.PI)
+              + Math.sin(u*23 - t*4) * treb * 10;
+        if (x === 0) waveCtx.moveTo(x,y); else waveCtx.lineTo(x,y);
+      }
+      waveCtx.strokeStyle = pass ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.85)';
+      waveCtx.lineWidth = pass ? 1 : 1.6; waveCtx.stroke();
+    }
+    waveCtx.fillStyle = 'rgba(255,255,255,.75)';
+    for (var k = 0; k <= 40; k++){
+      var tx = k/40*W, tall = k % 5 === 0;
+      waveCtx.fillRect(tx, H*0.55 - (tall?9:5), 1.4, tall?18:10);
+    }
+    waveCtx.fillStyle = '#e879f9';
+    waveCtx.beginPath(); waveCtx.arc(prog*W, H*0.55, 5, 0, 7); waveCtx.fill();
+    var dur = audio.duration || (unlockedIndex >= 0 ? SONGS[unlockedIndex].d : 0);
+    $('npTime').textContent = fmtDur(audio.currentTime) + ' / ' + fmtDur(dur);
+  })(performance.now());
+
   /* ---------- prism controls: prev / next / visualizer modes ---------- */
   var vizMode = 'freq';
   $('prevBtn').addEventListener('click', function(){
@@ -1450,6 +1603,7 @@ function markPlaying(){
       try {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
+        if (window.__mmAn){ analyser = window.__mmAn; freqData = window.__mmData; sourceMade = true; return; }
         actx = new AC();
         var src = actx.createMediaElementSource(audio);
         analyser = actx.createAnalyser();
