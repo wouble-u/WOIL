@@ -8,12 +8,12 @@
 <meta property="og:title" content="MuseMusic">
 <meta property="og:description" content="One song. One sky. One vortex. Every day.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://woil-bridge.onrender.com/wdaily">
-<meta property="og:image" content="https://woil-bridge.onrender.com/wdaily-assets/hero.jpg">
+<meta property="og:url" content="https://musemusic.onrender.com">
+<meta property="og:image" content="https://musemusic.onrender.com/wdaily-assets/musemusic-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MuseMusic">
 <meta name="twitter:description" content="One song. One sky. One vortex. Every day.">
-<meta name="twitter:image" content="https://woil-bridge.onrender.com/wdaily-assets/hero.jpg">
+<meta name="twitter:image" content="https://musemusic.onrender.com/wdaily-assets/musemusic-cover.jpg">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -400,6 +400,94 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
   font-family:inherit;text-align:left;cursor:pointer}
 .track .dur{flex:0 0 auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
 .track.playing .name{color:var(--gold)}
+
+/* ============ MuseMusic blueprint: obsidian / liquid light / crystal / prism ============ */
+:root{--obsidian:#020208;--liquid-gold:#ffc95e;--liquid-cyan:#4de8ff;--liquid-purple:#b45cff}
+body{background:var(--obsidian)}
+main{padding-bottom:calc(230px + env(safe-area-inset-bottom))}
+.masthead{border-bottom:1px solid rgba(120,200,255,.18);align-items:flex-start}
+.brand-block{display:flex;align-items:center;gap:12px;text-align:left;min-width:0}
+.brand-block img{width:44px;height:44px;border-radius:14px;object-fit:cover;flex:0 0 auto;
+  border:1px solid rgba(180,92,255,.65);box-shadow:0 0 22px rgba(124,77,255,.55),0 0 10px rgba(77,232,255,.35)}
+.brand-block .brand{font-family:var(--sans);font-size:22px;font-weight:800;letter-spacing:.02em;text-transform:none}
+.brand-block .brand-sub{display:block;font-size:11px;font-weight:500;letter-spacing:.04em;color:var(--muted);margin-top:2px}
+.spatial-label{text-align:right;font-size:9.5px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;
+  color:#cfe9ff;line-height:1.7;white-space:nowrap}
+.spatial-label i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--liquid-cyan);
+  box-shadow:0 0 8px var(--liquid-cyan);margin-left:5px;vertical-align:middle}
+.hero{min-height:auto;padding:22px 0 10px}
+.hero-mid{padding-top:6px;justify-content:flex-start}
+.sphere-wrap{position:relative;width:min(88vw,430px);aspect-ratio:1;margin:4px auto 0}
+#sphereCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sphere-halo{position:absolute;inset:6%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,transparent 58%,rgba(77,232,255,.10) 72%,transparent 82%)}
+h1 .daily{font-size:clamp(30px,9vw,48px);letter-spacing:.18em;text-indent:.18em}
+h1 .w{font-size:clamp(64px,18vw,104px)}
+/* crystal capsule carousel */
+.capsule-stage{margin:10px -20px 4px;padding:26px 0 30px;overflow:hidden;
+  background:radial-gradient(70% 90% at 50% 50%,rgba(124,77,255,.14),transparent 70%)}
+.capsule-rail{display:flex;gap:18px;overflow-x:auto;padding:18px calc(50% - 128px) 22px;
+  scroll-snap-type:x mandatory;perspective:900px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.capsule-rail::-webkit-scrollbar{display:none}
+.capsule{flex:0 0 256px;scroll-snap-align:center;position:relative;text-align:left;cursor:pointer;
+  display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:28px;color:var(--ink);
+  font-family:var(--sans);border:1px solid rgba(180,230,255,.45);
+  background:linear-gradient(150deg,rgba(190,235,255,.20),rgba(90,120,220,.10) 42%,rgba(40,30,90,.34) 78%,rgba(180,92,255,.16));
+  backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+  box-shadow:0 24px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -18px 30px rgba(20,40,110,.35),0 0 34px rgba(77,232,255,.14);
+  transform-style:preserve-3d;will-change:transform,opacity}
+.capsule::before{content:"";position:absolute;inset:0;border-radius:28px;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.35),transparent 34%,transparent 68%,rgba(180,92,255,.25))}
+.capsule img{width:58px;height:58px;border-radius:16px;object-fit:cover;flex:0 0 auto;
+  border:1px solid rgba(255,255,255,.4);box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.capsule .cap-body{flex:1;min-width:0;position:relative}
+.capsule .cap-title{display:block;font-size:15.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.capsule .cap-artist{display:block;font-size:10px;font-weight:700;letter-spacing:.3em;color:#bfe6ff;margin-top:4px}
+.capsule .cap-res{display:block;font-size:11px;font-weight:700;color:var(--liquid-gold);margin-top:6px;letter-spacing:.08em}
+.capsule .cap-pulse{flex:0 0 auto;display:flex;align-items:flex-end;gap:2.5px;height:24px;position:relative}
+.capsule .cap-pulse i{width:3px;border-radius:99px;background:linear-gradient(180deg,#bffcff,var(--liquid-cyan));
+  box-shadow:0 0 8px rgba(77,232,255,.8);animation:eq 1.05s ease-in-out infinite;min-height:4px}
+.capsule.playing{border-color:rgba(255,201,94,.9);box-shadow:0 24px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.7),0 0 44px rgba(255,180,60,.4)}
+.capsule.today-cap .cap-res{color:#ffe9a8}
+/* prism player — fixed bottom */
+.player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));
+  width:min(620px,calc(100vw - 20px));z-index:60;margin:0;padding:14px 16px 12px;border-radius:26px;
+  border:1px solid rgba(160,225,255,.4);
+  background:linear-gradient(155deg,rgba(120,200,255,.16),rgba(8,10,34,.78) 46%,rgba(90,40,160,.30));
+  backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  box-shadow:0 30px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.5),0 0 44px rgba(77,232,255,.16)}
+.player .np-title{font-family:var(--sans);font-style:normal;font-weight:800;font-size:19px;letter-spacing:.04em;
+  text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .np-kicker{color:var(--liquid-cyan)}
+.prism-row{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:8px}
+.prism-btn{position:relative;cursor:pointer;border:1px solid rgba(190,235,255,.55);color:#eaf7ff;
+  background:linear-gradient(150deg,rgba(200,240,255,.30),rgba(80,110,220,.14) 48%,rgba(140,60,220,.26));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -12px 20px rgba(30,40,120,.4),0 14px 34px rgba(0,0,0,.5),0 0 26px rgba(77,232,255,.22);
+  transition:transform .15s ease,box-shadow .2s ease}
+.prism-btn:active{transform:scale(.94)}
+.prism-btn.side{width:56px;height:56px;font-size:17px;clip-path:polygon(24% 0,100% 14%,88% 100%,0 86%)}
+.prism-btn.side.next{clip-path:polygon(0 14%,76% 0,100% 86%,12% 100%)}
+.play-btn.prism-main{width:78px;height:78px;border-radius:0;font-size:26px;color:#fff;
+  clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+  background:linear-gradient(150deg,rgba(220,250,255,.5),rgba(90,160,255,.28) 40%,rgba(180,92,255,.42) 78%,rgba(255,201,94,.4));
+  border:0;box-shadow:none;filter:drop-shadow(0 0 20px rgba(120,200,255,.55)) drop-shadow(0 16px 30px rgba(0,0,0,.55))}
+.play-btn.prism-main:active{transform:scale(.95)}
+.mode-chips{display:flex;justify-content:center;gap:9px;margin-top:12px;flex-wrap:wrap}
+.mode-chip{padding:8px 15px;border-radius:999px;cursor:pointer;font-family:var(--sans);
+  font-size:10px;font-weight:800;letter-spacing:.22em;color:#cfe9ff;
+  border:1px solid rgba(160,225,255,.4);background:rgba(20,30,70,.45);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:all .2s ease}
+.mode-chip.on{color:#06121f;background:linear-gradient(120deg,#aef3ff,var(--liquid-cyan) 55%,#8fd0ff);
+  border-color:transparent;box-shadow:0 0 22px rgba(77,232,255,.55)}
+.player-row{margin-top:10px}
+@media (max-width:420px){
+  .capsule{flex-basis:238px}
+  .capsule-rail{padding-left:calc(50% - 119px);padding-right:calc(50% - 119px)}
+  .spatial-label{font-size:8.5px}
+  .brand-block .brand{font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -414,14 +502,18 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
     <div class="hero-bg" id="heroBg" aria-hidden="true"><img id="heroImg" src="/wdaily-assets/hero.jpg" alt=""><canvas id="vortexGL"></canvas></div>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="masthead">
-      <span class="brand">WOUBLEU</span>
-      <span class="est">Est. MMXXVI · San Antonio</span>
+      <div class="brand-block">
+        <img src="/wdaily-assets/musemusic-cover.jpg" alt="MuseMusic album cover">
+        <span><span class="brand">woubleu</span><span class="brand-sub">MuseMusic · with a holographic creator</span></span>
+      </div>
+      <div class="spatial-label">Spatial Audio /<br>Neural Sync<i></i><i></i><i></i></div>
     </div>
     <div class="rail left" aria-hidden="true">The Universe Symbol <b>✦</b> Golden Vortex</div>
     <div class="rail right" aria-hidden="true">MuseMusic <b>✦</b> One Sky <b>✦</b> Every Day</div>
     <div class="hero-mid">
       <p class="issue" id="issueLine">Issue —</p>
-      <h1><span class="w">W</span><span class="daily">DAILY</span></h1>
+      <div class="sphere-wrap" aria-hidden="true"><canvas id="sphereCanvas"></canvas><div class="sphere-halo"></div></div>
+      <h1><span class="daily">MUSEMUSIC</span></h1>
       <p class="tagline"><b>One song. One sky. One vortex.</b><br>Every day.</p>
       <p class="dateline"><span id="dateLine">—</span> · <span class="clock" id="clock">--:--:--</span></p>
       <div class="scroll-cue">Enter</div>
@@ -441,6 +533,11 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
     <p class="note">A different song rises every day. Tap play: a short ad first, then the song plays right here. One ad, one song — the advertiser pays, you pay nothing.</p>
   </section>
 
+  <!-- ORBITAL CRYSTAL CAPSULES -->
+  <div class="capsule-stage" aria-label="Songs as crystal capsules">
+    <div class="capsule-rail" id="capsuleRail"></div>
+  </div>
+
   <!-- PLAYLIST: woubleudotcom -->
   <section class="card" id="playlistCard">
     <div class="sec-head"><p class="kicker">MuseMusic</p><span class="rule"></span><span class="folio">Nº 02</span></div>
@@ -453,8 +550,18 @@ footer p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}
       <div class="np-kicker">MuseMusic · Now playing</div>
       <div class="np-title" id="npTitle">Choose a song</div>
       <div class="np-state" id="npState">One ad, one song.</div>
+      <div class="prism-row">
+        <button class="prism-btn side" id="prevBtn" type="button" aria-label="Previous song">⏮</button>
+        <button class="play-btn prism-btn prism-main" id="playBtn" type="button" aria-label="Play or pause">▶</button>
+        <button class="prism-btn side next" id="nextBtn" type="button" aria-label="Next song">⏭</button>
+      </div>
+      <div class="mode-chips" id="modeChips">
+        <button class="mode-chip on" type="button" data-mode="freq">FREQ</button>
+        <button class="mode-chip" type="button" data-mode="dimension">DIMENSION</button>
+        <button class="mode-chip" type="button" data-mode="spatial">SPATIAL</button>
+        <button class="mode-chip" type="button" data-mode="neural">NEURAL</button>
+      </div>
       <div class="player-row">
-        <button class="play-btn" id="playBtn" type="button" aria-label="Play or pause">▶</button>
         <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
         <span class="time" id="timeLabel">0:00 / 0:00</span>
       </div>
@@ -745,6 +852,67 @@ if (typeof document !== 'undefined') (function(){
     }
     trackList.appendChild(row);
   });
+
+  /* orbital crystal capsules — same songs, same tap flow (ad, then play) */
+  var capsuleRail = $('capsuleRail');
+  function resonanceOf(title){
+    var h = 0;
+    for (var c = 0; c < title.length; c++) h = ((h << 5) - h + title.charCodeAt(c)) | 0;
+    return (88 + (Math.abs(h) % 119) / 10).toFixed(1);
+  }
+  SONGS.forEach(function(songObj, n){
+    var cap = document.createElement('button');
+    cap.type = 'button';
+    cap.className = 'capsule' + (n === todayNo ? ' today-cap' : '');
+    cap.setAttribute('data-song-index', n);
+    cap.setAttribute('aria-label', 'Play ' + songObj.t);
+    var img = document.createElement('img');
+    img.src = '/wdaily-assets/musemusic-cover.jpg';
+    img.alt = '';
+    img.loading = 'lazy';
+    var body = document.createElement('span');
+    body.className = 'cap-body';
+    var t = document.createElement('span'); t.className = 'cap-title'; t.textContent = songObj.t;
+    var a = document.createElement('span'); a.className = 'cap-artist'; a.textContent = 'WOUBLEU';
+    var r = document.createElement('span'); r.className = 'cap-res';
+    r.textContent = resonanceOf(songObj.t) + '% RESONANCE · ' + fmtDur(songObj.d);
+    body.appendChild(t); body.appendChild(a); body.appendChild(r);
+    var pulse = document.createElement('span');
+    pulse.className = 'cap-pulse'; pulse.setAttribute('aria-hidden', 'true');
+    for (var b = 0; b < 4; b++){
+      var pb = document.createElement('i');
+      pb.style.animationDelay = (b * 0.15).toFixed(2) + 's';
+      pb.style.animationDuration = (0.8 + b * 0.16).toFixed(2) + 's';
+      pulse.appendChild(pb);
+    }
+    cap.appendChild(img); cap.appendChild(body); cap.appendChild(pulse);
+    capsuleRail.appendChild(cap);
+  });
+  /* 3D depth: capsules scale / rotateY by distance from rail center */
+  function capsuleDepth(){
+    var railRect = capsuleRail.getBoundingClientRect();
+    var center = railRect.left + railRect.width / 2;
+    capsuleRail.querySelectorAll('.capsule').forEach(function(cap){
+      var r = cap.getBoundingClientRect();
+      var d = (r.left + r.width / 2 - center) / railRect.width; /* -0.5..0.5 */
+      var ad = Math.min(1, Math.abs(d) * 2);
+      cap.style.transform = 'perspective(900px) rotateY(' + (-d * 52).toFixed(1) + 'deg) scale(' +
+        (1.06 - ad * 0.22).toFixed(3) + ') translateZ(' + (-ad * 90).toFixed(0) + 'px)';
+      cap.style.opacity = (1 - ad * 0.45).toFixed(2);
+      cap.style.zIndex = String(100 - Math.round(ad * 90));
+    });
+  }
+  var capTick = false;
+  capsuleRail.addEventListener('scroll', function(){
+    if (capTick) return; capTick = true;
+    requestAnimationFrame(function(){ capsuleDepth(); capTick = false; });
+  }, { passive: true });
+  window.addEventListener('resize', capsuleDepth);
+  setTimeout(function(){
+    var todayCap = capsuleRail.children[todayNo];
+    if (todayCap) capsuleRail.scrollLeft = todayCap.offsetLeft - capsuleRail.clientWidth / 2 + todayCap.clientWidth / 2;
+    capsuleDepth();
+  }, 60);
 
 
   /* issue line, marquee, hero parallax */
@@ -1097,6 +1265,181 @@ function markPlaying(){
   window.addEventListener('pageshow', resumePending);
   window.addEventListener('focus', resumePending);
   document.addEventListener('visibilitychange', resumePending);
+
+
+  /* ---------- prism controls: prev / next / visualizer modes ---------- */
+  var vizMode = 'freq';
+  $('prevBtn').addEventListener('click', function(){
+    var base = unlockedIndex >= 0 ? unlockedIndex : todayNo;
+    requestSong(((base - 1) % SONGS.length + SONGS.length) % SONGS.length);
+  });
+  $('nextBtn').addEventListener('click', function(){
+    var base = unlockedIndex >= 0 ? unlockedIndex : todayNo;
+    requestSong((base + 1) % SONGS.length);
+  });
+  document.querySelectorAll('.mode-chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      vizMode = chip.getAttribute('data-mode');
+      document.querySelectorAll('.mode-chip').forEach(function(c){
+        c.classList.toggle('on', c === chip);
+      });
+    });
+  });
+
+  /* ---------- energy sphere: liquid light reacting to the song ----------
+     WebAudio analyser on the player: bass drives liquid gold, mids cyan,
+     treble purple. Idle breathing waves when paused. Modes reshape it:
+     FREQ ribbon sphere, DIMENSION faster/deeper rotation, SPATIAL split
+     stereo ribbons, NEURAL node web. */
+  (function(){
+    var cv = $('sphereCanvas');
+    if (!cv) return;
+    var ctx = cv.getContext('2d');
+    var actx = null, analyser = null, freqData = null, sourceMade = false;
+    function ensureAnalyser(){
+      if (sourceMade) { if (actx && actx.state === 'suspended') actx.resume(); return; }
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        actx = new AC();
+        var src = actx.createMediaElementSource(audio);
+        analyser = actx.createAnalyser();
+        analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = 0.82;
+        src.connect(analyser);
+        analyser.connect(actx.destination);
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        sourceMade = true;
+      } catch (e) { analyser = null; }
+    }
+    audio.addEventListener('play', ensureAnalyser);
+    function band(lo, hi){
+      if (!analyser || audio.paused) return 0;
+      analyser.getByteFrequencyData(freqData);
+      var a = Math.floor(lo * freqData.length), b = Math.max(a + 1, Math.floor(hi * freqData.length));
+      var sum = 0;
+      for (var i = a; i < b; i++) sum += freqData[i];
+      return sum / (b - a) / 255;
+    }
+    var stars = [];
+    for (var i = 0; i < 90; i++) stars.push({ a: Math.random() * Math.PI * 2, r: 0.55 + Math.random() * 0.5,
+      s: Math.random() * 1.6 + 0.4, tw: Math.random() * Math.PI * 2 });
+    var nodes = [];
+    for (var j = 0; j < 42; j++){
+      var th = Math.acos(2 * Math.random() - 1), ph = Math.random() * Math.PI * 2;
+      nodes.push({ th: th, ph: ph });
+    }
+    function size(){
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = cv.clientWidth || 320;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr);
+    }
+    size();
+    window.addEventListener('resize', size);
+    var t0 = performance.now();
+    function draw(now){
+      requestAnimationFrame(draw);
+      if (document.hidden) return;
+      var t = (now - t0) / 1000;
+      var W = cv.width, H = cv.height, cx = W / 2, cy = H / 2;
+      var R = Math.min(W, H) * 0.34;
+      var bass = band(0.01, 0.08), mid = band(0.08, 0.35), treble = band(0.35, 0.8);
+      var playing = !audio.paused && analyser;
+      if (!playing){ bass = 0.22 + 0.14 * Math.sin(t * 0.9); mid = 0.2 + 0.12 * Math.sin(t * 0.7 + 2);
+        treble = 0.16 + 0.1 * Math.sin(t * 1.3 + 4); }
+      var speed = vizMode === 'dimension' ? 1.9 : 1;
+      var depth = vizMode === 'dimension' ? 1.5 : 1;
+      ctx.clearRect(0, 0, W, H);
+      /* core glow */
+      var glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.9);
+      glow.addColorStop(0, 'rgba(255,220,150,' + (0.20 + bass * 0.30).toFixed(3) + ')');
+      glow.addColorStop(0.45, 'rgba(120,80,255,' + (0.12 + mid * 0.16).toFixed(3) + ')');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+      /* dust stars */
+      for (var i = 0; i < stars.length; i++){
+        var st = stars[i];
+        var sa = st.a + t * 0.02 * speed;
+        var sx = cx + Math.cos(sa) * R * st.r * 1.35, sy = cy + Math.sin(sa) * R * st.r;
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(210,235,255,' + (0.25 + 0.35 * Math.abs(Math.sin(st.tw + t))).toFixed(3) + ')';
+        ctx.arc(sx, sy, st.s * (W / 430), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (vizMode === 'neural'){
+        var pts = nodes.map(function(nd){
+          var ph = nd.ph + t * 0.35 * speed;
+          var x = Math.sin(nd.th) * Math.cos(ph), y = Math.cos(nd.th), z = Math.sin(nd.th) * Math.sin(ph);
+          var rr = R * (1 + bass * 0.22);
+          return { x: cx + x * rr, y: cy + y * rr * 0.92, z: z };
+        });
+        ctx.lineWidth = Math.max(1, W / 430);
+        for (var a = 0; a < pts.length; a++) for (var b = a + 1; b < pts.length; b++){
+          var dx = pts[a].x - pts[b].x, dy = pts[a].y - pts[b].y;
+          var dd = Math.sqrt(dx * dx + dy * dy);
+          if (dd < R * 0.72){
+            ctx.strokeStyle = 'rgba(110,220,255,' + ((1 - dd / (R * 0.72)) * (0.16 + treble * 0.4)).toFixed(3) + ')';
+            ctx.beginPath(); ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); ctx.stroke();
+          }
+        }
+        pts.forEach(function(pt, k){
+          ctx.beginPath();
+          ctx.fillStyle = k % 3 === 0 ? 'rgba(255,201,94,.95)' : (k % 3 === 1 ? 'rgba(77,232,255,.95)' : 'rgba(210,140,255,.95)');
+          ctx.arc(pt.x, pt.y, (2 + (pt.z + 1) * 1.8 + treble * 2) * (W / 430), 0, Math.PI * 2);
+          ctx.fill();
+        });
+        return;
+      }
+      /* liquid ribbons: three flowing bands = gold bass / cyan mids / purple treble */
+      var bands = [
+        { amp: bass, color: '255,190,80', phase: 0, tilt: 0.55, width: 2.6 },
+        { amp: mid, color: '77,232,255', phase: 2.1, tilt: -0.38, width: 2.2 },
+        { amp: treble, color: '190,110,255', phase: 4.2, tilt: 0.95, width: 1.9 }
+      ];
+      var split = vizMode === 'spatial' ? R * 0.16 : 0;
+      bands.forEach(function(bd, bi){
+        for (var layer = 0; layer < 3; layer++){
+          ctx.beginPath();
+          var steps = 140;
+          for (var k = 0; k <= steps; k++){
+            var u = k / steps, ang = u * Math.PI * 2;
+            var wave = Math.sin(ang * 3 + t * (1.1 + bi * 0.35) * speed + bd.phase + layer * 0.7) * 0.16
+                     + Math.sin(ang * 5 - t * 1.7 * speed + bd.phase) * 0.08;
+            var rr = R * (0.92 + layer * 0.07) * (1 + wave * (0.35 + bd.amp * 1.5) * depth + bd.amp * 0.18);
+            var x = cx + Math.cos(ang) * rr + (bi - 1) * split;
+            var y = cy + Math.sin(ang) * rr * (0.78 + bd.tilt * 0.16) +
+                    Math.cos(ang + bd.phase) * R * bd.tilt * 0.22;
+            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = 'rgba(' + bd.color + ',' + (0.75 - layer * 0.22).toFixed(2) + ')';
+          ctx.lineWidth = bd.width * (W / 430) * (1 + bd.amp * 1.4);
+          ctx.shadowColor = 'rgba(' + bd.color + ',0.85)';
+          ctx.shadowBlur = 16 * (W / 430) * (0.6 + bd.amp);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+      });
+      /* FREQ ring bars */
+      if (vizMode === 'freq' && analyser && !audio.paused){
+        analyser.getByteFrequencyData(freqData);
+        var bars = 72;
+        for (var k2 = 0; k2 < bars; k2++){
+          var v = freqData[Math.floor(k2 / bars * freqData.length * 0.72)] / 255;
+          var ang2 = k2 / bars * Math.PI * 2 + t * 0.12;
+          var r1 = R * 1.18, r2 = r1 + v * R * 0.42;
+          ctx.beginPath();
+          ctx.strokeStyle = k2 % 3 === 0 ? 'rgba(255,201,94,.9)' : (k2 % 3 === 1 ? 'rgba(77,232,255,.9)' : 'rgba(210,140,255,.9)');
+          ctx.lineWidth = Math.max(1.4, W / 300);
+          ctx.moveTo(cx + Math.cos(ang2) * r1, cy + Math.sin(ang2) * r1);
+          ctx.lineTo(cx + Math.cos(ang2) * r2, cy + Math.sin(ang2) * r2);
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  })();
 
   /* ---------- live chain strip (Base public RPC) ---------- */
   function ethCall(to, data){
