@@ -235,6 +235,28 @@ let dnerg = null;
 try { dnerg = require('./dnerg'); console.log(`[DNERG] module loaded, configured=${dnerg.configured}`); }
 catch (e) { console.error('[DNERG] module failed to load:', e.message); }
 
+
+/* ---------- MuseMusic Live Concert Globe ----------
+ * Real-time listener presence + tap pulses over Server-Sent Events.
+ * One shared room: the page always connects to musemusic.onrender.com
+ * so listeners on either Render service meet in the same room.
+ * Presence = live SSE connections only. No fake users, no location
+ * collected: a pulse carries only the tapped point on the globe
+ * (lat/lon of the tap) and the song title. In-memory only; a restart
+ * clears presence and pulses, which is correct for a live room. */
+const concertClients = new Set();
+const concertLastPulseByIp = new Map();
+function concertBroadcast(event, data) {
+  const frame = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const res of concertClients) { try { res.write(frame); } catch (e) {} }
+}
+function concertPresence() {
+  concertBroadcast('presence', { listeners: concertClients.size });
+}
+setInterval(() => { // keepalive so proxies do not drop idle streams
+  for (const res of concertClients) { try { res.write(': ping\n\n'); } catch (e) {} }
+}, 25000).unref();
+
 const server = http.createServer((req, res) => {
   // DNERG routes: /dnerg/claim, /dnerg/health, /api/claim-voucher, /api/*
   const reqPath = (req.url || '/').split('?')[0];
@@ -248,6 +270,47 @@ const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const p = url.pathname;
+
+
+  if (req.method === 'GET' && p === '/concert/events') {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      'Connection': 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    res.write('retry: 3000\n\n');
+    concertClients.add(res);
+    res.write(`event: presence\ndata: ${JSON.stringify({ listeners: concertClients.size })}\n\n`);
+    concertPresence();
+    const drop = () => { if (concertClients.delete(res)) concertPresence(); };
+    req.on('close', drop);
+    res.on('close', drop);
+    return;
+  }
+  if (req.method === 'POST' && p === '/concert/pulse') {
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    const nowMs = Date.now();
+    if (nowMs - (concertLastPulseByIp.get(ip) || 0) < 350) {
+      return json(res, 429, { ok: false, error: 'too fast' });
+    }
+    concertLastPulseByIp.set(ip, nowMs);
+    if (concertLastPulseByIp.size > 5000) concertLastPulseByIp.clear();
+    return readBody(req, (raw) => {
+      let body = {};
+      try { body = JSON.parse(raw || '{}'); } catch (e) {}
+      const lat = Number(body.lat), lon = Number(body.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+        return json(res, 400, { ok: false, error: 'bad point' });
+      }
+      const song = String(body.song || '').replace(/[<>&"']/g, '').slice(0, 60);
+      concertBroadcast('pulse', { lat, lon, song, t: nowMs });
+      return json(res, 200, { ok: true, listeners: concertClients.size });
+    });
+  }
+  if (req.method === 'GET' && p === '/concert/health') {
+    return json(res, 200, { ok: true, listeners: concertClients.size });
+  }
 
   if (req.method === 'GET' && p === '/') {
     if ((req.headers.host || '').toLowerCase().startsWith('musemusic')) {

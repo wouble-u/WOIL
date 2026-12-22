@@ -580,6 +580,17 @@ html,body{overflow-x:hidden;width:100%}
 .np-wave{position:absolute;left:0;right:0;bottom:9%;height:110px;z-index:4}
 .np-time{position:absolute;left:0;right:0;bottom:calc(5.5% + env(safe-area-inset-bottom));z-index:5;text-align:center;color:#fff;font-size:21px;font-weight:600;text-shadow:0 2px 14px rgba(0,0,0,.9)}
 
+
+/* ============ Live Concert Globe ============ */
+.globe-wrap{position:relative;margin:6px auto 4px;width:min(88vw,460px);aspect-ratio:1}
+#concertGlobe{width:100%;height:100%;display:block;touch-action:none;cursor:pointer;border-radius:50%}
+.globe-live{display:flex;align-items:center;gap:9px;justify-content:center;margin:4px 0 2px;
+  font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.globe-dot{width:9px;height:9px;border-radius:50%;background:#5f5878;flex:none}
+.globe-dot.on{background:#34e39a;box-shadow:0 0 12px rgba(52,227,154,.9)}
+.globe-count{color:var(--gold-hi);font-weight:800;letter-spacing:.08em}
+.globe-last{text-align:center;min-height:20px;font-size:13px;color:var(--muted);margin:2px 0 0}
+.globe-last b{color:var(--chrome)}
 </style>
 </head>
 <body>
@@ -709,6 +720,18 @@ html,body{overflow-x:hidden;width:100%}
     <div class="pl-foot">
       <p class="note">Today's song is lit in gold — a new one rises tomorrow. Every song plays here in the MuseMusic player; when a song ends it stops, and the next song starts with its own short ad.</p>
     </div>
+  </section>
+
+
+  <!-- LIVE CONCERT GLOBE -->
+  <section class="card" id="concertCard">
+    <div class="sec-head"><p class="kicker cyan">Live digital concert</p><span class="rule"></span><span class="folio">Nº 02B</span></div>
+    <h2 class="pl-title">One globe<span class="dot">.</span> One song<span class="dot">.</span></h2>
+    <p class="pl-sub">Everyone listening right now shares this globe. Tap it and a ring of light travels to every other listener's screen in real time — the same moment, the same song. Drag to turn the Earth.</p>
+    <div class="globe-live"><span class="globe-dot" id="globeDot"></span><span id="globeState">Connecting…</span><span class="globe-count" id="globeCount"></span></div>
+    <div class="globe-wrap"><canvas id="concertGlobe" aria-label="Live concert globe. Tap to send a ring of light to every listener now."></canvas></div>
+    <p class="globe-last" id="globeLast">Tap the globe — your ring reaches every listener here, live.</p>
+    <p class="note">Real presence only: the count is the listeners connected at this second, nothing added. No location is collected — a ring carries only the point you tapped and the song playing.</p>
   </section>
 
   <!-- TODAY'S SKY -->
@@ -2105,6 +2128,155 @@ function markPlaying(){
     if (!initGL()) init2D();
   })();
 
+})();
+</script>
+
+<script>
+/* MuseMusic Live Concert Globe — real-time rings via SSE.
+   One shared room on musemusic.onrender.com so every listener,
+   whichever address they opened, is in the same concert. */
+(function(){
+  var canvas=document.getElementById('concertGlobe'); if(!canvas) return;
+  var ctx=canvas.getContext('2d');
+  var dot=document.getElementById('globeDot'), stateEl=document.getElementById('globeState'),
+      countEl=document.getElementById('globeCount'), lastEl=document.getElementById('globeLast');
+  var ROOM='https://musemusic.onrender.com';
+  var rot=-1.7, tilt=0.32, dragging=false, moved=0, lastX=0, lastY=0, vel=0.0016;
+  var rings=[], W=0,H=0,R=0,CX=0,CY=0,dpr=1;
+  var CITIES=[[29.42,-98.49,'San Antonio'],[40.71,-74.0,'New York'],[34.05,-118.24,'Los Angeles'],
+    [41.0,28.97,'Istanbul'],[51.5,-0.12,'London'],[35.68,139.69,'Tokyo'],[52.52,13.4,'Berlin'],
+    [-23.55,-46.63,'Sao Paulo'],[19.43,-99.13,'Mexico City'],[43.65,-79.38,'Toronto'],
+    [25.2,55.27,'Dubai'],[37.57,126.98,'Seoul'],[-33.87,151.21,'Sydney'],[48.85,2.35,'Paris'],
+    [30.04,31.24,'Cairo'],[19.08,72.88,'Mumbai']];
+  function resize(){
+    dpr=Math.min(2,window.devicePixelRatio||1);
+    var r=canvas.getBoundingClientRect(); W=r.width; H=r.height;
+    canvas.width=W*dpr; canvas.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    CX=W/2; CY=H/2; R=Math.min(W,H)/2-6;
+  }
+  window.addEventListener('resize',resize); resize();
+  function project(lat,lon){
+    var phi=lat*Math.PI/180, lam=lon*Math.PI/180+rot;
+    var x=Math.cos(phi)*Math.sin(lam), y=Math.sin(phi), z=Math.cos(phi)*Math.cos(lam);
+    var y2=y*Math.cos(tilt)-z*Math.sin(tilt), z2=y*Math.sin(tilt)+z*Math.cos(tilt);
+    return {x:CX+x*R, y:CY-y2*R, z:z2};
+  }
+  function unproject(px,py){
+    var x=(px-CX)/R, y=(CY-py)/R, r2=x*x+y*y;
+    if(r2>1) return null;
+    var z=Math.sqrt(1-r2);
+    var y2=y*Math.cos(tilt)+z*Math.sin(tilt), z2=-y*Math.sin(tilt)+z*Math.cos(tilt);
+    var lat=Math.asin(Math.max(-1,Math.min(1,y2)))*180/Math.PI;
+    var lon=(Math.atan2(x,z2)-rot)*180/Math.PI;
+    while(lon>180)lon-=360; while(lon<-180)lon+=360;
+    return {lat:lat,lon:lon};
+  }
+  function draw(now){
+    ctx.clearRect(0,0,W,H);
+    var g=ctx.createRadialGradient(CX-R*0.35,CY-R*0.4,R*0.1,CX,CY,R*1.05);
+    g.addColorStop(0,'#1b3a6b'); g.addColorStop(0.55,'#0a1c3d'); g.addColorStop(1,'#040818');
+    ctx.beginPath(); ctx.arc(CX,CY,R,0,7); ctx.fillStyle=g; ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(CX,CY,R,0,7); ctx.clip();
+    ctx.strokeStyle='rgba(94,231,255,0.20)'; ctx.lineWidth=1;
+    var lat,lon,p,started;
+    for(lat=-60;lat<=60;lat+=20){ ctx.beginPath(); started=false;
+      for(lon=-180;lon<=180;lon+=4){ p=project(lat,lon);
+        if(p.z>0){ if(!started){ctx.moveTo(p.x,p.y);started=true;} else ctx.lineTo(p.x,p.y);} else started=false; }
+      ctx.stroke(); }
+    for(lon=-180;lon<180;lon+=20){ ctx.beginPath(); started=false;
+      for(lat=-88;lat<=88;lat+=4){ p=project(lat,lon);
+        if(p.z>0){ if(!started){ctx.moveTo(p.x,p.y);started=true;} else ctx.lineTo(p.x,p.y);} else started=false; }
+      ctx.stroke(); }
+    /* city lights */
+    ctx.font='600 9px Manrope,system-ui,sans-serif'; ctx.textAlign='center';
+    CITIES.forEach(function(c){ var q=project(c[0],c[1]); if(q.z<=0.12) return;
+      ctx.beginPath(); ctx.arc(q.x,q.y,2.1,0,7);
+      ctx.fillStyle='rgba(255,227,160,'+(0.35+0.6*q.z)+')'; ctx.fill();
+      if(q.z>0.55){ ctx.fillStyle='rgba(220,238,255,'+(0.75*q.z)+')';
+        ctx.fillText(c[2].toUpperCase(),q.x,q.y-7); } });
+    /* rings */
+    rings=rings.filter(function(rg){ return now-rg.t0<2600; });
+    rings.forEach(function(rg){
+      var age=(now-rg.t0)/2600, q=project(rg.lat,rg.lon);
+      if(q.z<=0){ /* far side: rim glow so the ring is still felt */
+        var dx=q.x-CX, dy=q.y-CY, d=Math.hypot(dx,dy)||1;
+        ctx.beginPath(); ctx.arc(CX+dx/d*R,CY+dy/d*R,10+30*age,0,7);
+        ctx.strokeStyle='rgba(232,193,90,'+(0.35*(1-age))+')'; ctx.lineWidth=2; ctx.stroke(); return; }
+      for(var k=0;k<3;k++){
+        var a=age-k*0.13; if(a<0) continue;
+        ctx.beginPath(); ctx.arc(q.x,q.y,4+a*R*0.55,0,7);
+        ctx.strokeStyle=(k?'rgba(94,231,255,':'rgba(255,214,110,')+(0.9*(1-a))+')';
+        ctx.lineWidth=2.4-k*0.6; ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(q.x,q.y,3.2,0,7);
+      ctx.fillStyle='rgba(255,243,196,'+(1-age)+')'; ctx.fill();
+    });
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(CX,CY,R,0,7);
+    ctx.strokeStyle='rgba(94,231,255,0.55)'; ctx.lineWidth=1.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(CX,CY,R+3,0,7);
+    ctx.strokeStyle='rgba(124,77,255,0.25)'; ctx.lineWidth=5; ctx.stroke();
+    if(!dragging) rot+=vel;
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  function currentSong(){
+    var el=document.getElementById('npTitle');
+    var t=el?el.textContent.trim():'';
+    return (t && t!=='Choose a song')?t:'';
+  }
+  function addRing(lat,lon,song,mine){
+    rings.push({lat:lat,lon:lon,t0:performance.now()});
+    if(lastEl) lastEl.innerHTML = mine
+      ? 'Your ring is travelling to every listener here — live.'
+      : 'A listener just sent a ring'+(song?' during <b>'+song+'</b>':'')+'.';
+  }
+  function pulse(lat,lon){
+    addRing(lat,lon,currentSong(),true);
+    fetch(ROOM+'/concert/pulse',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({lat:lat,lon:lon,song:currentSong()})}).catch(function(){});
+  }
+  canvas.addEventListener('pointerdown',function(e){
+    dragging=true; moved=0; lastX=e.clientX; lastY=e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove',function(e){
+    if(!dragging) return;
+    var dx=e.clientX-lastX, dy=e.clientY-lastY;
+    moved+=Math.abs(dx)+Math.abs(dy); lastX=e.clientX; lastY=e.clientY;
+    if(moved>6){ rot+=dx*0.008; tilt=Math.max(-1.1,Math.min(1.1,tilt+dy*0.005)); }
+  });
+  canvas.addEventListener('pointerup',function(e){
+    dragging=false;
+    if(moved>6) return;
+    var r=canvas.getBoundingClientRect();
+    var pt=unproject(e.clientX-r.left,e.clientY-r.top);
+    if(pt) pulse(pt.lat,pt.lon);
+  });
+  canvas.addEventListener('pointercancel',function(){ dragging=false; });
+
+  var es=null;
+  function connect(){
+    try{ es=new EventSource(ROOM+'/concert/events'); }catch(e){ return; }
+    es.addEventListener('presence',function(ev){
+      var n=0; try{ n=JSON.parse(ev.data).listeners||0; }catch(e){}
+      dot.classList.add('on'); stateEl.textContent='Live now';
+      countEl.textContent=n+(n===1?' listener here':' listeners here');
+    });
+    es.addEventListener('pulse',function(ev){
+      var d; try{ d=JSON.parse(ev.data); }catch(e){ return; }
+      /* own pulse echoes back too; a near-identical fresh ring is ours */
+      var now=performance.now();
+      for(var i=0;i<rings.length;i++){
+        if(now-rings[i].t0<1200 && Math.abs(rings[i].lat-d.lat)<0.01 && Math.abs(rings[i].lon-d.lon)<0.01) return;
+      }
+      addRing(d.lat,d.lon,d.song||'',false);
+    });
+    es.onerror=function(){
+      dot.classList.remove('on'); stateEl.textContent='Reconnecting…'; countEl.textContent='';
+    };
+  }
+  connect();
 })();
 </script>
 </body>
