@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://al5sm.com/tag.min.js" data-zone="12544872" async data-cfasync="false"></script>
 <title>MuseMusic — W</title>
 <meta name="description" content="MuseMusic: woubleudotcom — the growing MuseMusic collection by W playing here, one ad one song, today's song, today's sky — Moon phase, solunar hours, the live ISS — and a daily poster from the woubleu universe.">
 <meta property="og:title" content="MuseMusic">
@@ -1273,95 +1274,49 @@ if (typeof document !== 'undefined') (function(){
       else { audio.pause(); audio.muted = false; }
     } catch (e) { audio.muted = false; }
   }
-  /* ---------- Monetag In-Page Push preload (2026-12-22 timing fix) ----------
-     Creative used to arrive AFTER the countdown/song (two banners late
-     at top). Now: tag zone 12544557 preloads on page load into a hidden
-     container; body-injected ad nodes are captured there. On song tap
-     the already-loaded creative moves into the overlay; if not ready,
-     overlay waits (max 12s) until creative DOM is detected. Countdown
-     starts only when creative is visible: close enables 5s after
-     visible, auto-close 8s after visible, then song plays. Ad nodes
-     removed on close and tag reloaded for the next song. Hijack
-     guards kept: click capture/prevent, window.open no-op in overlay,
-     href/target stripped. One ad, one song. */
-  var adPreload = { box:null, nodes:[], ready:false, loading:false, target:null, onReady:null };
-  function adNodeLooksLikeAd(n){
+  /* ---------- Monetag Vignette Banner zone 12544872 (2026-12-22) ----------
+     In-Page Push: installation error, 0 impressions —
+     removed. Vignette tag sits unmodified in <head>; Monetag shows
+     the fullscreen creative on its own trigger. On song tap: wait up
+     to 3s for the vignette creative DOM; if it appears, song stays
+     paused until the creative closes/disappears, then auto-plays.
+     If no vignette within 3s, fallback overlay timer (close at 5s,
+     auto-close 8s), then song plays. One ad, one song. */
+  var vignetteNodes = [];
+  function vignetteLooksLikeAd(n){
     if (!n || n.nodeType !== 1) return false;
-    if (n.id === 'musemusicAdOverlay' || n.id === 'musemusicAdPreload') return false;
+    if (n.id === 'musemusicAdOverlay') return false;
     var tag = n.tagName;
-    if (tag === 'SCRIPT') return /nap5k|monetag/i.test(n.src || '');
-    if (tag === 'IFRAME' || tag === 'IMG') return true;
+    if (tag === 'SCRIPT' || tag === 'LINK' || tag === 'STYLE') return false;
     var marker = (n.id || '') + ' ' + (typeof n.className === 'string' ? n.className : '');
-    if (/monetag|nap5k|inpage|in-page|push|advert/i.test(marker)) return true;
-    if (n.querySelector && n.querySelector('iframe, img')) {
-      var a = n.querySelector('a[href]');
-      if (a && /^https?:/i.test(a.href) && a.href.indexOf(location.host) === -1) return true;
-      if (/monetag|nap5k/i.test(n.innerHTML.slice(0, 2000))) return true;
-    }
+    if (/monetag|al5sm|vignette/i.test(marker)) return true;
+    try {
+      var cs = getComputedStyle(n), r = n.getBoundingClientRect();
+      var big = r.width > innerWidth * 0.5 && r.height > innerHeight * 0.3;
+      var hasMedia = tag === 'IFRAME' || (n.querySelector && n.querySelector('iframe, img'));
+      if (hasMedia && big && (cs.position === 'fixed' || cs.position === 'absolute') &&
+          (parseInt(cs.zIndex, 10) || 0) > 1000) return true;
+    } catch (e) {}
     return false;
   }
-  function adStripLinks(root){
-    try {
-      if (root.tagName === 'A'){ root.removeAttribute('target'); root.removeAttribute('href'); }
-      root.querySelectorAll && root.querySelectorAll('a').forEach(function(a){
-        a.removeAttribute('target'); a.removeAttribute('href');
-      });
-    } catch (e) {}
-  }
-  function adStyleInSlot(n){
-    try {
-      n.style.position = 'relative'; n.style.zIndex = '5';
-      n.style.left = 'auto'; n.style.right = 'auto';
-      n.style.top = 'auto'; n.style.bottom = 'auto';
-      n.style.margin = '8px auto'; n.style.maxWidth = '100%';
-      n.style.visibility = 'visible'; n.style.opacity = '1';
-      n.style.pointerEvents = 'none';
-    } catch (e) {}
-  }
-  function adCheckReady(){
-    var has = adPreload.nodes.some(function(n){
-      return n.isConnected && n.querySelector && (n.querySelector('img, iframe') || (n.textContent || '').trim().length > 3);
+  function vignetteVisible(){
+    vignetteNodes = vignetteNodes.filter(function(n){ return n.isConnected; });
+    return vignetteNodes.some(function(n){
+      try {
+        var cs = getComputedStyle(n), r = n.getBoundingClientRect();
+        return cs.display !== 'none' && cs.visibility !== 'hidden' &&
+               r.width > 50 && r.height > 50;
+      } catch (e) { return false; }
     });
-    if (has && !adPreload.ready){
-      adPreload.ready = true;
-      if (adPreload.onReady) adPreload.onReady();
-    }
-    return adPreload.ready;
   }
-  var adObserver = new MutationObserver(function(ms){
+  new MutationObserver(function(ms){
     ms.forEach(function(m){
       m.addedNodes.forEach(function(n){
-        if (!adNodeLooksLikeAd(n)) return;
-        if (adPreload.box && adPreload.box.contains(n)) return;
-        if (adPreload.target && adPreload.target.contains(n)) return;
-        adStripLinks(n);
-        if (n.tagName !== 'SCRIPT'){
-          if (adPreload.nodes.indexOf(n) === -1) adPreload.nodes.push(n);
-          adStyleInSlot(n);
-        }
-        var dest = adPreload.target || adPreload.box;
-        if (dest){ try { dest.appendChild(n); } catch (e) {} }
-        adCheckReady();
+        if (vignetteLooksLikeAd(n) && vignetteNodes.indexOf(n) === -1)
+          vignetteNodes.push(n);
       });
     });
-  });
-  function preloadAd(){
-    if (adPreload.loading || adPreload.ready) return;
-    adPreload.loading = true;
-    if (!adPreload.box){
-      adPreload.box = document.createElement('div');
-      adPreload.box.id = 'musemusicAdPreload';
-      adPreload.box.style.cssText = 'position:fixed;top:0;left:0;width:100%;visibility:hidden;pointer-events:none;z-index:-1;overflow:hidden';
-      document.body.appendChild(adPreload.box);
-      adObserver.observe(document.body, { childList: true });
-    }
-    var s = document.createElement('script');
-    s.src = 'https://nap5k.com/tag.min.js?v=' + Date.now();
-    s.setAttribute('data-zone', '12544557');
-    s.async = true; s.setAttribute('data-cfasync', 'false');
-    adPreload.box.appendChild(s);
-  }
-  preloadAd();
+  }).observe(document.body, { childList: true });
   function showSongAd(){
     var inTelegram = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
     if (inTelegram && window.Adsgram && typeof window.Adsgram.init === 'function'){
@@ -1369,95 +1324,76 @@ if (typeof document !== 'undefined') (function(){
       catch (e) {}
     }
     return new Promise(function(resolve){
-      var done = false, countdownStarted = false;
-      var overlay = document.createElement('div');
-      overlay.id = 'musemusicAdOverlay';
-      overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(3,2,8,.97);display:flex;flex-direction:column';
-      var bar = document.createElement('div');
-      bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px';
-      var label = document.createElement('div');
-      label.style.cssText = 'color:#fff3c4;font:700 15px Manrope,system-ui,sans-serif';
-      label.textContent = 'Loading ad\u2026';
-      var closeBtn = document.createElement('button');
-      closeBtn.type = 'button';
-      closeBtn.textContent = '\u2715 Back to music';
-      closeBtn.disabled = true;
-      closeBtn.style.cssText = 'padding:12px 18px;border-radius:999px;border:1px solid rgba(232,193,90,.8);background:rgba(20,16,40,.95);color:#fff3c4;font:700 14px Manrope,system-ui,sans-serif;opacity:.45';
-      bar.appendChild(label); bar.appendChild(closeBtn);
-      var adWrap = document.createElement('div');
-      adWrap.id = 'musemusicAdSlot';
-      adWrap.style.cssText = 'position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#a79fc0;font:600 14px Manrope,system-ui,sans-serif;text-align:center;padding:20px';
-      var placeholder = document.createElement('div');
-      placeholder.innerHTML = 'Advertisement<br><span style="font-weight:400">Your song starts when the timer ends.</span>';
-      adWrap.appendChild(placeholder);
-      overlay.appendChild(bar); overlay.appendChild(adWrap);
-      var origOpen = window.open;
-      window.open = function(){ return null; };
-      function guardClick(e){
-        if (e.target === closeBtn) return;
-        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-      }
-      overlay.addEventListener('click', guardClick, true);
-      document.addEventListener('click', guardClick, true);
-      document.body.appendChild(overlay);
-      document.documentElement.style.overflow = 'hidden';
-      try { history.pushState({ musemusicAd: true }, '', location.href); } catch (e) {}
-      /* move preloaded creative in; late nodes land here via observer */
-      adPreload.target = adWrap;
-      adPreload.nodes.slice().forEach(function(n){ adStyleInSlot(n); try { adWrap.appendChild(n); } catch (e) {} });
-      preloadAd();
-      var tick = null, autoClose = null, waitTimer = null, poll = null;
-      function startCountdown(){
-        if (countdownStarted || done) return;
-        countdownStarted = true;
-        clearTimeout(waitTimer); clearInterval(poll);
-        try { placeholder.remove(); } catch (e) {}
-        var secs = 5;
-        label.textContent = 'Your song starts in ' + secs + '\u2026';
-        tick = setInterval(function(){
-          secs--;
-          if (secs > 0) label.textContent = 'Your song starts in ' + secs + '\u2026';
-          else {
-            clearInterval(tick);
-            label.textContent = 'Your song is ready';
-            closeBtn.disabled = false;
-            closeBtn.style.opacity = '1';
-            closeBtn.style.cursor = 'pointer';
-          }
-        }, 1000);
-        autoClose = setTimeout(function(){ finish(true); }, 8000);
-      }
-      adPreload.onReady = function(){
-        adPreload.nodes.slice().forEach(function(n){ adStyleInSlot(n); try { adWrap.appendChild(n); } catch (e) {} });
-        startCountdown();
-      };
-      if (adCheckReady()) startCountdown();
-      else {
-        poll = setInterval(function(){ if (adCheckReady()) startCountdown(); }, 250);
-        waitTimer = setTimeout(function(){ finish(true); }, 12000);
-      }
-      function finish(v){
-        if (done) return;
-        done = true;
-        clearInterval(tick); clearInterval(poll);
-        clearTimeout(autoClose); clearTimeout(waitTimer);
-        document.removeEventListener('click', guardClick, true);
-        window.open = origOpen;
-        adPreload.onReady = null;
-        adPreload.target = null;
-        adPreload.nodes.forEach(function(n){ try { n.remove(); } catch (e) {} });
-        adPreload.nodes = []; adPreload.ready = false; adPreload.loading = false;
-        if (adPreload.box) adPreload.box.innerHTML = '';
-        window.removeEventListener('popstate', onPop);
-        try { overlay.remove(); } catch (e) {}
-        document.documentElement.style.overflow = '';
-        preloadAd();
-        resolve(v);
-      }
-      function onPop(){ finish(true); }
-      window.addEventListener('popstate', onPop);
-      closeBtn.addEventListener('click', function(){ if (!closeBtn.disabled) finish(true); });
+      var done = false;
+      function finish(v){ if (!done){ done = true; resolve(v); } }
+      try { audio.pause(); } catch (e) {}
+      var waited = 0;
+      var poll = setInterval(function(){
+        waited += 200;
+        if (vignetteVisible()){
+          clearInterval(poll);
+          /* creative on screen: song paused until it closes */
+          var seen = 0;
+          var watch = setInterval(function(){
+            seen += 300;
+            if (!vignetteVisible() || seen >= 60000){
+              clearInterval(watch); finish(true);
+            }
+          }, 300);
+        } else if (waited >= 3000){
+          clearInterval(poll);
+          fallbackOverlay(finish);
+        }
+      }, 200);
     });
+  }
+  function fallbackOverlay(finish){
+    var overlay = document.createElement('div');
+    overlay.id = 'musemusicAdOverlay';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(3,2,8,.97);display:flex;flex-direction:column';
+    var bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px';
+    var label = document.createElement('div');
+    label.style.cssText = 'color:#fff3c4;font:700 15px Manrope,system-ui,sans-serif';
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.textContent = '\u2715 Back to music';
+    closeBtn.disabled = true;
+    closeBtn.style.cssText = 'padding:12px 18px;border-radius:999px;border:1px solid rgba(232,193,90,.8);background:rgba(20,16,40,.95);color:#fff3c4;font:700 14px Manrope,system-ui,sans-serif;opacity:.45';
+    bar.appendChild(label); bar.appendChild(closeBtn);
+    var adWrap = document.createElement('div');
+    adWrap.style.cssText = 'position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#a79fc0;font:600 14px Manrope,system-ui,sans-serif;text-align:center;padding:20px';
+    adWrap.innerHTML = '<div>Advertisement<br><span style="font-weight:400">Your song starts when the timer ends.</span></div>';
+    overlay.appendChild(bar); overlay.appendChild(adWrap);
+    document.body.appendChild(overlay);
+    document.documentElement.style.overflow = 'hidden';
+    try { history.pushState({ musemusicAd: true }, '', location.href); } catch (e) {}
+    var secs = 5, closed = false;
+    label.textContent = 'Your song starts in ' + secs + '\u2026';
+    var tick = setInterval(function(){
+      secs--;
+      if (secs > 0) label.textContent = 'Your song starts in ' + secs + '\u2026';
+      else {
+        clearInterval(tick);
+        label.textContent = 'Your song is ready';
+        closeBtn.disabled = false;
+        closeBtn.style.opacity = '1';
+        closeBtn.style.cursor = 'pointer';
+      }
+    }, 1000);
+    var autoClose = setTimeout(function(){ close(true); }, 8000);
+    function close(v){
+      if (closed) return;
+      closed = true;
+      clearInterval(tick); clearTimeout(autoClose);
+      window.removeEventListener('popstate', onPop);
+      try { overlay.remove(); } catch (e) {}
+      document.documentElement.style.overflow = '';
+      finish(v);
+    }
+    function onPop(){ close(true); }
+    window.addEventListener('popstate', onPop);
+    closeBtn.addEventListener('click', function(){ if (!closeBtn.disabled) close(true); });
   }
   
 function markPlaying(){
