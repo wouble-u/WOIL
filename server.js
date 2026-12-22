@@ -254,6 +254,7 @@ const server = http.createServer((req, res) => {
       try {
         const html = require('fs').readFileSync(require('path').join(__dirname, 'wdaily.html'), 'utf8');
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
         res.writeHead(200); return res.end(html);
       } catch (e) { res.writeHead(500); return res.end('musemusic unavailable'); }
     }
