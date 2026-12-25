@@ -19,7 +19,7 @@
 <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Archivo:wght@600;700;800;900&family=Inter:wght@400;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#030208; --ink:#f4efe4; --muted:#a79fc0; --faint:#6f6890;
@@ -591,6 +591,70 @@ html,body{overflow-x:hidden;width:100%}
 .globe-count{color:var(--gold-hi);font-weight:800;letter-spacing:.08em}
 .globe-last{text-align:center;min-height:20px;font-size:13px;color:var(--muted);margin:2px 0 0}
 .globe-last b{color:var(--chrome)}
+
+/* ===== WOUBLEU & CASPER ARCHIVE redesign 2026-12-25 ===== */
+:root{--bg:#05060a;--ink:#f2f4f8;--muted:#9aa3b2;--faint:#6b7280;--line:rgba(255,255,255,.12);--line-soft:rgba(255,255,255,.08);--red:#ff2e4d;--blue:#2e7bff;--archive:"Archivo",system-ui,sans-serif}
+body{background:#05060a;font-family:"Inter",system-ui,-apple-system,sans-serif}
+.nebula,.grain,.shade,#stars{display:none}
+main{max-width:1180px;padding:0 14px calc(40px + env(safe-area-inset-bottom))}
+.hero{min-height:0;text-align:left;padding:0;align-items:stretch}
+.arc-nav{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 4px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
+.arc-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.arc-w{font-family:var(--archive);font-weight:900;font-size:26px;background:linear-gradient(100deg,var(--red),#c04dff 55%,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.arc-brand b{font-family:var(--archive);font-size:14px;letter-spacing:.06em;display:block}
+.arc-brand small{color:var(--muted);font-size:9px;letter-spacing:.28em}
+.arc-links{display:flex;gap:18px;flex-wrap:wrap}
+.arc-links a{color:#c7cdd8;text-decoration:none;font-size:10.5px;font-weight:700;letter-spacing:.14em}
+.arc-links a:hover{color:#fff}
+.arc-upload{border:1px solid rgba(255,46,77,.7);color:#fff!important;padding:9px 14px;border-radius:6px;background:linear-gradient(100deg,rgba(255,46,77,.22),rgba(46,123,255,.22));letter-spacing:.1em!important}
+.arc-hero{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:8px;align-items:center;padding:34px 6px 30px;border-bottom:1px solid var(--line-soft);overflow:hidden;background:radial-gradient(60% 90% at 82% 40%,rgba(46,123,255,.14),transparent 65%),radial-gradient(50% 80% at 8% 20%,rgba(255,46,77,.12),transparent 65%)}
+.arc-hero h1{font-family:var(--archive);font-weight:900;line-height:.98;letter-spacing:.01em}
+.arc-hero h1 .l1{display:block;font-size:clamp(34px,6.2vw,64px);background:linear-gradient(180deg,#fff,#aeb8c8 60%,#e8edf5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.arc-hero h1 .l2{display:block;font-size:clamp(19px,3.4vw,34px);margin-top:8px;background:linear-gradient(100deg,var(--red),#c04dff 55%,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.arc-sub{color:#c7cdd8;font-size:15px;line-height:1.55;max-width:46ch;margin:18px 0 22px}
+.arc-btns{display:flex;gap:12px;flex-wrap:wrap}
+.arc-btn{display:inline-block;padding:13px 20px;border-radius:6px;text-decoration:none;font-family:var(--archive);font-size:12px;font-weight:800;letter-spacing:.12em;color:#fff;background:linear-gradient(100deg,var(--red),#8b3dff 55%,var(--blue));box-shadow:0 8px 28px rgba(139,61,255,.35)}
+.arc-btn.ghost{background:rgba(10,12,20,.7);border:1px solid rgba(120,160,255,.55);box-shadow:none}
+.arc-session{margin-top:22px;font-size:10.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.arc-session b{color:var(--red)}
+.arc-photo{width:100%;height:100%;max-height:430px;object-fit:cover;object-position:50% 18%;border-radius:10px;display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%);mask-image:linear-gradient(90deg,transparent,#000 14%)}
+.arc-legacy{display:none!important}
+.marquee,.orbit-stage{display:none!important}
+.card{background:#0a0c13;border:1px solid var(--line-soft);border-radius:12px;box-shadow:none;margin-top:18px;padding:22px}
+.kicker{font-family:var(--archive);letter-spacing:.22em}
+.pl-title,.song-title,.moon-name,.iss-title{font-family:var(--archive);font-weight:900;letter-spacing:.01em}
+.pl-title .dot{color:var(--red)}
+#playlistCard .sec-head{display:none}
+.arc-curated{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.arc-curated h2{font-family:var(--archive);font-size:clamp(16px,2.6vw,22px);font-weight:900;letter-spacing:.04em;margin:0}
+.arc-filters{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.arc-filters b{color:var(--red)}
+.tracks{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.track{display:block;text-align:left;background:#0d1019;border:1px solid var(--line-soft);border-radius:10px;padding:0 0 12px;overflow:hidden;width:100%}
+.track::before{display:none}
+.track .thumb{width:100%;aspect-ratio:16/8.2;object-fit:cover;display:block}
+.track .name{display:block;font-family:var(--archive);font-size:13.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:11px 12px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track .meta{display:flex;justify-content:space-between;align-items:center;padding:0 12px;color:var(--muted);font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.track .no{display:none}
+.track .dur{font-size:10px;color:var(--muted)}
+.track .go{width:30px;height:30px;background:linear-gradient(135deg,var(--red),#8b3dff);color:#fff;font-size:11px;flex:0 0 auto}
+.track:nth-child(even) .go{background:linear-gradient(135deg,var(--blue),#8b3dff)}
+.track.today{outline:1px solid rgba(255,46,77,.65);background:#0d1019}
+.track.today .name{font-family:var(--archive);font-style:normal;font-size:13.5px;color:#fff}
+.track .badge{position:absolute;top:8px;left:8px;background:rgba(5,6,10,.82);border:1px solid rgba(255,46,77,.7);color:#fff;padding:4px 7px;border-radius:4px}
+.track .mini-eq{display:none}
+.player{position:sticky;bottom:10px;z-index:60;background:rgba(10,12,19,.94);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.btn{background:linear-gradient(100deg,var(--red),#8b3dff 55%,var(--blue));border-radius:6px;font-family:var(--archive);letter-spacing:.1em}
+footer .w{font-family:var(--archive);background:linear-gradient(100deg,var(--red),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:820px){.tracks{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){
+ .arc-links{display:none}
+ .arc-hero{grid-template-columns:1fr;padding:24px 2px 22px}
+ .arc-photo{max-height:320px;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent);order:2}
+ .arc-sub{font-size:14px}
+ .card{padding:18px 14px}
+ .tracks{gap:10px}
+}
 </style>
 </head>
 <body>
@@ -602,43 +666,29 @@ html,body{overflow-x:hidden;width:100%}
 
   <!-- HERO -->
   <header class="hero">
-    <div class="hero-shade" aria-hidden="true"></div>
-    <div class="masthead">
-      <div class="brand-block">
-        <img src="/wdaily-assets/musemusic-cover.jpg" alt="MuseMusic album cover">
-        <span><span class="brand">woubleu</span><span class="brand-sub">MuseMusic · with a holographic creator</span></span>
+    <nav class="arc-nav" aria-label="Archive">
+      <a class="arc-brand" href="#top"><span class="arc-w">W</span><span><b>WOUBLEU &amp; CASPER</b><small>// ARCHIVE</small></span></a>
+      <div class="arc-links">
+        <a href="#playlistCard">W &amp; C // ARCHIVE</a><a href="#playlistCard">DISCOGRAPHY</a><a href="#concertCard">LIVE LAB</a><a href="#skyCard">DUO // VAULT</a>
+        <a class="arc-upload" href="/upload" aria-label="Upload a song">⬆ UPLOAD SONG</a>
       </div>
-      <div class="spatial-label">Spatial Audio /<br>Neural Sync<i></i><i></i><i></i></div>
-    </div>
-    <a href="/upload" aria-label="Upload a song" style="display:block;width:100%;margin:16px 0 4px;padding:16px 20px;border-radius:999px;text-align:center;text-decoration:none;font-family:var(--sans);font-size:15px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#1a0b2e;background:linear-gradient(100deg,#4de8ff,#b45cff 55%,#ffc95e);box-shadow:0 10px 32px rgba(180,92,255,.45),inset 0 1px 0 rgba(255,255,255,.8)">⬆ Upload Song</a>
-    <div class="rail left" aria-hidden="true">The Universe Symbol <b>✦</b> Golden Vortex</div>
-    <div class="rail right" aria-hidden="true">MuseMusic <b>✦</b> One Sky <b>✦</b> Every Day</div>
-    <div class="hero-mid">
-      <p class="issue" id="issueLine">Issue —</p>
-      <div class="swave" id="swave" aria-label="MuseMusic sonic archive. Tap a song name on the wave to play it.">
-        <img class="swave-img" src="/wdaily-assets/musemusic-hero-clean.jpg" alt="woubleu — MuseMusic sonic archive, liquid chrome wave with neon M">
-        <div class="swave-shine" aria-hidden="true"></div>
-        <span class="swave-label sl1" data-swave-name="1"></span>
-        <span class="swave-label sl2" data-swave-name="2"></span>
-        <span class="swave-label sl0" data-swave-name="0"></span>
-        <span class="swave-label sl3" data-swave-name="3"></span>
-        <span class="swave-label sl4" data-swave-name="4"></span>
-        <button class="swave-hot swave-l1" type="button" data-swave-slot="1"></button>
-        <button class="swave-hot swave-l2" type="button" data-swave-slot="2"></button>
-        <button class="swave-hot swave-center" type="button" data-swave-slot="0"></button>
-        <button class="swave-hot swave-l3" type="button" data-swave-slot="3"></button>
-        <button class="swave-hot swave-l4" type="button" data-swave-slot="4"></button>
-        <button class="swave-hot swave-mhot" id="swaveM" type="button" aria-label="Play or pause"></button>
-        <button class="swave-hot swave-play" id="swavePlay" type="button" aria-label="Play or pause"></button>
-        <button class="swave-hot swave-freq on" type="button" data-swave-mode="freq" aria-label="Freq mode"></button>
-        <button class="swave-hot swave-spatial" type="button" data-swave-mode="spatial" aria-label="Spatial mode"></button>
-        <button class="swave-hot swave-dimension" type="button" data-swave-mode="dimension" aria-label="Dimension mode"></button>
+      <a class="arc-upload" href="/upload" aria-label="Upload a song" style="text-decoration:none;font-size:10.5px;font-weight:800">⬆ UPLOAD</a>
+    </nav>
+    <div class="arc-hero">
+      <div>
+        <h1><span class="l1">WOUBLEU &amp; CASPER</span><span class="l2">THE COLLECTIVE // ARCHIVE VOL. 1</span></h1>
+        <p class="arc-sub">The definitive sonic blueprint. Dual frequencies, raw lyricism, and nocturnal street luxury — every song plays here on MuseMusic. One ad, one song.</p>
+        <div class="arc-btns"><a class="arc-btn" href="#playlistCard">[ ▶ ENTER THE ARCHIVE ]</a><a class="arc-btn ghost" href="#concertCard">[ DISCOVER THE LAB ]</a></div>
+        <p class="arc-session">Current session: <b>MuseMusic</b> // <span id="dateLine">—</span> · <span id="clock">--:--:--</span> // Collective Hub v1.0</p>
       </div>
-      <h1><span class="daily">MUSEMUSIC</span></h1>
-      <p class="tagline"><b>One song. One sky. One vortex.</b><br>Every day.</p>
-      <p class="dateline"><span id="dateLine">—</span> · <span class="clock" id="clock">--:--:--</span></p>
-      <div class="scroll-cue">Enter</div>
+      <img class="arc-photo" src="/wdaily-assets/archive-duo.jpg" alt="Woubleu and Casper — The Collective, Archive Vol. 1">
     </div>
+    <div class="arc-legacy" aria-hidden="true"><p id="issueLine">Issue —</p><div id="swave">
+      <span data-swave-name="0"></span><span data-swave-name="1"></span><span data-swave-name="2"></span><span data-swave-name="3"></span><span data-swave-name="4"></span>
+      <button type="button" data-swave-slot="0"></button><button type="button" data-swave-slot="1"></button><button type="button" data-swave-slot="2"></button><button type="button" data-swave-slot="3"></button><button type="button" data-swave-slot="4"></button>
+      <button type="button" id="swaveM"></button><button type="button" id="swavePlay"></button>
+      <button type="button" data-swave-mode="freq"></button><button type="button" data-swave-mode="spatial"></button><button type="button" data-swave-mode="dimension"></button>
+    </div></div>
   </header>
 
 
@@ -686,7 +736,7 @@ html,body{overflow-x:hidden;width:100%}
   <!-- PLAYLIST: woubleudotcom -->
   <section class="card" id="playlistCard">
     <div class="sec-head"><p class="kicker">MuseMusic</p><span class="rule"></span><span class="folio">Nº 02</span></div>
-    <h2 class="pl-title">MuseMusic<span class="dot">.</span></h2>
+    <div class="arc-curated"><h2>CURATED CHANNELS // DUO &amp; SOLO SHOWCASES</h2><span class="arc-filters"><b>[ ALL ]</b> [ DUO SESSIONS ] [ CASPER ] [ WOUBLEU ]</span></div>
     <div class="pl-meta">
       <span class="pl-count" id="plCount">W · the collection, growing</span><span class="rule"></span><span class="pl-runtime">01:07:44</span>
     </div>
@@ -972,6 +1022,8 @@ if (typeof document !== 'undefined') (function(){
   var trackList = $('trackList');
   $('plCount').textContent = SONGS.length + ' songs · W · the collection, growing';
   function fmtDur(sec){ sec = Math.max(0, Math.round(sec || 0)); return Math.floor(sec/60) + ':' + ('0' + (sec % 60)).slice(-2); }
+  var THUMBS=['/wdaily-assets/archive-card-1.jpg','/wdaily-assets/archive-card-2.jpg','/wdaily-assets/archive-card-3.jpg','/wdaily-assets/archive-card-4.jpg','/wdaily-assets/archive-duo.jpg'];
+  function makeThumb(n,title){var img=document.createElement('img');img.className='thumb';img.src=THUMBS[n%THUMBS.length];img.alt=title+' — Woubleu & Casper archive';img.loading='lazy';return img;}
   SONGS.forEach(function(songObj, n){
     var title = songObj.t;
     var row = document.createElement('button');
@@ -988,9 +1040,12 @@ if (typeof document !== 'undefined') (function(){
     var dur = document.createElement('span');
     dur.className = 'dur';
     dur.textContent = fmtDur(songObj.d);
-    row.appendChild(no);
+    var meta=document.createElement('span');meta.className='meta';
+    var metaTxt=document.createElement('span');metaTxt.textContent='W // Archive '+(n+1<10?'0':'')+(n+1);
+    meta.appendChild(metaTxt);meta.appendChild(dur);
+    row.appendChild(makeThumb(n,title));
     row.appendChild(name);
-    row.appendChild(dur);
+    row.appendChild(meta);
     if (n === todayNo){
       var badge = document.createElement('span');
       badge.className = 'badge';
@@ -1011,7 +1066,7 @@ if (typeof document !== 'undefined') (function(){
       go.className = 'go';
       go.setAttribute('aria-hidden', 'true');
       go.textContent = '▶';
-      row.appendChild(go);
+      meta.appendChild(go);
     }
     trackList.appendChild(row);
   });
@@ -1026,7 +1081,7 @@ if (typeof document !== 'undefined') (function(){
       var name=document.createElement('span'); name.className='name'; name.textContent=s.t;
       var dur=document.createElement('span'); dur.className='dur'; dur.textContent=fmtDur(s.d);
       var go=document.createElement('span'); go.className='go'; go.setAttribute('aria-hidden','true'); go.textContent='\u25B6';
-      row.appendChild(no);row.appendChild(name);row.appendChild(dur);row.appendChild(go);
+      var meta=document.createElement('span');meta.className='meta';var metaTxt=document.createElement('span');metaTxt.textContent='W // Archive '+(n+1<10?'0':'')+(n+1);meta.appendChild(metaTxt);meta.appendChild(dur);meta.appendChild(go);row.appendChild(makeThumb(n,s.t));row.appendChild(name);row.appendChild(meta);
       row.addEventListener('click',function(){requestSong(n)});
       trackList.appendChild(row);
     });
