@@ -231,6 +231,9 @@ revokes the API key. Refunds follow the Stripe checkout terms shown at payment.<
 // DNERG claim backend (permanent home: this Render service, not the VM).
 // Needs MINTER_KEY env var; without it dnerg.js exports a 503 stub and the
 // NEXORA page falls back to the MQTT relay. Never let it crash the bridge.
+let upload = null;
+try { upload = require('./upload'); console.log('[UPLOAD] module loaded'); }
+catch (e) { console.error('[UPLOAD] module failed to load:', e.message); }
 let dnerg = null;
 try { dnerg = require('./dnerg'); console.log(`[DNERG] module loaded, configured=${dnerg.configured}`); }
 catch (e) { console.error('[DNERG] module failed to load:', e.message); }
@@ -260,6 +263,10 @@ setInterval(() => { // keepalive so proxies do not drop idle streams
 const server = http.createServer((req, res) => {
   // DNERG routes: /dnerg/claim, /dnerg/health, /api/claim-voucher, /api/*
   const reqPath = (req.url || '/').split('?')[0];
+  if (upload && (reqPath === '/upload' || reqPath === '/upload/' || reqPath.startsWith('/upload-api/') || reqPath.startsWith('/extra/'))) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    return upload.handler(req, res, reqPath).catch((e) => { console.error('[UPLOAD]', e.message); if (!res.headersSent) { res.writeHead(500); res.end('upload error'); } });
+  }
   if (dnerg && (reqPath.startsWith('/dnerg/') || reqPath.startsWith('/api/'))) {
     if (reqPath === '/dnerg/health') req.url = '/health';
     return dnerg.handler(req, res);

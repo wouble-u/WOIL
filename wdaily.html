@@ -1014,6 +1014,22 @@ if (typeof document !== 'undefined') (function(){
     trackList.appendChild(row);
   });
 
+  /* Dogan's self-uploaded songs: auto-appear, same one-ad-one-song flow */
+  fetch('/upload-api/extra-songs').then(function(r){return r.json()}).then(function(j){
+    (j.songs||[]).forEach(function(s){
+      var n=SONGS.length; SONGS.push({t:s.t,d:s.d||0,u:s.u});
+      var row=document.createElement('button'); row.type='button'; row.className='track';
+      row.setAttribute('data-song-index',n); row.setAttribute('aria-label','Play '+s.t);
+      var no=document.createElement('span'); no.className='no'; no.textContent=(n+1<10?'0':'')+(n+1);
+      var name=document.createElement('span'); name.className='name'; name.textContent=s.t;
+      var dur=document.createElement('span'); dur.className='dur'; dur.textContent=fmtDur(s.d);
+      var go=document.createElement('span'); go.className='go'; go.setAttribute('aria-hidden','true'); go.textContent='\u25B6';
+      row.appendChild(no);row.appendChild(name);row.appendChild(dur);row.appendChild(go);
+      row.addEventListener('click',function(){requestSong(n)});
+      trackList.appendChild(row);
+    });
+    if((j.songs||[]).length) $('plCount').textContent=SONGS.length+' songs \u00B7 W \u00B7 the collection, growing';
+  }).catch(function(){});
   /* ===== 3x3 orbit matrix: 3 elliptical rings x 3 crystal capsules =====
      9 visible nodes rotate through all 24 songs. Horizontal swipe/drag
      rotates the rings a full 360; vertical swipe changes layer depth
@@ -1305,7 +1321,7 @@ if (typeof document !== 'undefined') (function(){
        iOS blocks a delayed play() after pause, but unmuting an
        already-playing element needs no new gesture. */
     try {
-      audio.src = '/wdaily-songs/' + SONGS[n].f + '.m4a';
+      audio.src = SONGS[n].u || ('/wdaily-songs/' + SONGS[n].f + '.m4a');
       audio.muted = true; audio.volume = 0;
       var pr = audio.play();
       if (pr && pr.catch) pr.catch(function(){});
@@ -1385,7 +1401,7 @@ function markPlaying(){
   function playSong(n){
     var songObj = SONGS[n];
     unlockedIndex = n;
-    var want = '/wdaily-songs/' + songObj.f + '.m4a';
+    var want = songObj.u || ('/wdaily-songs/' + songObj.f + '.m4a');
     if (!audio.src || audio.src.indexOf(want) === -1) audio.src = want;
     try { audio.currentTime = 0; } catch (e) {}
     audio.muted = false; audio.volume = 1;
