@@ -246,7 +246,7 @@ button:disabled{opacity:.45}#msg{margin-top:16px;line-height:1.55;white-space:pr
 .song{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #241a45}
 .song button{width:auto;padding:9px 14px;font-size:14px;margin:0;background:#2a1440}</style></head><body><div class="wrap">
 <h1>𝐖 — Şarkı Ekle</h1><div class="sub">Şarkını buradan eklersin moruk. Yüklenen şarkı MuseMusic listesine otomatik girer, dinleyici hemen görür.</div>
-<div class="card" id="setupCard" style="display:none"><b>İlk kurulum</b>
+<div class="card" id="setupCard" style="display:none"><b>Şifre oluştur / değiştir</b>
 <label>Kurulum kodu</label><input id="setupCode" autocomplete="off">
 <label>Kendine bir şifre seç (en az 10 karakter)</label><input id="setupPw" type="password" autocomplete="new-password">
 <button id="setupBtn">Şifreyi oluştur</button></div>
@@ -262,7 +262,7 @@ var $=function(id){return document.getElementById(id)};
 function say(t){$('msg').textContent=t}
 async function status(){
   var r=await fetch('/upload-api/status'); var s=await r.json();
-  $('setupCard').style.display=s.setupNeeded?'block':'none';
+  $('setupCard').style.display='block';
   $('upCard').style.display=s.setupNeeded?'none':'block';
   var list=$('list'); list.innerHTML='';
   (s.songs||[]).forEach(function(song){
@@ -353,7 +353,7 @@ async function handler(req, res, p) {
     if (rateLimited(ip)) return json(res, 429, { error: 'Çok deneme oldu, 15 dakika bekle.' });
     const body = await readJson(req);
     const index = await loadIndex(true);
-    if (index.passwordHash) return json(res, 409, { error: 'Şifre zaten oluşturulmuş.' });
+    /* setup code also resets a forgotten password */
     const codeHash = crypto.createHash('sha256').update(String(body.setupCode || '')).digest('hex');
     if (!SETUP_HASH || codeHash !== SETUP_HASH) { noteAttempt(ip); return json(res, 403, { error: 'Kurulum kodu yanlış.' }); }
     if (!body.password || String(body.password).length < 10) return json(res, 400, { error: 'Şifre en az 10 karakter olmalı.' });
