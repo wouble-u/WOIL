@@ -240,7 +240,7 @@ const UPLOAD_PAGE = `<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <style>body{font-family:-apple-system,system-ui,sans-serif;background:#07050f;color:#f2ecff;margin:0;padding:24px 18px 60px}
 .wrap{max-width:560px;margin:0 auto}h1{font-size:30px;margin:8px 0 4px}.sub{color:#a79fc0;margin-bottom:22px;line-height:1.5}
 .card{background:#120d24;border:1px solid #2c2150;border-radius:20px;padding:20px;margin-bottom:18px}
-label{display:block;font-weight:700;margin:14px 0 6px}input{width:100%;box-sizing:border-box;padding:15px;font-size:17px;border-radius:14px;border:1px solid #3a2c66;background:#0a0718;color:#fff}
+label{display:block;font-weight:700;margin:14px 0 6px}input,select{width:100%;box-sizing:border-box;padding:15px;font-size:17px;border-radius:14px;border:1px solid #3a2c66;background:#0a0718;color:#fff}
 button{width:100%;padding:17px;font-size:18px;font-weight:800;border:0;border-radius:16px;margin-top:18px;background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff}
 button:disabled{opacity:.45}#msg{margin-top:16px;line-height:1.55;white-space:pre-wrap}
 .song{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #241a45}
@@ -253,6 +253,7 @@ button:disabled{opacity:.45}#msg{margin-top:16px;line-height:1.55;white-space:pr
 <div class="card" id="upCard" style="display:none">
 <label>Şifren</label><input id="pw" type="password" autocomplete="current-password">
 <label>Şarkı adı</label><input id="title" placeholder="Şarkının adı">
+<label>Dil bölümü (Playlist)</label><select id="lang"><option value="english">English</option><option value="kurdish">Kurdish</option><option value="turkish">Turkish</option><option value="mixed" selected>Mixed Language</option></select>
 <label>Şarkı dosyası (m4a / mp3 / wav)</label><input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav">
 <button id="upBtn">Şarkıyı ekle</button>
 <div id="list"></div></div>
@@ -267,7 +268,7 @@ async function status(){
   var list=$('list'); list.innerHTML='';
   (s.songs||[]).forEach(function(song){
     var row=document.createElement('div'); row.className='song';
-    var name=document.createElement('span'); name.textContent=song.t;
+    var name=document.createElement('span'); name.textContent=song.t+' · '+({english:'English',kurdish:'Kurdish',turkish:'Turkish',mixed:'Mixed'}[song.l]||'Mixed');
     var del=document.createElement('button'); del.textContent='Sil';
     del.onclick=async function(){
       if(!confirm(song.t+' silinsin mi?'))return;
@@ -300,7 +301,7 @@ $('upBtn').onclick=async function(){
   try{
     var r=await fetch('/upload-api/song',{method:'POST',body:f,headers:{
       'x-upload-password':$('pw').value,'x-song-title':encodeURIComponent(title),
-      'x-file-ext':ext,'x-duration':String(dur)}});
+      'x-file-ext':ext,'x-duration':String(dur),'x-song-lang':$('lang').value}});
     var j=await r.json();
     if(j.ok){say('Eklendi moruk: '+title+'\\nMuseMusic listesinde artık.');$('title').value='';$('file').value='';status();}
     else say('Olmadı: '+(j.error||r.status));
@@ -325,7 +326,7 @@ async function handler(req, res, p) {
   }
   if (req.method === 'GET' && p === '/upload-api/extra-songs') {
     const index = await loadIndex();
-    return json(res, 200, { songs: index.songs.map((s) => ({ t: s.t, d: s.d || 0, u: '/extra/' + s.hash + '.' + s.ext })) });
+    return json(res, 200, { songs: index.songs.map((s) => ({ t: s.t, d: s.d || 0, l: ['english','kurdish','turkish','mixed'].includes(s.l) ? s.l : 'mixed', u: '/extra/' + s.hash + '.' + s.ext })) });
   }
   if (req.method === 'GET' && p.startsWith('/extra/')) {
     const m = /^\/extra\/([0-9a-f]{64})\.(m4a|mp3|wav)$/.exec(p);
@@ -378,6 +379,7 @@ async function handler(req, res, p) {
     }
     const ext = String(req.headers['x-file-ext'] || '').toLowerCase();
     const title = decodeURIComponent(String(req.headers['x-song-title'] || '')).trim().slice(0, 80);
+    const lang = ['english','kurdish','turkish','mixed'].includes(String(req.headers['x-song-lang'] || '')) ? String(req.headers['x-song-lang']) : 'mixed';
     if (!MIMES[ext] || !title) { req.resume(); return json(res, 400, { error: 'Şarkı adı ve m4a/mp3/wav dosyası gerekli.' }); }
     const chunks = []; let size = 0; let tooBig = false;
     req.on('data', (c) => { size += c.length; if (size > MAX_SONG) { tooBig = true; req.destroy(); } else chunks.push(c); });
@@ -391,7 +393,7 @@ async function handler(req, res, p) {
         if (up.mirrors.length < 2) return json(res, 502, { error: 'Depolama sunucuları kabul etmedi, tekrar dene.', mirrors: up.mirrors.length });
         const fresh = await loadIndex(true);
         if (!fresh.songs.some((s) => s.hash === up.sha)) {
-          fresh.songs.push({ t: title, hash: up.sha, ext, d: Math.max(0, parseInt(req.headers['x-duration'], 10) || 0), size: buf.length, added: new Date().toISOString() });
+          fresh.songs.push({ t: title, l: lang, hash: up.sha, ext, d: Math.max(0, parseInt(req.headers['x-duration'], 10) || 0), size: buf.length, added: new Date().toISOString() });
           await saveIndex(fresh);
         }
         return json(res, 200, { ok: true, hash: up.sha, mirrors: up.mirrors.length });

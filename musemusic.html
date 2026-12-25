@@ -655,6 +655,7 @@ footer .w{font-family:var(--archive);background:linear-gradient(100deg,var(--red
  .card{padding:18px 14px}
  .tracks{gap:10px}
 }
+.lang-sec{margin-top:30px}.lang-sec h3{font-family:var(--archive);font-size:clamp(15px,2.4vw,20px);font-weight:900;letter-spacing:.06em;margin:0;color:#fff}.lang-sec h3 span{color:var(--muted);font-size:11px;letter-spacing:.18em;margin-left:8px}.lang-empty{border:1px dashed rgba(255,255,255,.22);border-radius:10px;padding:22px 16px;color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-top:14px}.arc-filters a{color:inherit;text-decoration:none}
 </style>
 <script>
 /* Instant static host: assets+songs are .b64 in GitHub repo, served via jsDelivr CDN, decoded in browser. No sleeping server. */
@@ -771,7 +772,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <!-- PLAYLIST: woubleudotcom -->
   <section class="card" id="playlistCard">
     <div class="sec-head"><p class="kicker">MuseMusic</p><span class="rule"></span><span class="folio">Nº 02</span></div>
-    <div class="arc-curated"><h2>CURATED CHANNELS // DUO &amp; SOLO SHOWCASES</h2><span class="arc-filters"><b>[ ALL ]</b> [ DUO SESSIONS ] [ CASPER ] [ WOUBLEU ]</span></div>
+    <div class="arc-curated"><h2>PLAYLIST // ENGLISH · KURDISH · TURKISH · MIXED</h2><span class="arc-filters"><a href="#sec-english">[ ENGLISH ]</a> <a href="#sec-kurdish">[ KURDISH ]</a> <a href="#sec-turkish">[ TURKISH ]</a> <a href="#sec-mixed">[ MIXED ]</a></span></div>
     <div class="pl-meta">
       <span class="pl-count" id="plCount">W · the collection, growing</span><span class="rule"></span><span class="pl-runtime">01:07:44</span>
     </div>
@@ -802,7 +803,11 @@ document.addEventListener('DOMContentLoaded',function(){
       </div>
       <audio id="audio" preload="none"></audio>
     </div>
-    <ol class="tracks" id="trackList"></ol>
+    <div class="lang-sec" id="sec-english"><h3>ENGLISH PLAYLIST<span id="count-english"></span></h3><ol class="tracks" id="list-english"></ol><p class="lang-empty" id="empty-english" style="display:none">No songs here yet — new uploads land in this playlist.</p></div>
+    <div class="lang-sec" id="sec-kurdish"><h3>KURDISH PLAYLIST<span id="count-kurdish"></span></h3><ol class="tracks" id="list-kurdish"></ol><p class="lang-empty" id="empty-kurdish" style="display:none">No songs here yet — new uploads land in this playlist.</p></div>
+    <div class="lang-sec" id="sec-turkish"><h3>TURKISH PLAYLIST<span id="count-turkish"></span></h3><ol class="tracks" id="list-turkish"></ol><p class="lang-empty" id="empty-turkish" style="display:none">No songs here yet — new uploads land in this playlist.</p></div>
+    <div class="lang-sec" id="sec-mixed"><h3>MIXED LANGUAGE PLAYLIST<span id="count-mixed"></span></h3><ol class="tracks" id="list-mixed"></ol><p class="lang-empty" id="empty-mixed" style="display:none">No songs here yet — new uploads land in this playlist.</p></div>
+    
     <div class="pl-foot">
       <p class="note">Today's song is lit in gold — a new one rises tomorrow. Every song plays here in the MuseMusic player; when a song ends it stops, and the next song starts with its own short ad.</p>
     </div>
@@ -1054,11 +1059,13 @@ if (typeof document !== 'undefined') (function(){
 
   /* MuseMusic catalog — data-driven, append to SONGS to grow; one ad, one song */
   var todayNo = (((idx % SONGS.length) + SONGS.length) % SONGS.length);
-  var trackList = $('trackList');
+  var LANG={'hiqhsch00l':'english','Nebula':'english','Terracotta Dream':'english','DigiBigi':'english','Wpotify':'english','Woutube':'english','The Grayprint':'english','Kurdishco':'kurdish','Lost In You':'english','POPlmk':'english','No Numberone':'english','Blue Genie':'english','My Pleasure':'english','Bad Boom':'english','Crystallize':'english','Woice':'english','Magical Crown':'english','Totally Fine':'english','Maybe One Day':'english','Welat':'kurdish','W In The Game':'english','Andromeda':'english'};
+  var LISTS={english:$('list-english'),kurdish:$('list-kurdish'),turkish:$('list-turkish'),mixed:$('list-mixed')};
+  function refreshCounts(){Object.keys(LISTS).forEach(function(k){var c=LISTS[k].children.length;$('count-'+k).textContent=c+' SONG'+(c===1?'':'S');$('empty-'+k).style.display=c?'none':'block';});}
   $('plCount').textContent = SONGS.length + ' songs · W · the collection, growing';
   function fmtDur(sec){ sec = Math.max(0, Math.round(sec || 0)); return Math.floor(sec/60) + ':' + ('0' + (sec % 60)).slice(-2); }
   var THUMBS=['/wdaily-assets/archive-card-1.jpg','/wdaily-assets/archive-card-2.jpg','/wdaily-assets/archive-card-3.jpg','/wdaily-assets/archive-card-4.jpg','/wdaily-assets/archive-duo.jpg'];
-  function makeThumb(n,title){var img=document.createElement('img');img.className='thumb';img.src=THUMBS[n%THUMBS.length];img.alt=title+' — Woubleu & Casper archive';img.loading='lazy';return img;}
+  function makeThumb(n,title){var img=document.createElement('img');img.className='thumb';img.src=THUMBS[n%THUMBS.length];img.alt=title+' — Woubleu & Casper playlist';img.loading='lazy';return img;}
   SONGS.forEach(function(songObj, n){
     var title = songObj.t;
     var row = document.createElement('button');
@@ -1076,7 +1083,7 @@ if (typeof document !== 'undefined') (function(){
     dur.className = 'dur';
     dur.textContent = fmtDur(songObj.d);
     var meta=document.createElement('span');meta.className='meta';
-    var metaTxt=document.createElement('span');metaTxt.textContent='W // Archive '+(n+1<10?'0':'')+(n+1);
+    var metaTxt=document.createElement('span');metaTxt.textContent='W // Playlist '+(n+1<10?'0':'')+(n+1);
     meta.appendChild(metaTxt);meta.appendChild(dur);
     row.appendChild(makeThumb(n,title));
     row.appendChild(name);
@@ -1103,23 +1110,24 @@ if (typeof document !== 'undefined') (function(){
       go.textContent = '▶';
       meta.appendChild(go);
     }
-    trackList.appendChild(row);
+    LISTS[LANG[title]||'mixed'].appendChild(row);
   });
+  refreshCounts();
 
   fetch('/upload-api/extra-songs').then(function(r){return r.json()}).then(function(j){
     (j.songs||[]).forEach(function(s){
-      var n=SONGS.length; SONGS.push({t:s.t,d:s.d||0,u:s.u});
+      var n=SONGS.length; SONGS.push({t:s.t,d:s.d||0,u:s.u}); var lang=LISTS[s.l]?s.l:'mixed';
       var row=document.createElement('button'); row.type='button'; row.className='track';
       row.setAttribute('data-song-index',n); row.setAttribute('aria-label','Play '+s.t);
       var no=document.createElement('span'); no.className='no'; no.textContent=(n+1<10?'0':'')+(n+1);
       var name=document.createElement('span'); name.className='name'; name.textContent=s.t;
       var dur=document.createElement('span'); dur.className='dur'; dur.textContent=fmtDur(s.d);
       var go=document.createElement('span'); go.className='go'; go.setAttribute('aria-hidden','true'); go.textContent='\u25B6';
-      var meta=document.createElement('span');meta.className='meta';var metaTxt=document.createElement('span');metaTxt.textContent='W // Archive '+(n+1<10?'0':'')+(n+1);meta.appendChild(metaTxt);meta.appendChild(dur);meta.appendChild(go);row.appendChild(makeThumb(n,s.t));row.appendChild(name);row.appendChild(meta);
+      var meta=document.createElement('span');meta.className='meta';var metaTxt=document.createElement('span');metaTxt.textContent='W // Playlist '+(n+1<10?'0':'')+(n+1);meta.appendChild(metaTxt);meta.appendChild(dur);meta.appendChild(go);row.appendChild(makeThumb(n,s.t));row.appendChild(name);row.appendChild(meta);
       row.addEventListener('click',function(){requestSong(n)});
-      trackList.appendChild(row);
+      LISTS[lang].appendChild(row);
     });
-    if((j.songs||[]).length) $('plCount').textContent=SONGS.length+' songs \u00B7 W \u00B7 the collection, growing';
+    refreshCounts(); if((j.songs||[]).length) $('plCount').textContent=SONGS.length+' songs \u00B7 W \u00B7 the collection, growing';
   }).catch(function(){});
   /* ===== 3x3 orbit matrix: 3 elliptical rings x 3 crystal capsules =====
      9 visible nodes rotate through all 24 songs. Horizontal swipe/drag
