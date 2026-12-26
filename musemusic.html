@@ -701,8 +701,26 @@ document.addEventListener('DOMContentLoaded',function(){
   if(dl){var href=dl.getAttribute('href');window.__b64url(href.slice(1),'image/jpeg').then(function(u){dl.href=u;});}
 });
 </script>
+
+<style>
+/* playlist rows — large square covers, horizontal scroll */
+#playlistCard{background:radial-gradient(90% 60% at 50% 0%,rgba(88,28,135,.45),transparent 70%),#12081f;border-color:rgba(168,85,247,.35)}
+.lang-sec{margin-top:34px}
+.tracks{display:flex;overflow-x:auto;gap:18px;padding:16px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tracks::-webkit-scrollbar{display:none}
+.track{flex:0 0 min(72vw,320px);scroll-snap-align:start;background:transparent;border:none;border-radius:0;padding:0;overflow:visible}
+.track .thumb{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.track .name{font-size:19px;font-weight:800;letter-spacing:.01em;text-transform:none;padding:14px 2px 2px;color:#fff}
+.track .meta{padding:0 2px;font-size:14px;letter-spacing:.02em;text-transform:none;color:#b9a8d9}
+.track .go{width:34px;height:34px}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;justify-content:space-around;align-items:center;background:rgba(18,8,31,.94);backdrop-filter:blur(16px);border-top:1px solid rgba(168,85,247,.35);padding:10px 8px calc(10px + env(safe-area-inset-bottom))}
+.bottom-nav a{color:#e9e2ff;text-decoration:none;font-family:var(--archive);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.bottom-nav a.upload{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(135deg,#8b3dff,#ff2e4d);color:#fff;margin-top:-26px;box-shadow:0 12px 30px rgba(139,61,255,.55)}
+body{padding-bottom:96px}
+.player{bottom:92px}
+</style>
 </head>
-<body>
+<body id="top">
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="nebula" aria-hidden="true"></div>
 <div class="shade" aria-hidden="true"></div>
@@ -1097,7 +1115,7 @@ if (typeof document !== 'undefined') (function(){
     dur.className = 'dur';
     dur.textContent = fmtDur(songObj.d);
     var meta=document.createElement('span');meta.className='meta';
-    var metaTxt=document.createElement('span');metaTxt.textContent='W // Playlist '+(n+1<10?'0':'')+(n+1);
+    var metaTxt=document.createElement('span');metaTxt.textContent='W';
     meta.appendChild(metaTxt);meta.appendChild(dur);
     row.appendChild(makeThumb(n,title));
     row.appendChild(name);
@@ -1137,7 +1155,7 @@ if (typeof document !== 'undefined') (function(){
       var name=document.createElement('span'); name.className='name'; name.textContent=s.t;
       var dur=document.createElement('span'); dur.className='dur'; dur.textContent=fmtDur(s.d);
       var go=document.createElement('span'); go.className='go'; go.setAttribute('aria-hidden','true'); go.textContent='\u25B6';
-      var meta=document.createElement('span');meta.className='meta';var metaTxt=document.createElement('span');metaTxt.textContent='W // Playlist '+(n+1<10?'0':'')+(n+1);meta.appendChild(metaTxt);meta.appendChild(dur);meta.appendChild(go);row.appendChild(makeThumb(n,s.t));row.appendChild(name);row.appendChild(meta);
+      var meta=document.createElement('span');meta.className='meta';var metaTxt=document.createElement('span');metaTxt.textContent='W';meta.appendChild(metaTxt);meta.appendChild(dur);meta.appendChild(go);row.appendChild(makeThumb(n,s.t));row.appendChild(name);row.appendChild(meta);
       row.addEventListener('click',function(){requestSong(n)});
       LISTS[lang].appendChild(row);
     });
@@ -2414,5 +2432,6 @@ function markPlaying(){
   connect();
 })();
 </script>
+<nav class="bottom-nav"><a href="#top">Home</a><a class="upload" href="/upload" aria-label="Upload">+</a><a href="#playlistCard">Projects</a></nav>
 </body>
 </html>
