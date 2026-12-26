@@ -674,14 +674,14 @@ main{max-width:560px;margin:0 auto;padding:10px 12px 110px;box-sizing:border-box
 .arc-nav{border:1px solid rgba(148,163,184,.22);border-radius:18px;padding:10px 12px;background:rgba(10,15,30,.82)}
 .arc-brand b{font-size:19px;letter-spacing:.02em}.arc-brand small{color:#38bdf8;letter-spacing:.18em}
 .arc-links{display:none!important}.arc-hero{display:block!important}.arc-hero>div{display:none!important}.arc-photo{display:none!important}
-.spatial-stage{position:relative;margin-top:12px;border-radius:22px;overflow:hidden;border:1px solid rgba(56,189,248,.28);background:#04050a;aspect-ratio:800/1024;max-height:78vh;width:100%}
-.spatial-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
-.spatial-stage:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,transparent 45%,rgba(0,0,0,.38));pointer-events:none}
-.orb-btn{position:absolute;z-index:3;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(125,211,252,.0);background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.orb-btn:after{content:"";position:absolute;inset:6%;border-radius:50%;border:1px solid rgba(125,211,252,.55);box-shadow:0 0 22px rgba(56,189,248,.45),inset 0 0 22px rgba(56,189,248,.25);animation:orbPulse 2.6s ease-in-out infinite}
-.orb-btn.red:after{border-color:rgba(251,113,133,.65);box-shadow:0 0 22px rgba(244,63,94,.5),inset 0 0 22px rgba(244,63,94,.28)}
-.orb-btn:active{transform:translate(-50%,-50%) scale(.94)}
-@keyframes orbPulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+.spatial-stage{position:relative;margin-top:12px;border-radius:22px;overflow:hidden;border:1px solid rgba(56,189,248,.28);background:#04050a;aspect-ratio:800/945;max-height:82vh;width:100%}
+.spatial-stage .spatial-bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.spatial-stage:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,transparent 55%,rgba(0,0,0,.30));pointer-events:none;z-index:2}
+.orb-btn{position:absolute;left:50%;top:44%;z-index:4;width:22%;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;will-change:left,top,transform,opacity;touch-action:manipulation}
+.orb-btn img{width:100%;height:100%;display:block;border-radius:50%;filter:drop-shadow(0 0 14px rgba(56,189,248,.55)) drop-shadow(0 10px 18px rgba(0,0,0,.6));pointer-events:none}
+.orb-btn.red img{filter:drop-shadow(0 0 14px rgba(244,63,94,.6)) drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.orb-btn .orb-name{position:absolute;left:50%;top:101%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.04em;color:#fff;background:rgba(5,10,24,.72);border:1px solid rgba(125,211,252,.4);border-radius:999px;padding:3px 9px;backdrop-filter:blur(6px);pointer-events:none;text-shadow:0 1px 6px #000}
+.orb-btn:active img{transform:scale(.93)}
 .lang-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}
 .lang-pills a{text-align:center;text-decoration:none;color:#e2e8f0;font-weight:800;font-size:13px;padding:12px 2px;border-radius:999px;border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.78)}
 .lang-pills a:first-child{color:#a5f3fc;border-color:#22d3ee;box-shadow:0 0 18px rgba(34,211,238,.45)}
@@ -806,12 +806,12 @@ section.card,.card{max-width:100%;overflow:hidden}
       <img class="arc-photo" src="/wdaily-assets/archive-duo.jpg" alt="Woubleu and Casper — The Collective, Archive Vol. 1">
     </div>
 
-    <div class="spatial-stage" aria-label="Woubleu and Casper spatial stage">
-      <img src="/wdaily-assets/spatial-stage.jpg" alt="WOUBLEU and CASPER center stage with orbiting songs Nebula, Kurdishco, Blue Genie and Totally Fine">
-      <button class="orb-btn" type="button" style="left:21%;top:27%" data-spatial-song="1" aria-label="Play Nebula"></button>
-      <button class="orb-btn" type="button" style="left:79%;top:27%" data-spatial-song="8" aria-label="Play Kurdishco"></button>
-      <button class="orb-btn" type="button" style="left:20%;top:56%" data-spatial-song="14" aria-label="Play Blue Genie"></button>
-      <button class="orb-btn red" type="button" style="left:80%;top:56%" data-spatial-song="24" aria-label="Play Totally Fine"></button>
+    <div class="spatial-stage" id="spatialStage" aria-label="Woubleu and Casper spatial stage, four songs orbiting around them">
+      <img class="spatial-bg-img" src="/wdaily-assets/spatial-bg.jpg" alt="WOUBLEU and CASPER center stage">
+      <button class="orb-btn" type="button" data-orbit="225" data-spatial-song="1" aria-label="Play Nebula"><img src="/wdaily-assets/orb-nebula.png" alt=""><span class="orb-name">Nebula</span></button>
+      <button class="orb-btn" type="button" data-orbit="315" data-spatial-song="8" aria-label="Play Kurdishco"><img src="/wdaily-assets/orb-kurdishco.png" alt=""><span class="orb-name">Kurdishco</span></button>
+      <button class="orb-btn" type="button" data-orbit="135" data-spatial-song="14" aria-label="Play Blue Genie"><img src="/wdaily-assets/orb-blue-genie.png" alt=""><span class="orb-name">Blue Genie</span></button>
+      <button class="orb-btn red" type="button" data-orbit="45" data-spatial-song="24" aria-label="Play Totally Fine"><img src="/wdaily-assets/orb-totally-fine.png" alt=""><span class="orb-name">Totally Fine</span></button>
     </div>
     <nav class="lang-pills" aria-label="Language playlist">
       <a href="#sec-english">English</a><a href="#sec-kurdish">Kurdish</a><a href="#sec-turkish">Turkish</a><a href="#sec-mixed">Mixed</a>
@@ -2581,6 +2581,16 @@ function markPlaying(){
 
 <script>
 document.querySelectorAll('[data-spatial-song]').forEach(function(b){b.addEventListener('click',function(){var n=+b.getAttribute('data-spatial-song');var titles={1:'Nebula',8:'Kurdishco',14:'Blue Genie',24:'Totally Fine'};var rows=document.querySelectorAll('.tracks li');for(var i=0;i<rows.length;i++){if(rows[i].textContent.indexOf(titles[n])>-1){rows[i].click();break;}}});});
+(function(){var stage=document.getElementById('spatialStage');if(!stage)return;var orbs=[].slice.call(stage.querySelectorAll('.orb-btn'));var paused=false,resumeT=null,last=performance.now(),ang=0;
+stage.addEventListener('pointerdown',function(){paused=true;clearTimeout(resumeT);});
+window.addEventListener('pointerup',function(){clearTimeout(resumeT);resumeT=setTimeout(function(){paused=false;},1400);});
+function frame(now){var dt=Math.min(50,now-last);last=now;var np=document.getElementById('npScreen');
+ if(!paused&&!(np&&np.classList.contains('on')))ang=(ang+dt*0.360/16.7)%360;
+ orbs.forEach(function(b){var a=(ang+ +b.getAttribute('data-orbit'))*Math.PI/180;var s=Math.sin(a),c=Math.cos(a);var d=(s+1)/2;
+  b.style.left=(50+36*c)+'%';b.style.top=(44+23*s)+'%';
+  b.style.transform='translate(-50%,-50%) scale('+(0.80+0.34*d).toFixed(3)+')';
+  b.style.opacity=(0.80+0.20*d).toFixed(3);b.style.zIndex=3+Math.round(d*4);});
+ requestAnimationFrame(frame);}requestAnimationFrame(frame);})();
 </script>
 </body>
 </html>
