@@ -278,6 +278,87 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const p = url.pathname;
 
+  if (req.method === 'GET' && (p === '/podcast.xml' || p === '/rss.xml' || p === '/feed.xml')) {
+    // MuseMusic podcast RSS: every catalog song + self-uploaded songs as
+    // episodes, so Threads/Apple/Spotify podcast features can read the feed.
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const CATALOG = [
+      ['hiqhsch00l','hiqhsch00l',144,2335961],['Nebula','nebula',216,3499635],
+      ['Terracotta Dream','terracotta-dream',201,3260104],['DigiBigi','digibigi',180,2920358],
+      ['Wpotify','wpotify',178,2906718],['Woutube','woutube',175,2860927],
+      ['The Grayprint','the-grayprint',194,3133596],['Ewciyelo','ewciyelo',164,2658438],
+      ['Kurdishco','kurdishco',164,2659205],['0RhPositive','0rhpositive',164,2659286],
+      ['Lost In You','lost-in-you',236,3815948],['wwwdotcom','wwwdotcom',164,2704979],
+      ['POPlmk','poplmk',162,2622808],['No Numberone','no-numberone',169,2731730],
+      ['Blue Genie','blue-genie',172,2791477],['My Pleasure','my-pleasure',197,3190328],
+      ['Qro','qro',133,2201021],['Daye','daye',164,2689646],
+      ['Bad Boom','bad-boom',290,4691185],['International','international',210,3441432],
+      ['Pepe','pepe',164,2714742],['Crystallize','crystallize',223,3609619],
+      ['Woice','woice',158,2558657],['Magical Crown','magical-crown',160,2593972],
+      ['Totally Fine','totally-fine',164,2649304],['Dermano','dermano',233,3779781],
+      ['Maybe One Day','maybe-one-day',229,3713212],['Welat','welat',203,3294672],
+      ['W In The Game','w-in-the-game',170,2745382],['Andromeda','andromeda',225,3635011],
+    ];
+    const BASE = 'https://musemusic.onrender.com';
+    const dur = (s) => { s = Math.max(0, parseInt(s, 10) || 0); const m = Math.floor(s / 60), r = s % 60; return m + ':' + String(r).padStart(2, '0'); };
+    const item = (title, audioUrl, length, type, seconds, pubDate, guid) =>
+      '    <item>\n' +
+      '      <title>' + esc(title) + '</title>\n' +
+      '      <description>' + esc(title) + ' — W (woubleu). Listen on MuseMusic: ' + BASE + '</description>\n' +
+      '      <link>' + BASE + '</link>\n' +
+      '      <guid isPermaLink="false">' + esc(guid) + '</guid>\n' +
+      '      <pubDate>' + pubDate.toUTCString() + '</pubDate>\n' +
+      '      <enclosure url="' + esc(audioUrl) + '" length="' + (length || 0) + '" type="' + type + '"/>\n' +
+      '      <itunes:author>W</itunes:author>\n' +
+      '      <itunes:duration>' + dur(seconds) + '</itunes:duration>\n' +
+      '      <itunes:explicit>true</itunes:explicit>\n' +
+      '      <itunes:episodeType>full</itunes:episodeType>\n' +
+      '    </item>';
+    (async () => {
+      const items = [];
+      // Self-uploaded songs first (newest), so new uploads appear in the feed.
+      try {
+        if (upload && upload._test && upload._test.loadIndex) {
+          const index = await upload._test.loadIndex();
+          const mime = { m4a: 'audio/mp4', mp3: 'audio/mpeg', wav: 'audio/wav' };
+          const catalogTitles = new Set(CATALOG.map((c) => c[0].toLowerCase()));
+          for (const s of [...(index.songs || [])].reverse()) {
+            if (!s.hash || !mime[s.ext] || catalogTitles.has(String(s.t || '').toLowerCase())) continue;
+            items.push(item(s.t, BASE + '/extra/' + s.hash + '.' + s.ext, s.size || 0, mime[s.ext], s.d,
+              s.added ? new Date(s.added) : new Date('2026-12-25T12:00:00Z'), 'musemusic-extra-' + s.hash));
+          }
+        }
+      } catch (e) { console.error('[RSS] extra songs', e.message); }
+      const baseDate = Date.parse('2026-12-22T18:00:00Z');
+      [...CATALOG].reverse().forEach(([title, file, seconds, length], i) => {
+        items.push(item(title, BASE + '/wdaily-songs/' + file + '.m4a', length, 'audio/mp4', seconds,
+          new Date(baseDate - i * 3600 * 1000), 'musemusic-' + file));
+      });
+      const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">\n' +
+        '  <channel>\n' +
+        '    <title>MuseMusic — W (woubleu)</title>\n' +
+        '    <link>' + BASE + '</link>\n' +
+        '    <atom:link href="' + BASE + '/podcast.xml" rel="self" type="application/rss+xml"/>\n' +
+        '    <description>WOUBLEU &amp; CASPER — every song by W, in English, Kurdish, Turkish and mixed languages. Enter MuseMusic.</description>\n' +
+        '    <language>en</language>\n' +
+        '    <copyright>W (woubleu)</copyright>\n' +
+        '    <itunes:author>W</itunes:author>\n' +
+        '    <itunes:owner><itunes:name>W</itunes:name><itunes:email>woubleuofficial@gmail.com</itunes:email></itunes:owner>\n' +
+        '    <itunes:image href="' + BASE + '/wdaily-assets/musemusic-cover.jpg"/>\n' +
+        '    <image><url>' + BASE + '/wdaily-assets/musemusic-cover.jpg</url><title>MuseMusic — W (woubleu)</title><link>' + BASE + '</link></image>\n' +
+        '    <itunes:category text="Music"/>\n' +
+        '    <itunes:explicit>true</itunes:explicit>\n' +
+        '    <itunes:type>episodic</itunes:type>\n' +
+        items.join('\n') + '\n' +
+        '  </channel>\n</rss>\n';
+      res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.writeHead(200); return res.end(xml);
+    })().catch((e) => { console.error('[RSS]', e.message); if (!res.headersSent) { res.writeHead(500); res.end('rss unavailable'); } });
+    return;
+  }
+
 
   if (req.method === 'GET' && p === '/concert/events') {
     res.writeHead(200, {
