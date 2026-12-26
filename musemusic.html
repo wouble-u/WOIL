@@ -719,6 +719,8 @@ document.addEventListener('DOMContentLoaded',function(){
 .bottom-nav a.upload{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(135deg,#8b3dff,#ff2e4d);color:#fff;margin-top:-26px;box-shadow:0 12px 30px rgba(139,61,255,.55)}
 body{padding-bottom:96px}
 .player{bottom:92px}
+body.np-on .bottom-nav{display:none!important}
+body:has(#npScreen.on) .bottom-nav{display:none!important}
 </style>
 </head>
 <body id="top">
@@ -1098,8 +1100,8 @@ if (typeof document !== 'undefined') (function(){
   function refreshCounts(){Object.keys(LISTS).forEach(function(k){var c=LISTS[k].children.length;$('count-'+k).textContent=c+' SONG'+(c===1?'':'S');$('empty-'+k).style.display=c?'none':'block';});}
   $('plCount').textContent = SONGS.length + ' songs · W · the collection, growing';
   function fmtDur(sec){ sec = Math.max(0, Math.round(sec || 0)); return Math.floor(sec/60) + ':' + ('0' + (sec % 60)).slice(-2); }
-  var THUMBS=['/wdaily-assets/archive-card-1.jpg','/wdaily-assets/archive-card-2.jpg','/wdaily-assets/archive-card-3.jpg','/wdaily-assets/archive-card-4.jpg','/wdaily-assets/archive-duo.jpg'];
-  function makeThumb(n,title){var img=document.createElement('img');img.className='thumb';img.src=THUMBS[n%THUMBS.length];img.alt=title+' — Woubleu & Casper playlist';img.loading='lazy';return img;}
+  var THUMBS=['/wdaily-assets/cover-hd-1.jpg','/wdaily-assets/cover-hd-2.jpg','/wdaily-assets/cover-hd-3.jpg','/wdaily-assets/cover-hd-4.jpg','/wdaily-assets/cover-hd-5.jpg'];
+  function makeThumb(n,title){var img=document.createElement('img');img.className='thumb';img.src=THUMBS[n%THUMBS.length];img.alt=title+' — Woubleu & Casper playlist';img.loading='lazy';img.width=800;img.height=800;img.decoding='async';return img;}
   SONGS.forEach(function(songObj, n){
     var title = songObj.t;
     var row = document.createElement('button');
@@ -1659,14 +1661,14 @@ function markPlaying(){
   function openNpScreen(n){
     $('npSong').textContent = SONGS[n].t;
     var v=$('npVideo'); if(v){v.currentTime=0; var pr=v.play(); if(pr)pr.catch(function(){});}
-    $('npScreen').classList.add('on'); npOpen = true;
+    $('npScreen').classList.add('on'); document.body.classList.add('np-on'); npOpen = true;
     document.documentElement.style.overflow = 'hidden';
     beatTimes = []; npBpmEst = 0; $('npBpm').textContent = '— BPM';
     npIcon();
   }
   function closeNpScreen(){
     var v=$('npVideo'); if(v)v.pause();
-    $('npScreen').classList.remove('on'); npOpen = false;
+    $('npScreen').classList.remove('on'); document.body.classList.remove('np-on'); npOpen = false;
     document.documentElement.style.overflow = '';
     $('playlistCard').scrollIntoView({ behavior: 'auto', block: 'start' });
   }
