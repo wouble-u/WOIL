@@ -278,7 +278,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const p = url.pathname;
 
-  if (req.method === 'GET' && (p === '/podcast.xml' || p === '/rss.xml' || p === '/feed.xml')) {
+  if ((req.method === 'GET' || req.method === 'HEAD') && (p === '/podcast.xml' || p === '/rss.xml' || p === '/feed.xml')) {
     // MuseMusic podcast RSS: every catalog song + self-uploaded songs as
     // episodes, so Threads/Apple/Spotify podcast features can read the feed.
     const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -354,7 +354,7 @@ const server = http.createServer((req, res) => {
         '  </channel>\n</rss>\n';
       res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=3600');
-      res.writeHead(200); return res.end(xml);
+      res.setHeader('Content-Length', Buffer.byteLength(xml)); res.writeHead(200); return res.end(req.method === 'HEAD' ? undefined : xml);
     })().catch((e) => { console.error('[RSS]', e.message); if (!res.headersSent) { res.writeHead(500); res.end('rss unavailable'); } });
     return;
   }
@@ -481,7 +481,7 @@ const server = http.createServer((req, res) => {
       '<script>document.addEventListener(\'click\',function(e){e.preventDefault();e.stopPropagation();},true);</' + 'script>' +
       '</body></html>');
   }
-  if (req.method === 'GET' && p.startsWith('/wdaily-songs/')) {
+  if ((req.method === 'GET' || req.method === 'HEAD') && p.startsWith('/wdaily-songs/')) {
     const name = p.slice('/wdaily-songs/'.length);
     if (/^[a-z0-9][a-z0-9-]*\.m4a$/.test(name)) {
       try {
@@ -520,15 +520,15 @@ const server = http.createServer((req, res) => {
           }
           res.setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + buf.length);
           res.setHeader('Content-Length', end - start + 1);
-          res.writeHead(206); return res.end(buf.subarray(start, end + 1));
+          res.writeHead(206); return res.end(req.method === 'HEAD' ? undefined : buf.subarray(start, end + 1));
         }
         res.setHeader('Content-Length', buf.length);
-        res.writeHead(200); return res.end(buf);
+        res.writeHead(200); return res.end(req.method === 'HEAD' ? undefined : buf);
       } catch (e) { res.writeHead(404); return res.end('not found'); }
     }
     res.writeHead(404); return res.end('not found');
   }
-  if (req.method === 'GET' && p.startsWith('/wdaily-assets/')) {
+  if ((req.method === 'GET' || req.method === 'HEAD') && p.startsWith('/wdaily-assets/')) {
     const name = p.slice('/wdaily-assets/'.length);
     if (/^[a-z0-9][a-z0-9-]*\.(jpg|png|gif|mp4)$/.test(name)) {
       try {

@@ -328,7 +328,7 @@ async function handler(req, res, p) {
     const index = await loadIndex();
     return json(res, 200, { songs: index.songs.map((s) => ({ t: s.t, d: s.d || 0, l: ['english','kurdish','turkish','mixed'].includes(s.l) ? s.l : 'mixed', u: '/extra/' + s.hash + '.' + s.ext })) });
   }
-  if (req.method === 'GET' && p.startsWith('/extra/')) {
+  if ((req.method === 'GET' || req.method === 'HEAD') && p.startsWith('/extra/')) {
     const m = /^\/extra\/([0-9a-f]{64})\.(m4a|mp3|wav)$/.exec(p);
     if (!m) { res.writeHead(404); return res.end('not found'); }
     const buf = await fetchAudio(m[1]);
