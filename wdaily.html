@@ -576,8 +576,9 @@ html,body{overflow-x:hidden;width:100%}
 .np-close{position:absolute;top:calc(92px + env(safe-area-inset-top));right:18px;z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,6,26,.55);color:#fff;font-size:17px;cursor:pointer}
 .np-pill{position:absolute;top:calc(118px + env(safe-area-inset-top));left:6%;right:6%;z-index:5;text-align:center;color:#fff;font-size:clamp(19px,5.4vw,27px);font-weight:600;padding:13px 18px;border:1.5px solid rgba(168,85,247,.75);border-radius:999px;background:rgba(16,8,36,.42);backdrop-filter:blur(6px)}
 .np-pill small{display:block;font-size:11px;letter-spacing:.42em;color:rgba(255,255,255,.7);margin-top:3px}
-.np-m{position:absolute;left:50%;top:52%;z-index:4;width:min(58vw,300px);transform:translate(-50%,-50%);will-change:transform;filter:drop-shadow(0 0 22px rgba(190,80,255,.75))}
+.np-m{display:none;position:absolute;left:50%;top:52%;z-index:4;width:min(58vw,300px);transform:translate(-50%,-50%);will-change:transform;filter:drop-shadow(0 0 22px rgba(190,80,255,.75))}
 .np-wave{position:absolute;left:0;right:0;bottom:9%;height:110px;z-index:4}
+#npVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:2;background:#07050f}
 .np-time{position:absolute;left:0;right:0;bottom:calc(5.5% + env(safe-area-inset-bottom));z-index:5;text-align:center;color:#fff;font-size:21px;font-weight:600;text-shadow:0 2px 14px rgba(0,0,0,.9)}
 
 
@@ -722,6 +723,7 @@ body{padding-bottom:96px}
 
   <div id="npScreen" role="dialog" aria-label="MuseMusic player">
     <div id="npBg"></div><div id="npShade"></div>
+    <video id="npVideo" src="/wdaily-assets/diamond-loop.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
     <div class="np-top"><div><div class="np-brand">woubleu</div><div class="np-bpm" id="npBpm">— BPM</div></div>
     <button class="np-pp" id="npPP" type="button" aria-label="Play or pause">❚❚</button></div>
     <button class="np-close" id="npClose" type="button" aria-label="Back to MuseMusic">✕</button>
@@ -1616,12 +1618,14 @@ function markPlaying(){
   var npOpen = false, npBpmEst = 0, beatTimes = [], lastBeat = 0, bassAvg = 0;
   function openNpScreen(n){
     $('npSong').textContent = SONGS[n].t;
+    var v=$('npVideo'); if(v){v.currentTime=0; var pr=v.play(); if(pr)pr.catch(function(){});}
     $('npScreen').classList.add('on'); npOpen = true;
     document.documentElement.style.overflow = 'hidden';
     beatTimes = []; npBpmEst = 0; $('npBpm').textContent = '— BPM';
     npIcon();
   }
   function closeNpScreen(){
+    var v=$('npVideo'); if(v)v.pause();
     $('npScreen').classList.remove('on'); npOpen = false;
     document.documentElement.style.overflow = '';
     $('playlistCard').scrollIntoView({ behavior: 'auto', block: 'start' });
@@ -1632,8 +1636,8 @@ function markPlaying(){
     if (audio.paused) audio.play(); else audio.pause();
   });
   $('npM').addEventListener('click', function(){ $('npPP').click(); });
-  audio.addEventListener('play', npIcon);
-  audio.addEventListener('pause', npIcon);
+  audio.addEventListener('play', function(){npIcon(); var v=$('npVideo'); if(v&&npOpen){var pr=v.play(); if(pr)pr.catch(function(){});}});
+  audio.addEventListener('pause', function(){npIcon(); var v=$('npVideo'); if(v)v.pause();});
   audio.addEventListener('ended', function(){ if (npOpen) closeNpScreen(); });
   /* own analyser tap for M pulse / EQ / BPM / waveform */
   var npCtx = null, npAn = null, npData = null, npSrcMade = false;

@@ -449,13 +449,17 @@ const server = http.createServer((req, res) => {
   }
   if (req.method === 'GET' && p.startsWith('/wdaily-assets/')) {
     const name = p.slice('/wdaily-assets/'.length);
-    if (/^[a-z0-9][a-z0-9-]*\.(jpg|png|gif)$/.test(name)) {
+    if (/^[a-z0-9][a-z0-9-]*\.(jpg|png|gif|mp4)$/.test(name)) {
       try {
         const file = require('path').join(__dirname, 'wdaily-assets', name);
         let buf;
         try { buf = require('fs').readFileSync(file); }
         catch (e2) { buf = Buffer.from(require('fs').readFileSync(file + '.b64', 'utf8'), 'base64'); }
-        res.setHeader('Content-Type', name.endsWith('.png') ? 'image/png' : name.endsWith('.gif') ? 'image/gif' : 'image/jpeg');
+        res.setHeader('Content-Type', name.endsWith('.mp4') ? 'video/mp4' : name.endsWith('.png') ? 'image/png' : name.endsWith('.gif') ? 'image/gif' : 'image/jpeg');
+        res.setHeader('Accept-Ranges','bytes');
+        const _rg=req.headers.range,_rm=_rg&&/^bytes=(\d*)-(\d*)$/.exec(_rg);
+        if(_rm&&(_rm[1]!==''||_rm[2]!=='')){let _st=_rm[1]===''?buf.length-parseInt(_rm[2],10):parseInt(_rm[1],10);let _en=_rm[1]===''||_rm[2]===''?buf.length-1:Math.min(parseInt(_rm[2],10),buf.length-1);if(_st<0)_st=0;if(_st>_en||_st>=buf.length){res.setHeader('Content-Range','bytes */'+buf.length);res.writeHead(416);return res.end();}res.setHeader('Content-Range','bytes '+_st+'-'+_en+'/'+buf.length);res.setHeader('Content-Length',_en-_st+1);res.writeHead(206);return res.end(buf.subarray(_st,_en+1));}
+        res.setHeader('Content-Length',buf.length);
         res.setHeader('Cache-Control', 'public, max-age=86400');
         res.writeHead(200); return res.end(buf);
       } catch (e) { res.writeHead(404); return res.end('not found'); }
