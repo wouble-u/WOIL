@@ -687,6 +687,54 @@ body{padding-bottom:96px}
 body.np-on .bottom-nav{display:none!important}
 body:has(#npScreen.on) .bottom-nav{display:none!important}
 </style>
+<style>
+/* mobile-first fit 2026-12-25 */
+html,body{max-width:100%;overflow-x:clip}
+*,*::before,*::after{box-sizing:border-box}
+img,canvas,video,svg{max-width:100%}
+main{width:100%;max-width:1180px;margin-inline:auto}
+section.card,.card{max-width:100%;overflow:hidden}
+.player{left:auto!important;right:auto!important;transform:none!important;width:100%!important;max-width:100%}
+@media(max-width:640px){
+ main{padding-left:12px;padding-right:12px}
+ .arc-nav{gap:8px;padding:12px 0;flex-wrap:nowrap}
+ .arc-brand{min-width:0}.arc-brand b{font-size:12px;white-space:nowrap}.arc-w{font-size:22px}
+ .arc-upload{padding:8px 10px;white-space:nowrap}
+ .arc-hero{grid-template-columns:minmax(0,1fr);padding:20px 0 18px;gap:16px}
+ .arc-hero h1 .l1{font-size:clamp(28px,8.6vw,36px);overflow-wrap:anywhere}
+ .arc-hero h1 .l2{font-size:clamp(16px,5vw,21px);line-height:1.15}
+ .arc-sub{font-size:14px;max-width:100%}
+ .arc-btns{display:grid;grid-template-columns:1fr;gap:10px}
+ .arc-btn{text-align:center;padding:13px 10px;font-size:11px}
+ .arc-session{line-height:1.7;overflow-wrap:anywhere}
+ .arc-photo{width:100%;height:auto;aspect-ratio:4/3;max-height:none}
+ section.card,.card{padding:18px 14px;border-radius:16px;margin-top:14px}
+ .arc-curated{display:block}.arc-curated h2{font-size:17px;line-height:1.3}.arc-filters{display:block;margin-top:8px;line-height:1.8}
+ .player{padding:14px 12px;border-radius:16px;bottom:88px}
+ .player .np-title{font-size:18px;white-space:normal;overflow-wrap:anywhere}
+ .prism-row{gap:14px}
+ .prism-btn.side{width:50px;height:50px;flex:0 0 50px}
+ .play-btn.prism-main{width:68px;height:68px;flex:0 0 68px}
+ .mode-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .mode-chip{padding:8px 2px;font-size:8.5px;letter-spacing:.08em;min-width:0}
+ .player-row{gap:8px}.seek{min-width:0}.time{font-size:11px}
+ .lang-sec h3{font-size:17px;line-height:1.35}.lang-sec h3 span{display:block;margin:4px 0 0}
+ .tracks{gap:14px;padding-left:0;padding-right:12px}
+ .track{flex-basis:min(78vw,300px)}
+ .track .name{font-size:18px;white-space:normal;overflow-wrap:anywhere}
+ .orbit-stage{width:100%;height:min(62svh,520px);min-height:400px}
+ .orbit-stage .capsule{width:128px;padding:8px 9px;gap:7px}
+ .orbit-stage .capsule img{width:34px;height:34px}
+ .orbit-hint{letter-spacing:.18em;padding:0 10px;line-height:1.7}
+ .globe-wrap{width:min(100%,420px)}
+ .sky-top{flex-wrap:wrap}.moon-wrap{width:88px;height:88px}
+ .period{gap:8px;flex-wrap:wrap}.period .when{font-size:13px}
+ .chain .supply{font-size:18px}.chain .lbl{letter-spacing:.16em}
+ .links a{gap:10px;padding:16px 2px}.links a .name{font-size:23px;min-width:0;overflow-wrap:anywhere}.links a .sub{letter-spacing:.12em}
+ .bottom-nav{max-width:100vw}
+ footer .fin{letter-spacing:.28em;text-indent:.28em}
+}
+</style>
 </head>
 <body id="top">
 <canvas id="stars" aria-hidden="true"></canvas>
