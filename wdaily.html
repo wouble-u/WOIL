@@ -619,7 +619,7 @@ main{max-width:1180px;padding:0 14px calc(40px + env(safe-area-inset-bottom))}
 .arc-session b{color:var(--red)}
 .arc-photo{width:100%;height:100%;max-height:430px;object-fit:cover;object-position:50% 18%;border-radius:10px;display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%);mask-image:linear-gradient(90deg,transparent,#000 14%)}
 .arc-legacy{display:none!important}
-.marquee,.orbit-stage{display:none!important}
+.marquee{display:none!important}
 .card{background:#0a0c13;border:1px solid var(--line-soft);border-radius:12px;box-shadow:none;margin-top:18px;padding:22px}
 .kicker{font-family:var(--archive);letter-spacing:.22em}
 .pl-title,.song-title,.moon-name,.iss-title{font-family:var(--archive);font-weight:900;letter-spacing:.01em}
@@ -656,6 +656,15 @@ footer .w{font-family:var(--archive);background:linear-gradient(100deg,var(--red
  .tracks{gap:10px}
 }
 .lang-sec{margin-top:30px}.lang-sec h3{font-family:var(--archive);font-size:clamp(15px,2.4vw,20px);font-weight:900;letter-spacing:.06em;margin:0;color:#fff}.lang-sec h3 span{color:var(--muted);font-size:11px;letter-spacing:.18em;margin-left:8px}.lang-empty{border:1px dashed rgba(255,255,255,.22);border-radius:10px;padding:22px 16px;color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-top:14px}.arc-filters a{color:inherit;text-decoration:none}
+.orbit-card{overflow:hidden}.orbit-stage{width:100%;max-width:100%;margin:8px 0 0;border-radius:12px;background:radial-gradient(62% 52% at 50% 50%,rgba(139,61,255,.20),transparent 72%),radial-gradient(40% 40% at 18% 30%,rgba(255,46,77,.14),transparent 70%),radial-gradient(40% 40% at 84% 70%,rgba(46,123,255,.16),transparent 70%)}
+.orbit-ring.r0{border-color:rgba(255,46,77,.55);box-shadow:0 0 24px rgba(255,46,77,.18),inset 0 0 34px rgba(139,61,255,.14)}
+.orbit-ring.r1{border-color:rgba(139,61,255,.5)}
+.orbit-ring.r2{border-color:rgba(46,123,255,.55);box-shadow:0 0 24px rgba(46,123,255,.18),inset 0 0 34px rgba(46,123,255,.12)}
+.orbit-core{background:radial-gradient(circle at 38% 34%,rgba(255,255,255,.95),rgba(255,46,77,.55) 34%,rgba(139,61,255,.4) 58%,rgba(46,123,255,.3) 72%,transparent 76%)}
+.orbit-stage .capsule{background:rgba(13,16,25,.92);border:1px solid rgba(255,255,255,.16);color:#fff;font-family:var(--archive);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.orbit-stage .cap-title{font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.orbit-stage .cap-artist{color:var(--muted);letter-spacing:.18em}
+.orbit-stage .cap-res{color:#c7cdd8;letter-spacing:.12em}
 </style>
 </head>
 <body>
@@ -726,13 +735,6 @@ footer .w{font-family:var(--archive);background:linear-gradient(100deg,var(--red
     <p class="note">A different song rises every day. Tap play: a short ad first, then the song plays right here. One ad, one song — the advertiser pays, you pay nothing.</p>
   </section>
 
-  <!-- ORBITAL CRYSTAL CAPSULES -->
-  <div class="orbit-stage" id="orbitStage" aria-label="3 by 3 orbital song matrix. Swipe horizontally to rotate, vertically to change layer.">
-    <div class="orbit-ring r2"></div><div class="orbit-ring r1"></div><div class="orbit-ring r0"></div>
-    <div class="orbit-core" aria-hidden="true"></div>
-    <div class="layer-dots" id="layerDots" aria-hidden="true"><i></i><i class="on"></i><i></i></div>
-    <div class="orbit-hint">Swipe ↔ rotate · ↕ layer</div>
-  </div>
 
   <!-- PLAYLIST: woubleudotcom -->
   <section class="card" id="playlistCard">
@@ -776,6 +778,18 @@ footer .w{font-family:var(--archive);background:linear-gradient(100deg,var(--red
     <div class="pl-foot">
       <p class="note">Today's song is lit in gold — a new one rises tomorrow. Every song plays here in the MuseMusic player; when a song ends it stops, and the next song starts with its own short ad.</p>
     </div>
+  </section>
+
+
+  <section class="card orbit-card" id="orbitCard">
+    <div class="arc-curated"><h2>ORBIT PLAYLIST // SWIPE THE SPHERE</h2><span class="arc-filters">[ ↔ ROTATE ] [ ↕ LAYER ] [ TAP = PLAY ]</span></div>
+  <!-- ORBIT PLAYLIST — swipe, names rotate around the sphere -->
+  <div class="orbit-stage" id="orbitStage" aria-label="3 by 3 orbital song matrix. Swipe horizontally to rotate, vertically to change layer.">
+    <div class="orbit-ring r2"></div><div class="orbit-ring r1"></div><div class="orbit-ring r0"></div>
+    <div class="orbit-core" aria-hidden="true"></div>
+    <div class="layer-dots" id="layerDots" aria-hidden="true"><i></i><i class="on"></i><i></i></div>
+    <div class="orbit-hint">Swipe ↔ rotate · ↕ layer</div>
+  </div>
   </section>
 
 
@@ -1121,7 +1135,7 @@ if (typeof document !== 'undefined') (function(){
       img.src = '/wdaily-assets/musemusic-cover.jpg'; img.alt = ''; img.loading = 'lazy';
       var body = document.createElement('span'); body.className = 'cap-body';
       var t = document.createElement('span'); t.className = 'cap-title';
-      var a = document.createElement('span'); a.className = 'cap-artist'; a.textContent = 'WOUBLEU';
+      var a = document.createElement('span'); a.className = 'cap-artist'; a.textContent = 'WOUBLEU & CASPER';
       var r = document.createElement('span'); r.className = 'cap-res';
       body.appendChild(t); body.appendChild(a); body.appendChild(r);
       var pulse = document.createElement('span');
@@ -1144,7 +1158,7 @@ if (typeof document !== 'undefined') (function(){
     node.el.setAttribute('data-song-index', n);
     node.el.setAttribute('aria-label', 'Play ' + SONGS[n].t);
     node.titleEl.textContent = SONGS[n].t;
-    node.resEl.textContent = resonanceOf(SONGS[n].t) + '% RESONANCE · ' + fmtDur(SONGS[n].d);
+    node.resEl.textContent = '▶ PLAY · ' + fmtDur(SONGS[n].d);
     node.el.classList.toggle('today-cap', n === todayNo);
   }
   orbitNodes.forEach(function(node, i){ setNodeSong(node, todayNo + i); });
