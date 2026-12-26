@@ -666,6 +666,32 @@ footer .w{font-family:var(--archive);background:linear-gradient(100deg,var(--red
 .orbit-stage .cap-title{font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 .orbit-stage .cap-artist{color:var(--muted);letter-spacing:.18em}
 .orbit-stage .cap-res{color:#c7cdd8;letter-spacing:.12em}
+
+/* SPATIAL UNIVERSE mobile stage (2026-12-26) */
+html,body{overflow-x:hidden;max-width:100vw}
+main{max-width:560px;margin:0 auto;padding:10px 12px 110px;box-sizing:border-box}
+.hero{border:1px solid rgba(125,211,252,.25);border-radius:24px;background:rgba(5,8,18,.88);padding:12px;box-shadow:0 24px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08)}
+.arc-nav{border:1px solid rgba(148,163,184,.22);border-radius:18px;padding:10px 12px;background:rgba(10,15,30,.82)}
+.arc-brand b{font-size:19px;letter-spacing:.02em}.arc-brand small{color:#38bdf8;letter-spacing:.18em}
+.arc-links{display:none!important}.arc-hero{display:block!important}.arc-hero>div{display:none!important}.arc-photo{display:none!important}
+.spatial-stage{position:relative;margin-top:12px;border-radius:22px;overflow:hidden;border:1px solid rgba(56,189,248,.28);background:#04050a;aspect-ratio:800/1024;max-height:78vh;width:100%}
+.spatial-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.spatial-stage:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,transparent 45%,rgba(0,0,0,.38));pointer-events:none}
+.orb-btn{position:absolute;z-index:3;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(125,211,252,.0);background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.orb-btn:after{content:"";position:absolute;inset:6%;border-radius:50%;border:1px solid rgba(125,211,252,.55);box-shadow:0 0 22px rgba(56,189,248,.45),inset 0 0 22px rgba(56,189,248,.25);animation:orbPulse 2.6s ease-in-out infinite}
+.orb-btn.red:after{border-color:rgba(251,113,133,.65);box-shadow:0 0 22px rgba(244,63,94,.5),inset 0 0 22px rgba(244,63,94,.28)}
+.orb-btn:active{transform:translate(-50%,-50%) scale(.94)}
+@keyframes orbPulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+.lang-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}
+.lang-pills a{text-align:center;text-decoration:none;color:#e2e8f0;font-weight:800;font-size:13px;padding:12px 2px;border-radius:999px;border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.78)}
+.lang-pills a:first-child{color:#a5f3fc;border-color:#22d3ee;box-shadow:0 0 18px rgba(34,211,238,.45)}
+.lang-pills a:last-child{border-color:rgba(251,113,133,.6)}
+.card{border-radius:22px;border:1px solid rgba(125,211,252,.18);background:rgba(6,10,22,.86)}
+.bottom-nav{left:10px!important;right:10px!important;bottom:10px!important;border:1px solid rgba(125,211,252,.28)!important;border-radius:20px;background:rgba(5,8,18,.92)!important;padding:10px!important}
+.bottom-nav a{flex:1;text-align:center;padding:13px 4px;border-radius:14px;background:rgba(15,23,42,.8)}
+.bottom-nav a:first-child{color:#a5f3fc;border:1px solid rgba(34,211,238,.65);box-shadow:0 0 18px rgba(34,211,238,.35)}
+.bottom-nav a.upload{flex:0 0 52px;margin:0 8px!important}
+@media(max-width:640px){main{padding-left:8px;padding-right:8px}.spatial-stage{max-height:none}.lang-pills a{font-size:12px}}
 </style>
 
 <style>
@@ -764,7 +790,7 @@ section.card,.card{max-width:100%;overflow:hidden}
   <!-- HERO -->
   <header class="hero">
     <nav class="arc-nav" aria-label="Archive">
-      <a class="arc-brand" href="#top"><span class="arc-w">W</span><span><b>WOUBLEU &amp; CASPER</b><small>// ARCHIVE</small></span></a>
+      <a class="arc-brand" href="#top"><span class="arc-w">W</span><span><b>MuseMusic</b><small>SPATIAL UNIVERSE · LIVE</small></span></a>
       <div class="arc-links">
         <a href="#playlistCard">W &amp; C // ARCHIVE</a><a href="#playlistCard">DISCOGRAPHY</a><a href="#concertCard">LIVE LAB</a><a href="#skyCard">DUO // VAULT</a>
         <a class="arc-upload" href="/upload" aria-label="Upload a song">⬆ UPLOAD SONG</a>
@@ -779,6 +805,17 @@ section.card,.card{max-width:100%;overflow:hidden}
       </div>
       <img class="arc-photo" src="/wdaily-assets/archive-duo.jpg" alt="Woubleu and Casper — The Collective, Archive Vol. 1">
     </div>
+
+    <div class="spatial-stage" aria-label="Woubleu and Casper spatial stage">
+      <img src="/wdaily-assets/spatial-stage.jpg" alt="WOUBLEU and CASPER center stage with orbiting songs Nebula, Kurdishco, Blue Genie and Totally Fine">
+      <button class="orb-btn" type="button" style="left:21%;top:27%" data-spatial-song="1" aria-label="Play Nebula"></button>
+      <button class="orb-btn" type="button" style="left:79%;top:27%" data-spatial-song="8" aria-label="Play Kurdishco"></button>
+      <button class="orb-btn" type="button" style="left:20%;top:56%" data-spatial-song="14" aria-label="Play Blue Genie"></button>
+      <button class="orb-btn red" type="button" style="left:80%;top:56%" data-spatial-song="24" aria-label="Play Totally Fine"></button>
+    </div>
+    <nav class="lang-pills" aria-label="Language playlist">
+      <a href="#sec-english">English</a><a href="#sec-kurdish">Kurdish</a><a href="#sec-turkish">Turkish</a><a href="#sec-mixed">Mixed</a>
+    </nav>
     <div class="arc-legacy" aria-hidden="true"><p id="issueLine">Issue —</p><div id="swave">
       <span data-swave-name="0"></span><span data-swave-name="1"></span><span data-swave-name="2"></span><span data-swave-name="3"></span><span data-swave-name="4"></span>
       <button type="button" data-swave-slot="0"></button><button type="button" data-swave-slot="1"></button><button type="button" data-swave-slot="2"></button><button type="button" data-swave-slot="3"></button><button type="button" data-swave-slot="4"></button>
@@ -2540,6 +2577,10 @@ function markPlaying(){
   });
  });
 })();
+</script>
+
+<script>
+document.querySelectorAll('[data-spatial-song]').forEach(function(b){b.addEventListener('click',function(){var n=+b.getAttribute('data-spatial-song');var titles={1:'Nebula',8:'Kurdishco',14:'Blue Genie',24:'Totally Fine'};var rows=document.querySelectorAll('.tracks li');for(var i=0;i<rows.length;i++){if(rows[i].textContent.indexOf(titles[n])>-1){rows[i].click();break;}}});});
 </script>
 </body>
 </html>
