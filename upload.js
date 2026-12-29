@@ -261,6 +261,7 @@ button:disabled{opacity:.45}#msg{margin-top:16px;line-height:1.55;white-space:pr
 <script>
 var $=function(id){return document.getElementById(id)};
 function say(t){$('msg').textContent=t}
+if(new URLSearchParams(location.search).get('lang')==='beats'){$('lang').value='beats';document.querySelector('h1').textContent='𝐖 — Beat Ekle';document.querySelector('.sub').textContent='Beat dosyanı buradan eklersin moruk. Beats bölümüne otomatik girer, reklamsız çalar, hepsi sırayla otomatik devam eder. Muse olmasa da çalışır.';$('title').placeholder='Beat adı';$('upBtn').textContent='Beat ekle';}
 async function status(){
   var r=await fetch('/upload-api/status'); var s=await r.json();
   $('setupCard').style.display='block';
