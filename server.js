@@ -322,7 +322,7 @@ const server = http.createServer((req, res) => {
           const index = await upload._test.loadIndex();
           const mime = { m4a: 'audio/mp4', mp3: 'audio/mpeg', wav: 'audio/wav' };
           const catalogTitles = new Set(CATALOG.map((c) => c[0].toLowerCase()));
-          for (const s of [...(index.songs || [])].reverse()) {
+          for (const s of [...(index.songs || [])].filter((x) => x.l !== 'beats').reverse()) {
             if (!s.hash || !mime[s.ext] || catalogTitles.has(String(s.t || '').toLowerCase())) continue;
             items.push(item(s.t, BASE + '/extra/' + s.hash + '.' + s.ext, s.size || 0, mime[s.ext], s.d,
               s.added ? new Date(s.added) : new Date('2026-12-25T12:00:00Z'), 'musemusic-extra-' + s.hash));

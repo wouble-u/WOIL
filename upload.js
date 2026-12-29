@@ -253,7 +253,7 @@ button:disabled{opacity:.45}#msg{margin-top:16px;line-height:1.55;white-space:pr
 <div class="card" id="upCard" style="display:none">
 <label>Şifren</label><input id="pw" type="password" autocomplete="current-password">
 <label>Şarkı adı</label><input id="title" placeholder="Şarkının adı">
-<label>Dil bölümü (Playlist)</label><select id="lang"><option value="english">English</option><option value="kurdish">Kurdish</option><option value="turkish">Turkish</option><option value="mixed" selected>Mixed Language</option></select>
+<label>Bölüm (Playlist)</label><select id="lang"><option value="english">English</option><option value="kurdish">Kurdish</option><option value="turkish">Turkish</option><option value="mixed" selected>Mixed Language</option><option value="beats">Beats (reklamsız, otomatik çalar)</option></select>
 <label>Şarkı dosyası (m4a / mp3 / wav)</label><input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav">
 <button id="upBtn">Şarkıyı ekle</button>
 <div id="list"></div></div>
@@ -268,7 +268,7 @@ async function status(){
   var list=$('list'); list.innerHTML='';
   (s.songs||[]).forEach(function(song){
     var row=document.createElement('div'); row.className='song';
-    var name=document.createElement('span'); name.textContent=song.t+' · '+({english:'English',kurdish:'Kurdish',turkish:'Turkish',mixed:'Mixed'}[song.l]||'Mixed');
+    var name=document.createElement('span'); name.textContent=song.t+' · '+({english:'English',kurdish:'Kurdish',turkish:'Turkish',mixed:'Mixed',beats:'Beats'}[song.l]||'Mixed');
     var del=document.createElement('button'); del.textContent='Sil';
     del.onclick=async function(){
       if(!confirm(song.t+' silinsin mi?'))return;
@@ -326,7 +326,7 @@ async function handler(req, res, p) {
   }
   if (req.method === 'GET' && p === '/upload-api/extra-songs') {
     const index = await loadIndex();
-    return json(res, 200, { songs: index.songs.map((s) => ({ t: s.t, d: s.d || 0, l: ['english','kurdish','turkish','mixed'].includes(s.l) ? s.l : 'mixed', u: '/extra/' + s.hash + '.' + s.ext })) });
+    return json(res, 200, { songs: index.songs.map((s) => ({ t: s.t, d: s.d || 0, l: ['english','kurdish','turkish','mixed','beats'].includes(s.l) ? s.l : 'mixed', u: '/extra/' + s.hash + '.' + s.ext })) });
   }
   if ((req.method === 'GET' || req.method === 'HEAD') && p.startsWith('/extra/')) {
     const m = /^\/extra\/([0-9a-f]{64})\.(m4a|mp3|wav)$/.exec(p);

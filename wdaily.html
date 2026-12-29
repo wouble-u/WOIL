@@ -682,7 +682,7 @@ main{max-width:560px;margin:0 auto;padding:10px 12px 110px;box-sizing:border-box
 .orb-btn.red img{filter:drop-shadow(0 0 14px rgba(244,63,94,.6)) drop-shadow(0 10px 18px rgba(0,0,0,.6))}
 .orb-btn .orb-name{position:absolute;left:50%;top:101%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.04em;color:#fff;background:rgba(5,10,24,.72);border:1px solid rgba(125,211,252,.4);border-radius:999px;padding:3px 9px;backdrop-filter:blur(6px);pointer-events:none;text-shadow:0 1px 6px #000}
 .orb-btn:active img{transform:scale(.93)}
-.lang-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}
+.lang-pills{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0 4px}
 .lang-pills a{text-align:center;text-decoration:none;color:#e2e8f0;font-weight:800;font-size:13px;padding:12px 2px;border-radius:999px;border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.78)}
 .lang-pills a:first-child{color:#a5f3fc;border-color:#22d3ee;box-shadow:0 0 18px rgba(34,211,238,.45)}
 .lang-pills a:last-child{border-color:rgba(251,113,133,.6)}
@@ -814,7 +814,7 @@ section.card,.card{max-width:100%;overflow:hidden}
       <button class="orb-btn red" type="button" data-orbit="45" data-spatial-song="24" aria-label="Play Totally Fine"><img src="/wdaily-assets/orb-totally-fine.png" alt=""><span class="orb-name">Totally Fine</span></button>
     </div>
     <nav class="lang-pills" aria-label="Language playlist">
-      <a href="#sec-english">English</a><a href="#sec-kurdish">Kurdish</a><a href="#sec-turkish">Turkish</a><a href="#sec-mixed">Mixed</a>
+      <a href="#sec-english">English</a><a href="#sec-kurdish">Kurdish</a><a href="#sec-turkish">Turkish</a><a href="#sec-mixed">Mixed</a><a href="#sec-beats">Beats</a>
     </nav>
     <div class="arc-legacy" aria-hidden="true"><p id="issueLine">Issue —</p><div id="swave">
       <span data-swave-name="0"></span><span data-swave-name="1"></span><span data-swave-name="2"></span><span data-swave-name="3"></span><span data-swave-name="4"></span>
@@ -898,6 +898,7 @@ section.card,.card{max-width:100%;overflow:hidden}
     <div class="lang-sec" id="sec-kurdish"><h3>KURDISH PLAYLIST<span id="count-kurdish"></span></h3><ol class="tracks" id="list-kurdish"></ol><p class="lang-empty" id="empty-kurdish" style="display:none">No songs here yet — new uploads land in this playlist.</p></div>
     <div class="lang-sec" id="sec-turkish"><h3>TURKISH PLAYLIST<span id="count-turkish"></span></h3><ol class="tracks" id="list-turkish"></ol><p class="lang-empty" id="empty-turkish" style="display:none">No songs here yet — new uploads land in this playlist.</p></div>
     <div class="lang-sec" id="sec-mixed"><h3>MIXED LANGUAGE PLAYLIST<span id="count-mixed"></span></h3><ol class="tracks" id="list-mixed"></ol><p class="lang-empty" id="empty-mixed" style="display:none">No songs here yet — new uploads land in this playlist.</p></div>
+    <div class="lang-sec" id="sec-beats"><h3>BEATS<span id="count-beats"></span></h3><p class="note">Beats only — no ads. Tap a beat and they all play one after another.</p><ol class="tracks" id="list-beats"></ol><p class="lang-empty" id="empty-beats" style="display:none">No beats yet — beat uploads land here.</p></div>
     
     <div class="pl-foot">
       <p class="note">Today's song is lit in gold — a new one rises tomorrow. Every song plays here in the MuseMusic player; when a song ends it stops, and the next song starts with its own short ad.</p>
@@ -1163,8 +1164,8 @@ if (typeof document !== 'undefined') (function(){
   /* MuseMusic catalog — data-driven, append to SONGS to grow; one ad, one song */
   var todayNo = (((idx % SONGS.length) + SONGS.length) % SONGS.length);
   var LANG={'hiqhsch00l':'english','Nebula':'english','Terracotta Dream':'english','DigiBigi':'english','Wpotify':'english','Woutube':'english','The Grayprint':'english','Kurdishco':'kurdish','Lost In You':'english','POPlmk':'english','No Numberone':'english','Blue Genie':'english','My Pleasure':'english','Bad Boom':'english','Crystallize':'english','Woice':'english','Magical Crown':'english','Totally Fine':'english','Maybe One Day':'english','Welat':'kurdish','W In The Game':'english','Andromeda':'english'};
-  var LISTS={english:$('list-english'),kurdish:$('list-kurdish'),turkish:$('list-turkish'),mixed:$('list-mixed')};
-  function refreshCounts(){Object.keys(LISTS).forEach(function(k){var c=LISTS[k].children.length;$('count-'+k).textContent=c+' SONG'+(c===1?'':'S');$('empty-'+k).style.display=c?'none':'block';});}
+  var LISTS={english:$('list-english'),kurdish:$('list-kurdish'),turkish:$('list-turkish'),mixed:$('list-mixed'),beats:$('list-beats')}; var BEAT_QUEUE=[];
+  function refreshCounts(){Object.keys(LISTS).forEach(function(k){var c=LISTS[k].children.length;var unit=k==='beats'?' BEAT':' SONG';$('count-'+k).textContent=c+unit+(c===1?'':'S');$('empty-'+k).style.display=c?'none':'block';});}
   $('plCount').textContent = SONGS.length + ' songs · W · the collection, growing';
   function fmtDur(sec){ sec = Math.max(0, Math.round(sec || 0)); return Math.floor(sec/60) + ':' + ('0' + (sec % 60)).slice(-2); }
   var THUMBS=['/wdaily-assets/cover-hd-1.jpg','/wdaily-assets/cover-hd-2.jpg','/wdaily-assets/cover-hd-3.jpg','/wdaily-assets/cover-hd-4.jpg','/wdaily-assets/cover-hd-5.jpg'];
@@ -1220,7 +1221,7 @@ if (typeof document !== 'undefined') (function(){
   /* Dogan's self-uploaded songs: auto-appear, same one-ad-one-song flow */
   fetch('/upload-api/extra-songs').then(function(r){return r.json()}).then(function(j){
     (j.songs||[]).forEach(function(s){
-      var n=SONGS.length; SONGS.push({t:s.t,d:s.d||0,u:s.u}); var lang=LISTS[s.l]?s.l:'mixed';
+      var n=SONGS.length; SONGS.push({t:s.t,d:s.d||0,u:s.u,l:s.l}); var lang=LISTS[s.l]?s.l:'mixed'; if(lang==='beats')BEAT_QUEUE.push(n);
       var row=document.createElement('button'); row.type='button'; row.className='track';
       row.setAttribute('data-song-index',n); row.setAttribute('aria-label','Play '+s.t);
       var no=document.createElement('span'); no.className='no'; no.textContent=(n+1<10?'0':'')+(n+1);
@@ -1231,7 +1232,7 @@ if (typeof document !== 'undefined') (function(){
       row.addEventListener('click',function(){requestSong(n)});
       LISTS[lang].appendChild(row);
     });
-    refreshCounts(); if((j.songs||[]).length) $('plCount').textContent=SONGS.length+' songs \u00B7 W \u00B7 the collection, growing';
+    refreshCounts(); var songCount=SONGS.filter(function(x){return x.l!=='beats'}).length; if((j.songs||[]).length) $('plCount').textContent=songCount+' songs \u00B7 W \u00B7 the collection, growing';
   }).catch(function(){});
   /* ===== 3x3 orbit matrix: 3 elliptical rings x 3 crystal capsules =====
      9 visible nodes rotate through all 24 songs. Horizontal swipe/drag
@@ -1609,7 +1610,7 @@ function markPlaying(){
     try { audio.currentTime = 0; } catch (e) {}
     audio.muted = false; audio.volume = 1;
     $('npTitle').textContent = songObj.t;
-    $('npState').textContent = 'Playing here — one ad, one song.';
+    $('npState').textContent = songObj.l==='beats' ? 'Beats — no ads, next beat plays automatically.' : 'Playing here — one ad, one song.';
     var pr = audio.play();
     if (pr && pr.catch) pr.catch(function(){
       /* Last resort only if the browser still refuses: one more try,
@@ -1627,6 +1628,10 @@ function markPlaying(){
     openNpScreen(n);
   }
   function requestSong(n){
+    if (SONGS[n] && SONGS[n].l==='beats'){ /* Beats: NO ads, autoplay sequentially */
+      if (n === unlockedIndex && audio.src){ if (audio.paused) audio.play(); else audio.pause(); return; }
+      playSong(n); return;
+    }
     if (adBusy) return;
     if (n === unlockedIndex && audio.src){
       if (audio.paused) audio.play(); else audio.pause();
@@ -1685,8 +1690,14 @@ function markPlaying(){
     if (dur > 0) $('seek').value = Math.round((audio.currentTime / dur) * 1000);
     $('timeLabel').textContent = fmtDur(audio.currentTime) + ' / ' + fmtDur(dur);
   });
+  var beatAutoplay=false;
   audio.addEventListener('ended', function(){
     var finished = unlockedIndex;
+    if (finished>=0 && SONGS[finished] && SONGS[finished].l==='beats' && BEAT_QUEUE.length>1){
+      var pos=BEAT_QUEUE.indexOf(finished);
+      var nextBeat=BEAT_QUEUE[(pos+1)%BEAT_QUEUE.length];
+      beatAutoplay=true; playSong(nextBeat); return;
+    }
     unlockedIndex = -1;
     audio.removeAttribute('src');
     audio.load();
@@ -1742,7 +1753,7 @@ function markPlaying(){
   $('npM').addEventListener('click', function(){ $('npPP').click(); });
   audio.addEventListener('play', function(){npIcon(); var v=$('npVideo'); if(v&&npOpen){var pr=v.play(); if(pr)pr.catch(function(){});}});
   audio.addEventListener('pause', function(){npIcon(); var v=$('npVideo'); if(v)v.pause();});
-  audio.addEventListener('ended', function(){ if (npOpen) closeNpScreen(); });
+  audio.addEventListener('ended', function(){ if (beatAutoplay){ beatAutoplay=false; return; } if (npOpen) closeNpScreen(); });
   /* own analyser tap for M pulse / EQ / BPM / waveform */
   var npCtx = null, npAn = null, npData = null, npSrcMade = false;
   function npEnsure(){
