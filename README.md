@@ -52,7 +52,7 @@ Environment variables: `PORT` (default 8080), `DATA_DIR`,
 ## Honest status
 
 - WOIL Bridge API and dynamic DNAQR routes are live and verified.
-- The WOIL token contract is written but **not deployed** to mainnet yet.
+- The WOIL token was deployed on Base on 2026-12-16: `0x56E4a74A515bFBf7ad6F865989c2DFf41171Dc61`. Deployment creates no market, liquidity, or price; none is claimed.
 - File storage on the free tier is ephemeral; receipts and DNAQR records
   need a persistent disk or database before they can be relied on long-term.
 - No fake users, fake streams, or invented numbers — real activity only.
